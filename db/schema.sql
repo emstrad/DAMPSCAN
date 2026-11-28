@@ -1999,3 +1999,13 @@ alter table leads add column if not exists access_name text;
 alter table jobs add column if not exists money_book text;
 update jobs set money_book = 'old' where money_book is null
    and (id, customer_postcode) in ((72, 'CT5 1BQ'), (85, 'IG6 2NW'), (82, 'CT5 1HZ'), (69, 'SE19 2NR'));
+
+-- A £10 Google Ads charge on 20 Nov that Google refunded, which the bank check did not pick up
+-- (the owner, 28 Nov 2026): taken off once, with who and why, never edited; a later £10 that day stays.
+do $$ begin
+  if not exists (select 1 from expenses where removed_by = 'Refunded by Google (owner, 28 Nov 2026)') then
+    update expenses set removed_at = now(), removed_by = 'Refunded by Google (owner, 28 Nov 2026)'
+     where id = (select id from expenses where removed_at is null and spent_on = date '2026-11-20' and amount_pence = 1000
+                   and category = 'Google Ads' and what ilike 'Google ADS5170768292%' order by id limit 1);
+  end if;
+end $$;
