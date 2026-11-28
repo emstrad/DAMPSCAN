@@ -1992,3 +1992,10 @@ alter table jobs add column if not exists customer_role text;
 alter table jobs add column if not exists agent_hide_money boolean not null default false;
 alter table leads add column if not exists agent_access text;
 alter table leads add column if not exists access_name text;
+
+-- Revolut money ticked after the cut-over (the owner, 28 Nov 2026): four surveys done before go-live
+-- whose balances were paid into the old Revolut account on 17 to 20 Nov, never Tide. Kept apart from
+-- the company's books, as they are not its money; each matched by number and postcode. Shares unchanged.
+alter table jobs add column if not exists money_book text;
+update jobs set money_book = 'old' where money_book is null
+   and (id, customer_postcode) in ((72, 'CT5 1BQ'), (85, 'IG6 2NW'), (82, 'CT5 1HZ'), (69, 'SE19 2NR'));

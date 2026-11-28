@@ -443,7 +443,11 @@ checks the mechanical ones.
   Revolut money caught up, the owner, 16 Nov 2026) and payments made from it, every balance starting from nothing (deposits show as
   coming); the Revolut book before it is kept as it was, one tap away
   ("Revolut (old)", its balance said in one line on the new view), and a
-  payment recorded there settles a Revolut balance (paid_out.book). Every
+  payment recorded there settles a Revolut balance (paid_out.book). Four surveys done before go-live
+  whose balances went into Revolut on 17 to 20 Nov, ticked by hand after the
+  cut-over, are the Revolut book (jobs.money_book 'old', set once in schema.sql,
+  the owner, 28 Nov 2026: not the company's money, for tax), their shares kept;
+  no button for it, as it will not happen again. Every
   survey is tagged with where its money came in (Paid by card for Stripe,
   Paid into Tide, Paid into Revolut), and each statement shows the new book,
   a "Moved to Tide and Stripe" line, then the Revolut lines folded beneath,
