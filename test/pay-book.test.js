@@ -108,6 +108,18 @@ test('a tick by hand on the cut-over evening is Revolut money caught up; a card 
   assert.deepEqual([rows.find((r) => r.id === card).book, rows.find((r) => r.id === card).via], ['new', 'Stripe']);
 });
 
+test('Revolut money ticked after the cut-over, marked as such, is the Revolut book with its shares kept', async () => {
+  const id = await survey();
+  await pool.query("update jobs set paid_at = '2026-11-19T10:00:00Z', shares = '{\"scott\": 4000, \"tom\": 4000, \"ben\": 2000}'::jsonb where id = $1", [id]);
+  const before = (await P.surveysDone(await P.splitSettings())).find((r) => r.id === id);
+  assert.equal(before.book, 'new', 'a tick after the cut-over is Tide by default');
+  await pool.query("update jobs set money_book = 'old' where id = $1", [id]);
+  const after = (await P.surveysDone(await P.splitSettings())).find((r) => r.id === id);
+  assert.deepEqual([after.book, after.via], ['old', 'Revolut']);
+  assert.deepEqual(after.share, before.share, 'who gets what is unchanged');
+  assert.equal((await P.payBook()).totals.price, 0, 'off the Tide and Stripe book');
+});
+
 test('the split from go-live: new-book surveys take the shares, the Revolut book keeps the old waterfall, and saving checks they add up', async () => {
   const A = { scott: 4000, tom: 4000, ben: 2000 };
   await pool.query('update job_settings set shares = $1::jsonb', [JSON.stringify(A)]);
