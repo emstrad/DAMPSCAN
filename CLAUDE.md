@@ -455,7 +455,9 @@ checks the mechanical ones.
   that money is shared, each person the same part of it as of the full price
   (a surveyor's fee taken first would leave the others owing), the survey reads
   Closed (off every chase and report list), and their page still shows the rest
-  owed with the report locked (a tick stands for the settled amount). Every
+  owed with the report locked (a tick stands for the settled amount) They are listed in What's next's
+  Missing payments, folded under Your move (that lane only: each with what is
+  still owed), and nowhere else asks for the money. Every
   survey is tagged with where its money came in (Paid by card for Stripe,
   Paid into Tide, Paid into Revolut), and each statement shows the new book,
   a "Moved to Tide and Stripe" line, then the Revolut lines folded beneath,
