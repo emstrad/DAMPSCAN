@@ -206,9 +206,11 @@
       /* Whether waiting texts go by themselves (the every-minute run), or only while a staff page is open. */
       var mins = data.runner ? (Date.now() - new Date(data.runner).getTime()) / 60000 : null;
       el('runner').hidden = false;
-      el('runner').textContent = mins !== null && mins < 5 ? 'Sending by itself: checked ' + Math.max(0, Math.round(mins)) + ' min ago.'
+      var fine = data.runnerOk !== undefined ? data.runnerOk : mins !== null && mins < 5;
+      el('runner').textContent = fine && data.resting ? 'Resting overnight: sending by itself again from 8:15.'
+        : fine ? 'Sending by itself: checked ' + Math.max(0, Math.round(mins)) + ' min ago.'
         : 'Not sending by itself' + (data.runner ? ' since ' + when(data.runner) : '') + ': waiting texts only go while a staff page is open. Settings, Left to set up, has the every-minute run.';
-      el('runner').classList.toggle('is-bad', !(mins !== null && mins < 5));
+      el('runner').classList.toggle('is-bad', !fine);
       el('fresh').hidden = !data.owners;
       el('state').hidden = true; el('content').hidden = false;
       drawBrands();

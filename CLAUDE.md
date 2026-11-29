@@ -92,7 +92,9 @@ enforces the mechanical ones in CI.
   texted; Twilio refusing a text is a to-do; any staff request sends texts
   whose two minutes are up, and so does /api/cron/texts, which cron-job.org calls
   every minute (UAT, 15 Nov 2026: a held text sat waiting once the staff page
-  closed); Settings and the Texts page show whether it runs, and a text due
+  closed), resting 9pm to 8:15 without touching the database (`isNight` in
+  lib/text-times.js, the owner, 29 Nov 2026: Neon bills awake time and the free
+  plan's hours ran out; a rest never reads as stopped); Settings and the Texts page show whether it runs, and a text due
   overnight says it goes at 9am. Start fresh on the Texts page (owners, the
   owner's ask before going live, 15 Nov 2026) stops everything waiting and
   takes every survey already visited out of texts for good (jobs.texts_off),
