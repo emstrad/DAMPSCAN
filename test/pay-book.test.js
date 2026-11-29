@@ -120,6 +120,23 @@ test('Revolut money ticked after the cut-over, marked as such, is the Revolut bo
   assert.equal((await P.payBook()).totals.price, 0, 'off the Tide and Stripe book');
 });
 
+test('settled at the deposit: the deposit shared in proportion, closed, and their page still owed the rest', async () => {
+  const id = await survey({ price: 21500, fee: 10000, surveyor: 'tom', paid: false });
+  await pool.query(`update jobs set shares = '{"scott": 4000, "tom": 4000, "ben": 2000}'::jsonb, deposit_paid_at = '2026-11-09T11:00:00Z', tick_deposit_pence = 10750 where id = $1`, [id]);
+  assert.equal((await P.surveysDone(await P.splitSettings())).find((r) => r.id === id).paid, false);
+  await pool.query("update jobs set settled_pence = 10750, tick_paid_pence = 10750, paid_at = deposit_paid_at where id = $1", [id]);
+  const row = (await P.surveysDone(await P.splitSettings())).find((r) => r.id === id);
+  assert.deepEqual([row.paid, row.price, row.book], [true, 10750, 'old']);
+  assert.deepEqual(row.share, { tax: 2150, scott: 1440, tom: 6440, ben: 720, ronnie: 0 }, 'half of each one\'s full share');
+  assert.equal(Object.values(row.share).reduce((t, v) => t + v, 0), 10750);
+  const { jobStage } = await import('../lib/journey.js');
+  const { moneyOf } = await import('../lib/portal-view.js');
+  const j = (await pool.query('select * from jobs where id = $1', [id])).rows[0];
+  assert.equal(jobStage(j), 'Closed', 'off every list');
+  const m = moneyOf({ ...j, paid_pence: 0 });
+  assert.deepEqual([m.paidInFull, m.balancePence], [false, 10750], 'their page still owes the rest, so the report stays locked');
+});
+
 test('the split from go-live: new-book surveys take the shares, the Revolut book keeps the old waterfall, and saving checks they add up', async () => {
   const A = { scott: 4000, tom: 4000, ben: 2000 };
   await pool.query('update job_settings set shares = $1::jsonb', [JSON.stringify(A)]);

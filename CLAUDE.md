@@ -449,7 +449,13 @@ checks the mechanical ones.
   whose balances went into Revolut on 17 to 20 Nov, ticked by hand after the
   cut-over, are the Revolut book (jobs.money_book 'old', set once in schema.sql,
   the owner, 28 Nov 2026: not the company's money, for tax), their shares kept;
-  no button for it, as it will not happen again. Every
+  no button for it, as it will not happen again. A survey the customer will never finish
+  paying is settled at what came in (jobs.settled_pence, set case by case in
+  schema.sql, no button, the owner, 29 Nov 2026: Shahid paid the deposit only):
+  that money is shared, each person the same part of it as of the full price
+  (a surveyor's fee taken first would leave the others owing), the survey reads
+  Closed (off every chase and report list), and their page still shows the rest
+  owed with the report locked (a tick stands for the settled amount). Every
   survey is tagged with where its money came in (Paid by card for Stripe,
   Paid into Tide, Paid into Revolut), and each statement shows the new book,
   a "Moved to Tide and Stripe" line, then the Revolut lines folded beneath,
