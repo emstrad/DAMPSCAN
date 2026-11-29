@@ -1569,6 +1569,8 @@ create table if not exists cron_beats (
 -- a transfer was seen, and the same transfer matched later, count once.
 alter table jobs add column if not exists tick_deposit_pence bigint;
 alter table jobs add column if not exists tick_paid_pence bigint;
+-- Settled for less than the price (the owner, 29 Nov 2026; see further down): a tick stands for that amount.
+alter table jobs add column if not exists settled_pence bigint;
 create or replace function jobs_tick_amounts() returns trigger language plpgsql as $$
 begin
   if new.deposit_paid_at is null then new.tick_deposit_pence := null;
@@ -1577,7 +1579,7 @@ begin
   end if;
   if new.paid_at is null then new.tick_paid_pence := null;
   elsif tg_op = 'INSERT' or old.paid_at is null or new.tick_paid_pence is null then
-    new.tick_paid_pence := coalesce(new.survey_price_pence, 0);
+    new.tick_paid_pence := coalesce(new.settled_pence, new.survey_price_pence, 0);
   end if;
   return new;
 end $$;
@@ -2009,3 +2011,13 @@ do $$ begin
                    and category = 'Google Ads' and what ilike 'Google ADS5170768292%' order by id limit 1);
   end if;
 end $$;
+
+-- Settled for less than the price (the owner, 29 Nov 2026): a survey the customer will never finish paying,
+-- closed at what came in. That money is shared (lib/pay-book.js), the survey leaves every chase list and the
+-- report lists (lib/journey.js: Closed), and their own page still shows the rest owed with the report locked
+-- (tick_paid_pence is what came in, never the price). No button: set here, case by case.
+-- Shahid (E7 8BJ, surveyed 9 Nov): paid the £107.50 deposit into Revolut, will not pay the balance.
+update jobs set settled_pence = 10750, tick_paid_pence = 10750, paid_at = coalesce(deposit_paid_at, now()),
+       sched_log = coalesce(sched_log, '[]'::jsonb) || jsonb_build_array(jsonb_build_object('at', now(), 'by', 'Owners', 'how', 'note',
+         'note', 'Settled at the £107.50 deposit: the balance will not be paid. Off the chase lists; the report stays locked on their page.'))
+ where id = 73 and customer_postcode = 'E7 8BJ' and settled_pence is null and paid_at is null and deposit_paid_at is not null;
