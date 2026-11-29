@@ -112,6 +112,12 @@
     el('nu-cold-n').textContent = String(cold.length);
     var cl = el('nu-cold-list'); cl.textContent = '';
     cold.forEach(function (r) { cl.appendChild(row(r)); });
+    /* Missing payments, folded at the end of Your move: settled at what came in, the rest still owed. */
+    var miss = rows.filter(function (r) { return r.lane === 'missing'; });
+    el('nu-miss').hidden = state.lane !== 'us' || !miss.length || Boolean(state.q);
+    el('nu-miss-n').textContent = String(miss.length);
+    var ml = el('nu-miss-list'); ml.textContent = '';
+    miss.forEach(function (r) { ml.appendChild(row(r)); });
   }
 
   /* The last 24 hours and every check (lib/overnight.js): one folded line, amber if a check needs a look. */

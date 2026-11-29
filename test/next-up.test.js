@@ -51,3 +51,13 @@ test('an enquiry: new is ours (Needs you now after two hours), a due follow-up i
   assert.equal(leadRow({ ...l, sched_stage: 'cold' }, TODAY).lane, 'cold');
   assert.equal(leadRow({ ...l, closed_at: '2026-11-18T10:00:00Z' }, TODAY), null);
 });
+
+test('settled at the deposit: only in Missing payments, with what is still owed, never a step', () => {
+  const r = job({ status: 'completed', job_date: '2026-11-09', date_set: true, survey_price_pence: 21500, deposit_paid_at: '2026-11-09T11:00:00Z',
+    paid_at: '2026-11-09T11:00:00Z', tick_deposit_pence: 10750, tick_paid_pence: 10750, settled_pence: 10750 });
+  assert.deepEqual([r.lane, r.next, r.owedPence], ['missing', 'Still owes £107.50', 10750]);
+  assert.equal(r.stage, 'Closed');
+  assert.match(r.why, /Settled at £107\.50/);
+  const paid = job({ status: 'completed', job_date: '2026-11-09', date_set: true, survey_price_pence: 21500, paid_at: '2026-11-09T11:00:00Z', tick_paid_pence: 21500, settled_pence: 10750 });
+  assert.equal(paid, null, 'paid after all: off the list');
+});
