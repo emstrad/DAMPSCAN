@@ -12,6 +12,7 @@ const TEST_DATABASE_URL = process.env.TEST_DATABASE_URL || 'postgresql://dampsca
 const pool = new pg.Pool({ connectionString: TEST_DATABASE_URL, max: 4 });
 mock.module('../lib/db.js', { namedExports: { sql: () => { throw new Error('not used'); }, query: async (t, p = []) => (await pool.query(t, p)).rows, queryOne: async (t, p = []) => (await pool.query(t, p)).rows[0] || null, ping: async () => true } });
 const { markSurveyed } = await import('../lib/auto-surveyed.js');
+process.env.SMS_QUIET_HOURS = 'off';
 const textsCron = (await import('../lib/routes/cron/texts.js')).default;
 
 before(async () => { await pool.query(await readFile(new URL('../db/schema.sql', import.meta.url), 'utf8')); });
