@@ -2021,3 +2021,14 @@ update jobs set settled_pence = 10750, tick_paid_pence = 10750, paid_at = coales
        sched_log = coalesce(sched_log, '[]'::jsonb) || jsonb_build_array(jsonb_build_object('at', now(), 'by', 'Owners', 'how', 'note',
          'note', 'Settled at the £107.50 deposit: the balance will not be paid. Off the chase lists; the report stays locked on their page.'))
  where id = 73 and customer_postcode = 'E7 8BJ' and settled_pence is null and paid_at is null and deposit_paid_at is not null;
+
+-- A deposit once paid stays paid (the owner, 30 Nov 2026: Tom, CT5 1HD, paid the £147.50 deposit on a £295
+-- survey; a £100 add-on on the day took the deposit tick off and his page asked for £50 "rest of deposit").
+-- Put back once, standing for the £147.50 it was; the rest is one balance (lib/portal-view.js moneyOf).
+do $$ begin
+  if exists (select 1 from jobs where id = 109 and customer_postcode = 'CT5 1HD' and deposit_paid_at is null and paid_at is null) then
+    update jobs set deposit_paid_at = coalesce((select min(created_at) from job_payments p where p.job_id = 109 and p.label <> 'refund'), booked_at, now())
+     where id = 109;
+    update jobs set tick_deposit_pence = 14750 where id = 109;
+  end if;
+end $$;
