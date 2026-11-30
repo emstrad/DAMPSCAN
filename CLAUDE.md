@@ -1061,7 +1061,9 @@ checks the mechanical ones.
   the surveyor's fee; a price in pounds overrides the price alone. Logged in
   the customer's history with what it was before. The ticks then follow the
   money as their page does (the owner, 18 Nov 2026): a rise past what came in
-  takes paid in full off (the deposit too once short), a drop to what is in
+  takes paid in full off (a deposit once paid stays paid, standing for what it
+  was, and the rise goes on the balance: the owner, 30 Nov 2026, an add-on on the
+  day asked for "rest of deposit"), a drop to what is in
   ticks it; a hand tick with nothing recorded behind it keeps its amount;
   never a text.
 - A booked survey can be unbooked from the job pop-up (Unbook, under the date):

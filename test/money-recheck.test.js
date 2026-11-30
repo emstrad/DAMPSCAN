@@ -34,15 +34,23 @@ const bank = async (id, pence, fp) => {
 const row = async (id) => (await pool.query(`select ${moneyCols('j')} from jobs j where j.id = $1`, [id])).rows[0];
 const ticks = async (id) => { const r = await row(id); return { deposit: Boolean(r.deposit_paid_at), paid: Boolean(r.paid_at), m: moneyOf(r) }; };
 
-test('a rise after a deposit paid by card takes the tick off; the page asks for the rest', async () => {
-  const id = await job(21500, { deposit: true });
-  await pay(id, 10750);
-  const r = await changeSurvey(await owners(), id, { pricePounds: 495 });
+test('a rise after a deposit paid by card keeps the deposit paid; the rise goes on the balance', async () => {
+  /* The owner, 30 Nov 2026: a £100 add-on on the day asked Tom for £50 "rest of deposit". */
+  const id = await job(29500, { deposit: true });
+  await pay(id, 14750);
+  const r = await changeSurvey(await owners(), id, { pricePounds: 395 });
   const t = await ticks(id);
-  assert.equal(t.deposit, false, 'no longer "Deposit in" on Today and the lists');
-  assert.equal(t.m.paidPence, 10750, 'the card money still counts');
-  assert.equal(t.m.minNowPence, 24750 - 10750);
-  assert.match(r.said, /deposit is now short: £140 more is due/);
+  assert.equal(t.deposit, true, 'still "Deposit in" on Today and the lists');
+  assert.deepEqual([t.m.depositPence, t.m.depositPaid, t.m.minNowPence], [14750, true, 0], 'no rest of a deposit to pay');
+  assert.equal(t.m.balancePence, 24750, 'one balance');
+  assert.equal(r.said.includes('deposit is now short'), false);
+});
+
+test('a rise before any deposit asks for half the new price', async () => {
+  const id = await job(21500);
+  await changeSurvey(await owners(), id, { pricePounds: 495 });
+  const t = await ticks(id);
+  assert.deepEqual([t.deposit, t.m.minNowPence], [false, 24750]);
 });
 
 test('a rise after paid in full by hand keeps what the tick stood for, as a deposit', async () => {
