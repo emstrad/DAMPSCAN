@@ -4,7 +4,8 @@
  * sizes: nothing scrolls sideways, every price sits inside the card, one tap
  * on a price picks the survey and its size ("Choose a time"), a second tap
  * takes it off again ("Not sure, continue", never greyed out), and the choice
- * reaches the enquiry. Any error in the page fails it.
+ * reaches the enquiry; and the tiles never draw tall while the card grows.
+ * Any error in the page fails it.
  */
 import { test, before, after, mock } from 'node:test';
 import assert from 'node:assert/strict';
@@ -58,8 +59,12 @@ for (const [name, width, height] of SIZES) {
     const email = `mario.${width}@example.com`;
     await p.fill('#f-name', 'Mario Rossi'); await p.fill('#f-phone', '07700 900123'); await p.fill('#f-email', email);
     await p.fill('#f-postcode', 'SE18 3NJ'); await p.fill('#f-addr1', '12 Shooters Hill'); await p.fill('#f-town', 'London');
+    /* Every frame of the grow: the tiles never draw taller than they settle (the owner, 1 Dec 2026). */
+    await p.evaluate(() => { window.tallest = 0; const t0 = performance.now(); (function f() { const t = document.querySelector('.ht-tile'); if (t) window.tallest = Math.max(window.tallest, t.getBoundingClientRect().height); if (performance.now() - t0 < 2000) requestAnimationFrame(f); })(); });
     await p.click('#ht-next');
-    await p.waitForSelector('.ht-cell', { timeout: 15000 }); await p.waitForTimeout(700);
+    await p.waitForSelector('.ht-cell', { timeout: 15000 }); await p.waitForTimeout(2100);
+    const [tallest, settled] = await p.evaluate(() => [window.tallest, document.querySelector('.ht-tile').getBoundingClientRect().height]);
+    assert.ok(tallest <= settled + 1, `the tiles drew ${Math.round(tallest)}px tall while the card grew, ${Math.round(settled)}px once settled`);
 
     const fit = await p.evaluate(() => {
       const card = document.querySelector('.ht-pane--need').getBoundingClientRect();
