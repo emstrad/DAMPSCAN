@@ -786,10 +786,15 @@ checks the mechanical ones.
   reduced motion; the page jumps to the form's top before it grows and again
   once a phone's keyboard has gone, never a smooth scroll a closing keyboard can
   cut short: the owner, 21 Nov 2026, step 2 opened halfway down on an iPhone),
-  for 2 one clean screen in four numbered parts, each ticked
-  once answered: what you are dealing with as picture tiles (on a phone,
-  picture and name only), your survey (damp or damp and timber), how much of
-  the home, and add-ons across the card's width; built once and changed in
+  for 2 one clean screen in three numbered parts, each ticked
+  once answered and the next one lit: what can you see (Optional, picture tiles;
+  on a phone picture and name only), then Choose your survey as one price grid
+  (the owner, 1 Dec 2026: Mario found the two parts squashed on a desktop): the
+  sizes down the side, Damp and Damp and timber across, every price shown, one
+  tap picks both, then Add anything to the same visit (Optional, four across on
+  a wide screen, one per row on a phone); one column below 1100 wide, and
+  `test/booking-step2-e2e.test.js` clicks it at 1366, 1280, 1024 and phone
+  size; built once and changed in
   place so a tap never moves the page: equal-height boxes, a Recommended tag on
   the box's edge (nothing before a tick; the drone for a leak or an agent, the
   camera for timber, never the cavity check, which a tile cannot tell; never
