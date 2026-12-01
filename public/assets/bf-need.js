@@ -114,7 +114,7 @@
     P.sizes.forEach(function (z) {
       var r = el('div', 'ht-grid-row'), t = el('span', 'ht-grid-name');
       t.appendChild(el('b', null, z.name)); t.appendChild(el('span', 'ht-opt-say', z.scope)); r.appendChild(t);
-      r.appendChild(infoBtn(z.name, z.info, function () { return rec.size === z.key ? rec.why.size : ''; }));
+      /* No (i) on the sizes: the scope beneath each says it (the owner, 1 Dec 2026). */
       rowTag[z.key] = el('span', 'ht-rec ht-rec--inline', 'Recommended'); rowTag[z.key].hidden = true; t.appendChild(rowTag[z.key]);
       grid2.appendChild(r);
       ['damp', 'timber'].forEach(function (sv) {

@@ -790,8 +790,8 @@ checks the mechanical ones.
   once answered and the next one lit: what can you see (Optional, picture tiles;
   on a phone picture and name only), then Choose your survey as one price grid
   (the owner, 1 Dec 2026: Mario found the two parts squashed on a desktop): the
-  sizes down the side, Damp and Damp and timber across, every price shown, one
-  tap picks both, then Add anything to the same visit (Optional, four across on
+  sizes down the side (no (i): each says its scope beneath, the owner, 1 Dec 2026),
+  Damp and Damp and timber across, every price shown, one tap picks both, then Add anything to the same visit (Optional, four across on
   a wide screen, one per row on a phone); one column below 1100 wide, and
   `test/booking-step2-e2e.test.js` clicks it at 1366, 1280, 1024 and phone
   size; built once and changed in
