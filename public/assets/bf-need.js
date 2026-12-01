@@ -1,6 +1,8 @@
-/* The booking form's step 2 (bf.js; the owner's brief, 15 Nov 2026, third pass):
-   one clean screen in four numbered parts, each ticked once answered: 1 what
-   they are dealing with, 2 the survey, 3 how much of the home, 4 add-ons. Built
+/* The booking form's step 2 (bf.js; the owner's brief, 15 Nov 2026, third pass;
+   1 Dec 2026, read in order): one clean screen in three numbered parts, each
+   ticked once answered and the next lit: 1 what they can see (optional), 2 the
+   survey as one price grid (size down the side, damp or damp and timber across),
+   3 add-ons. Built
    once and changed in place, so a tap never moves the page: a Recommended tag
    sits on the box's edge (no height of its own) and an (i) opens a floating
    note, a sheet from the bottom on a phone, with why it is recommended. Never
@@ -77,7 +79,7 @@
     box.textContent = ''; closePop();
     if (!d.pick) d.pick = { service: null, size: null, extras: [] };
     var pick = d.pick, rec = recommended(d), parts = [];
-    var narrow = function () { return global.innerWidth <= 980; };
+    var narrow = function () { return global.innerWidth <= 1100; };
     var grid = el('div', 'ht-need'), left = el('div', 'ht-need-q'), right = el('div', 'ht-need-pick'), wide = el('div', 'ht-need-wide');
     grid.appendChild(left); grid.appendChild(right); box.appendChild(grid); box.appendChild(wide);
     function option(row, b, recKey, why) {
@@ -86,7 +88,7 @@
     }
     function nextUp(target) { if (narrow() && target) setTimeout(function () { var y = target.getBoundingClientRect().top + global.scrollY - 90; global.scrollTo({ top: y, behavior: 'smooth' }); }, 120); }
 
-    var h1 = head(1, 'What are you dealing with?'); left.appendChild(h1.row);
+    var h1 = head(1, 'What can you see?', 'Optional'); left.appendChild(h1.row);
     var tiles = el('div', 'ht-tiles');
     ISSUES.forEach(function (it) {
       var t = el('button', 'ht-tile'); t.type = 'button'; t.dataset.issue = it[0];
@@ -97,39 +99,50 @@
     });
     left.appendChild(tiles);
 
-    var h2 = head(2, 'Your survey'); right.appendChild(h2.row);
-    var types = el('div', 'ht-opts ht-opts--2');
-    [['damp', P.services.damp], ['timber', P.services.timber]].forEach(function (s) {
-      var row = el('div', 'bt-pick ht-opt'), b = el('button', 'bt-survey'); b.type = 'button'; b.dataset.service = s[0];
-      b.appendChild(el('b', null, s[1].name));
-      /* A second tap unticks it, so changing their mind to Not sure leaves nothing stuck on. */
-      b.addEventListener('click', function () { var first = !pick.service; pick.service = pick.service === s[0] ? null : s[0]; sync(); if (first && pick.service) nextUp(h3.row); });
-      option(row, b, 'service:' + s[0]);
-      row.appendChild(infoBtn(s[1].name, s[1].info, function () { return rec.service === s[0] ? rec.why.service : ''; })); types.appendChild(row);
+    /* 2 the survey and the size as one price grid (the owner, 1 Dec 2026: two parts for one price
+       read as a zig-zag and hid the timber prices): every price at once, one tap picks both. */
+    var h2 = head(2, 'Choose your survey', 'One tap: your home and the survey'); right.appendChild(h2.row);
+    var grid2 = el('div', 'ht-grid'), colTag = {}, rowTag = {}, cells = [];
+    grid2.setAttribute('role', 'group'); grid2.setAttribute('aria-label', 'Choose your survey');
+    grid2.appendChild(el('span', 'ht-grid-corner'));
+    [['damp', P.services.damp, 'Damp'], ['timber', P.services.timber, 'Damp and timber']].forEach(function (s) {
+      var c = el('div', 'ht-grid-col'); c.appendChild(el('b', null, s[2]));
+      c.appendChild(infoBtn(s[1].name, s[1].info, function () { return rec.service === s[0] ? rec.why.service : ''; }));
+      colTag[s[0]] = el('span', 'ht-rec ht-rec--edge', 'Recommended'); colTag[s[0]].hidden = true; c.appendChild(colTag[s[0]]);
+      grid2.appendChild(c);
     });
-    right.appendChild(types);
-
-    var h3 = head(3, 'How much of the home?'); right.appendChild(h3.row);
-    var sizes = el('div', 'ht-opts ht-opts--2'), sizePrice = {};
     P.sizes.forEach(function (z) {
-      var row = el('div', 'bt-pick ht-opt'), b = el('button', 'bt-survey'); b.type = 'button'; b.dataset.size = z.key;
-      var top = el('span', 'ht-opt-top'); top.appendChild(el('b', null, z.name)); sizePrice[z.key] = el('span', 'bt-price'); top.appendChild(sizePrice[z.key]);
-      b.appendChild(top); b.appendChild(el('span', 'ht-opt-say', z.scope));
-      b.addEventListener('click', function () { var first = !pick.size; pick.size = pick.size === z.key ? null : z.key; sync(); if (first && pick.size) nextUp(h4.row); });
-      option(row, b, 'size:' + z.key);
-      row.appendChild(infoBtn(z.name, z.info, function () { return rec.size === z.key ? rec.why.size : ''; })); sizes.appendChild(row);
+      var r = el('div', 'ht-grid-row'), t = el('span', 'ht-grid-name');
+      t.appendChild(el('b', null, z.name)); t.appendChild(el('span', 'ht-opt-say', z.scope)); r.appendChild(t);
+      r.appendChild(infoBtn(z.name, z.info, function () { return rec.size === z.key ? rec.why.size : ''; }));
+      rowTag[z.key] = el('span', 'ht-rec ht-rec--inline', 'Recommended'); rowTag[z.key].hidden = true; t.appendChild(rowTag[z.key]);
+      grid2.appendChild(r);
+      ['damp', 'timber'].forEach(function (sv) {
+        var price = z.damp + (sv === 'timber' ? z.timber : 0), b = el('button', 'ht-cell'); b.type = 'button'; b.dataset.service = sv; b.dataset.size = z.key;
+        b.setAttribute('aria-label', (sv === 'timber' ? 'Damp and timber survey, ' : 'Damp survey, ') + z.name + ', ' + pounds(price, z.from));
+        if (z.from) b.appendChild(el('small', null, 'from '));
+        b.appendChild(el('b', null, '£' + price));
+        var tag = el('span', 'ht-rec ht-rec--edge', 'Recommended'); tag.hidden = true; b.appendChild(tag);
+        /* A second tap on the chosen price unticks it, so changing their mind to Not sure leaves nothing stuck on. */
+        b.addEventListener('click', function () {
+          var first = !(pick.service && pick.size), same = pick.service === sv && pick.size === z.key;
+          pick.service = same ? null : sv; pick.size = same ? null : z.key; sync(); if (first && !same) nextUp(h3.row);
+        });
+        cells.push({ b: b, tag: tag, sv: sv, size: z.key }); grid2.appendChild(b);
+      });
     });
-    right.appendChild(sizes);
+    right.appendChild(grid2);
 
-    var h4 = head(4, 'Add on the same visit', 'Optional'); wide.appendChild(h4.row);
+    var h3 = head(3, 'Add anything to the same visit?', 'Optional'); wide.appendChild(h3.row);
     var adds = el('div', 'ht-opts ht-opts--adds'), ticks = {};
     P.extras.filter(function (x) { return x.addable; }).forEach(function (x) {
-      var row = el('div', 'bt-pick ht-opt'), b = el('button', 'bt-survey ht-add'); b.type = 'button'; b.dataset.extra = x.key;
+      var row = el('div', 'bt-pick ht-opt ht-add-row'), b = el('button', 'bt-survey ht-add'); b.type = 'button'; b.dataset.extra = x.key;
       ticks[x.key] = el('span', 'ht-box');
-      var top = el('span', 'ht-opt-top'); top.appendChild(ticks[x.key]); top.appendChild(el('b', null, x.name)); top.appendChild(el('span', 'bt-price', '+' + pounds(x.withSurvey, x.from)));
-      b.appendChild(top);
+      var top = el('span', 'ht-opt-top'); top.appendChild(ticks[x.key]); top.appendChild(el('b', null, x.name));
+      b.appendChild(top); b.appendChild(el('span', 'bt-price', '+' + pounds(x.withSurvey, x.from)));
       b.addEventListener('click', function () { var i = pick.extras.indexOf(x.key); if (i === -1) pick.extras.push(x.key); else pick.extras.splice(i, 1); sync(); });
       option(row, b, 'extra:' + x.key);
+      /* The (i) sits in the box's corner, so it takes no column of its own. */
       row.appendChild(infoBtn(x.name, x.scope + '. ' + x.info, function () { return rec.extras[x.key] || ''; })); adds.appendChild(row);
     });
     wide.appendChild(adds);
@@ -152,16 +165,24 @@
       rec = recommended(d);
       tiles.querySelectorAll('.ht-tile').forEach(function (t) { t.setAttribute('aria-pressed', String(has(d, t.dataset.issue))); });
       parts.forEach(function (p) {
-        var k = p.recKey.split(':'), on = false, show = false;
-        if (k[0] === 'service') { on = pick.service === k[1]; show = rec.service === k[1]; }
-        if (k[0] === 'size') { on = pick.size === k[1]; show = rec.size === k[1]; }
-        if (k[0] === 'extra') { on = pick.extras.indexOf(k[1]) !== -1; show = Boolean(rec.extras[k[1]]); ticks[k[1]].innerHTML = on ? TICK : ''; }
-        p.b.setAttribute('aria-pressed', String(on)); p.tag.hidden = !show;
+        var k = p.recKey.split(':'), on = pick.extras.indexOf(k[1]) !== -1;
+        ticks[k[1]].innerHTML = on ? TICK : ''; p.b.setAttribute('aria-pressed', String(on)); p.tag.hidden = !rec.extras[k[1]];
       });
-      P.sizes.forEach(function (z) { sizePrice[z.key].textContent = pounds(z.damp + (pick.service === 'timber' ? z.timber : 0), z.from); });
-      [[h1, d.issues.length], [h2, pick.service], [h3, pick.size], [h4, pick.extras.length]].forEach(function (h) {
+      /* Recommended on the one price when both are known, else on the column (the survey) or the row (the size). */
+      cells.forEach(function (c) {
+        c.b.setAttribute('aria-pressed', String(pick.service === c.sv && pick.size === c.size));
+        c.tag.hidden = !(rec.service === c.sv && rec.size === c.size);
+      });
+      Object.keys(colTag).forEach(function (k) { colTag[k].hidden = !(rec.service === k && !rec.size); });
+      Object.keys(rowTag).forEach(function (k) { rowTag[k].hidden = !(rec.size === k && !rec.service); });
+      var chosen0 = Boolean(pick.service && pick.size);
+      [[h1, d.issues.length], [h2, chosen0], [h3, pick.extras.length]].forEach(function (h) {
         h[0].num.classList.toggle('is-done', Boolean(h[1])); h[0].num.innerHTML = h[1] ? TICK : h[0].num.dataset.n;
       });
+      /* The part to look at next lights up: the survey until it is chosen, then the add-ons. */
+      h1.num.classList.toggle('is-now', !d.issues.length && !chosen0);
+      h2.num.classList.toggle('is-now', !chosen0 && Boolean(d.issues.length));
+      h3.num.classList.toggle('is-now', chosen0 && !pick.extras.length);
       var z = P.sizes.filter(function (s) { return s.key === pick.size; })[0];
       sum.textContent = '';
       /* No survey and size picked yet: they can still carry on, unsure, to the times. */
@@ -173,8 +194,10 @@
         P.extras.forEach(function (x) { if (pick.extras.indexOf(x.key) !== -1) { t += x.withSurvey; from = from || Boolean(x.from); } });
         pick.totalPounds = t; pick.minutes = z.minutes + 30 * pick.extras.length;
         sum.appendChild(el('b', null, pounds(t, from))); /* An agent or outside our area books nothing here, so no deposit is mentioned (Annie, 16 Nov 2026, thought she had bought). */
-        sum.appendChild(el('span', null, d.agent || d.outside ? 'Nothing to pay now. We\'ll confirm the time first' : '£' + (t / 2).toFixed(t % 2 ? 2 : 0) + ' deposit to book'));
-      } else sum.appendChild(el('span', null, 'Not sure? Carry on and we\'ll help you choose'));
+        /* What they picked, said back in words beside the price. */
+        var what = z.name + (pick.service === 'timber' ? ', damp and timber' : ', damp') + (pick.extras.length ? ' + ' + pick.extras.length + ' add-on' + (pick.extras.length > 1 ? 's' : '') : '');
+        sum.appendChild(el('span', null, what + ' · ' + (d.agent || d.outside ? 'Nothing to pay now. We\'ll confirm the time first' : '£' + (t / 2).toFixed(t % 2 ? 2 : 0) + ' deposit to book')));
+      } else { sum.appendChild(el('b', 'ht-total-unsure', 'Not sure? That\'s fine.')); sum.appendChild(el('span', null, 'Carry on and we\'ll help you choose')); }
       var send = d.agent || d.outside;
       go.textContent = !chosen ? 'Not sure, continue' : send ? 'Send my details' : 'Choose a time';
       go.disabled = false;
