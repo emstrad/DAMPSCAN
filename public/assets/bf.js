@@ -121,11 +121,15 @@
     hero.appendChild(stage); document.body.classList.add('ht-booking');
     card.style.visibility = 'hidden';
     void stage.offsetWidth;
-    stage.classList.add('is-moving'); place(full());
+    /* Laid out at its final width from the first frame (the owner, 1 Dec 2026: the tiles drew tall
+       in the small card, then shrank as it grew); the growing card only uncovers it. */
+    var end = full(), pad = stage.offsetWidth - stage.clientWidth + (parseFloat(getComputedStyle(stage).paddingLeft) || 0) + (parseFloat(getComputedStyle(stage).paddingRight) || 0);
+    inner.style.width = Math.max(0, end.width - pad) + 'px';
+    stage.classList.add('is-moving'); place(end);
     setTimeout(function () {
       if (!stage) return;
       /* Settled: in the page's flow, the hero's copy set aside, the height its content's. */
-      hero.classList.add('ht-open'); stage.classList.remove('is-moving'); stage.removeAttribute('style'); stage.classList.add('is-shown');
+      hero.classList.add('ht-open'); stage.classList.remove('is-moving'); stage.removeAttribute('style'); inner.style.width = ''; stage.classList.add('is-shown');
       toTop();
     }, MS);
     if (!prices) api.prices().then(function (x) { prices = x; if (stage) go(step, true); })
