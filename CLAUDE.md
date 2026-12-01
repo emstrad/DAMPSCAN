@@ -141,6 +141,11 @@ enforces the mechanical ones in CI.
 - `db/schema.sql` is re-applied on every merge: every statement idempotent
   (`if not exists`, `on conflict`, guarded `do` blocks). Add new tables to the
   list in `test/migrate.test.js`.
+- Stored files (enquiry uploads, survey reports, second reports, customer
+  attachments and quotes, receipts) all sit under leads/ in Blob. The orphan
+  sweep (`lib/sweep.js`) keeps every path any of those names and is never on a
+  schedule (1 Dec 2026: the monthly run kept only the enquiries' files and
+  deleted every report); run it by hand with --dry-run first, if ever.
 - The repo is public: no secrets, keys or tokens in code, ever. Use env vars.
 - Never store raw IPs (hash with IP_SALT).
 

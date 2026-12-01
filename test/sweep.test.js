@@ -19,11 +19,12 @@ let store = [];          // { pathname, uploadedAt }
 let referenced = [];     // paths the fake leads table names
 let dbThrows = false;
 let deleted = [];
+let lastSql = '';
 
 mock.module('../lib/db.js', {
   namedExports: {
     sql: () => { throw new Error('not used'); },
-    query: async () => { if (dbThrows) throw new Error('connection refused'); return referenced.map((path) => ({ path })); },
+    query: async (t) => { lastSql = t; if (dbThrows) throw new Error('connection refused'); return referenced.map((path) => ({ path })); },
     queryOne: async () => null,
     ping: async () => true
   }
@@ -165,4 +166,19 @@ test('with no CRON_SECRET the route refuses everyone, Vercel included', async ()
   const res = await hit({ authorization: 'Bearer anything' });
   assert.equal(res.statusCode, 503);
   assert.deepEqual(deleted, []);
+});
+
+/* 1 Dec 2026: the monthly sweep kept only what an enquiry named, and deleted every survey
+   report, customer attachment and receipt stored under leads/. Never again, and never by itself. */
+test('a survey report, second report, attachments, quotes and receipts are all kept', async () => {
+  store = [{ pathname: 'leads/2026-11-27/report.pdf', uploadedAt: old }];
+  referenced = ['leads/2026-11-27/report.pdf'];
+  await sweepOrphans({ dryRun: true });
+  for (const col of ['files', 'report_path', 'report2_path', 'customer_files', 'customer_quotes', 'receipt_path']) assert.match(lastSql, new RegExp(col), col);
+});
+
+test('the sweep is not on a schedule', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const crons = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8')).crons || [];
+  assert.equal(crons.some((c) => /sweep-blobs/.test(c.path)), false);
 });

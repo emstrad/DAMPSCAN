@@ -151,10 +151,6 @@
   ],
   "crons": [
     {
-      "path": "/api/cron/sweep-blobs",
-      "schedule": "0 4 1 * *"
-    },
-    {
       "path": "/api/cron/digest?utc=5",
       "schedule": "30 5 * * *"
     },
