@@ -9,6 +9,8 @@
   /* slot 2 is the survey's second report (rare), kept beside the first. */
   async function upload(jobId, file, slot) {
     if (file.size > 25 * 1024 * 1024) throw new Error('That file is over 25MB.');
+    /* An iPhone hands over an empty file for a PDF still in iCloud (3 Dec 2026). */
+    if (!file.size) throw new Error('That file is empty. If it is in iCloud or Files, open it first so it downloads, then upload it again.');
     var type = /\.docx$/i.test(file.name) ? DOCX : 'application/pdf';
     try {
       var ticket = await U.send('/api/admin/clients', { id: jobId, reportUpload: { name: file.name, type: type } });
