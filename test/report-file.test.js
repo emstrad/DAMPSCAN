@@ -48,3 +48,13 @@ test('a second report saves beside the first and comes off again, never touching
   const bad = await reportBody({ isAdmin: true }, { id: 1, site: 'dampscan' }, { reportSlot: 2, reportPath: 'leads/x/../../y.pdf' });
   assert.equal(bad.status, 400, 'the second report takes only an upload address issued for a report');
 });
+
+test('an empty or wrong file is never saved as the report (3 Dec 2026: an iCloud PDF arrived empty)', async () => {
+  const { checkReportFile } = await import('../lib/report-file.js');
+  const file = (bytes) => async () => ({ ok: true, size: bytes.length, stream: new Blob([bytes]).stream() });
+  assert.match(await checkReportFile('p', file(Buffer.alloc(0))), /empty/);
+  assert.match(await checkReportFile('p', file(Buffer.from('<html>'))), /not a PDF/);
+  assert.match(await checkReportFile('p', async () => ({ ok: false, reason: 'not_found' })), /did not arrive/);
+  assert.equal(await checkReportFile('p', file(Buffer.from('%PDF-1.4 rest'))), null);
+  assert.equal(await checkReportFile('p', file(Buffer.from([0x50, 0x4b, 3, 4, 0]))), null, 'a Word file');
+});
