@@ -225,6 +225,16 @@ export default async function handler(req, res) {
   /* The same person's earlier open enquiry folds into this one (lib/merge-dupes.js). */
   if (carded && row.inserted) await query(`update leads set sched_log = $2::jsonb || coalesce(sched_log, '[]'::jsonb) where id = $1`,
     [id, JSON.stringify([...(carded.sched_log || []), { at: new Date().toISOString(), by: 'Website', how: 'note', note: 'Came back and finished the form.' }])]).catch(() => {});
+  /* A file they tried to add after the form and that never arrived (the owner, 7 Dec 2026: Ana's
+     previous survey vanished and nobody knew): a line in their history and one to-do to ask for it. */
+  const failed = Array.isArray(body.uploadFailed) ? body.uploadFailed.slice(0, 10).map((x) => str(x, 80)).filter(Boolean) : [];
+  if (failed.length && value.stage === 'complete') {
+    const said = `Tried to add ${failed.length === 1 ? 'a file' : failed.length + ' files'} on the website and ${failed.length === 1 ? 'it' : 'they'} did not come through (${[...new Set(failed)].join('; ')}). Ask them to email ${failed.length === 1 ? 'it' : 'them'}.`;
+    await query(`update leads set sched_log = coalesce(sched_log, '[]'::jsonb) || $2::jsonb where id = $1`, [id, JSON.stringify([{ at: new Date().toISOString(), by: 'Website', how: 'note', note: said }])]).catch(() => {});
+    await query(`insert into todos (site, lead_id, text, set_by_name, source, for_owners) select $1, $2, $3, 'Website', 'manual', true
+        where not exists (select 1 from todos where lead_id = $2 and done_at is null and text like 'Ask % for the file%')`,
+      [site, id, `Ask ${str(value.firstName, 40) || 'them'} for the file${failed.length > 1 ? 's' : ''} they tried to send on the website: it did not come through.`]).catch(() => {});
+  }
   if (value.stage === 'complete' && row.inserted) {
     /* The agent typed on the form becomes the enquiry's agent at once (Scheduling's Agent section). */
     try { await agentFromLead(id); } catch (err) { console.warn('agent from form failed:', err.message); }

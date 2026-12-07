@@ -63,7 +63,18 @@
     });
     save.addEventListener('click', function () {
       save.disabled = true; save.textContent = 'Adding...';
-      h.extras(d).then(function (r) { save.textContent = r.ok ? 'Added, thank you' : 'That didn\'t send. Try again'; save.disabled = Boolean(r.ok); if (r.ok) { picked = { photos: [], report: [] }; d.fileObjs = []; list.textContent = ''; } });
+      h.extras(d).then(function (r) {
+        /* Each file that did not go is named with why, and nothing is called added that was not. */
+        var failed = r.failed || [];
+        save.textContent = r.ok ? 'Added, thank you' : 'Try again';
+        save.disabled = Boolean(r.ok);
+        if (r.ok || r.saved) {
+          /* What went is kept; only the files that did not go stay picked, for another try. */
+          var left = function (fs) { return fs.filter(function (f) { return failed.some(function (x) { return x.name === f.name; }); }); };
+          picked = { photos: left(picked.photos), report: left(picked.report) }; d.fileObjs = picked.photos.concat(picked.report); list.textContent = '';
+        }
+        failed.forEach(function (x) { list.appendChild(el('li', 'ht-fail', x.name + ' didn\'t send: ' + x.why + '. We\'ll ask you for it when we call.')); });
+      });
     });
     wrap.appendChild(row); wrap.appendChild(panel); wrap.appendChild(list); wrap.appendChild(save);
     return wrap;
