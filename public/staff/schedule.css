@@ -186,3 +186,6 @@
 .sched-dialog .b-acts #b-go { grid-column: 1 / -1; }
 /* Tick boxes and the like follow the dark theme (an unticked box was white). */
 .sched-dialog { color-scheme: dark; }
+/* Needs you now's older ones, folded beneath (7 Dec 2026). */
+.sched-urgent-older { margin-top: 8px; }
+.sched-urgent-older > summary { min-height: 44px; display: flex; align-items: center; color: var(--muted); font-size: .92rem; cursor: pointer; }

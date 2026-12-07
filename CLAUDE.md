@@ -1086,7 +1086,12 @@ checks the mechanical ones.
   Urgent first: Scheduling opens with "Needs you now" (a time picked online
   to confirm, a hold about to need a chase, a new enquiry untouched two hours,
   and first of all a booked customer's move asked for or page message with no
-  reply logged since, `lib/page-asks.js`, opening the job pop-up); the
+  reply logged since, `lib/page-asks.js`, opening the job pop-up), kept short
+  (the owner, 7 Dec 2026, `public/staff/sched-urgent.js`): an untouched enquiry or a
+  follow-up come due counts only for its first two days, older ones folded beneath
+  as "Older, still to chase", and an open enquiry with nothing for 14 days goes to
+  Gone cold by itself with a history line (`lib/auto-cold.js`, hourly; never one
+  held, with an agent arranging access, booked, or with a follow-up to come); the
   job pop-up opens with its one next step (book, confirm the time, deposit,
   report, balance) and folds Notes, Enquiry, Photos, Messages, a changed date
   and History; the customer card leads with "Nobody in touch yet".
