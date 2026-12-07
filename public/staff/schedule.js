@@ -90,37 +90,10 @@
     return col;
   }
 
-  /* Needs you now: the few customers who cannot wait, first on the page.
-     A time picked online to confirm, a hold about to need a chase, or a new
-     enquiry nobody has touched for two hours. Tap one to open its card. */
+  /* Needs you now (public/staff/sched-urgent.js): only what is new or has a clock on it. */
   function urgent() {
-    var box = el('urgent'); box.textContent = '';
-    var now = Date.now(), list = [];
-    data.cards.forEach(function (c) {
-      if (c.stage === 'cold') return;
-      /* Their own email, a form or the system writing on the card is not us in touch. */
-      var touched = (c.log || []).some(function (e) { return e.dir !== 'in' && ['Website', 'Inbox', 'Their page', 'Brain'].indexOf(e.by) === -1; });
-      if (c.pencil && c.pencil.by === 'Website') list.push([0, c, 'Picked ' + day(c.pencil.date) + ' ' + c.pencil.time + ' online: confirm it']);
-      else if (c.pencil && c.pencil.until && new Date(c.pencil.until).getTime() - now < 12 * 3600000) list.push([1, c, 'Chase in ' + Math.max(1, Math.round((new Date(c.pencil.until).getTime() - now) / 3600000)) + 'h: confirm or let go']);
-      else if (!touched && now - new Date(c.since).getTime() > 2 * 3600000) list.push([2, c, 'Nobody in touch, ' + ago(c.since).replace(' ago', '') + ' waiting']);
-      else if (c.next && c.next.on <= todayIso()) list.push([c.next.why === 'Follow up' ? 4 : 3, c, (c.next.why || 'Follow up') + (c.next.on < todayIso() ? ', due ' + day(c.next.on) : ', due today')]);
-    });
-    /* Booked customers who asked something on their page: first, and they open the job card. */
-    (data.asks || []).forEach(function (a) {
-      list.push([-1, { name: a.name, postcode: a.postcode, jobId: a.id }, a.ask.what === 'rebook' ? 'Wants to book again: ' + day(a.ask.date) + ' ' + a.ask.time : a.ask.what === 'move' ? 'Asked to move to ' + day(a.ask.date) + ' ' + a.ask.time : 'Messaged: "' + a.ask.text + '"']);
-    });
-    box.hidden = !list.length;
-    if (!list.length) return;
-    box.appendChild(U.node('h2', null, 'Needs you now (' + list.length + ')'));
-    var shown = list.sort(function (a, b) { return a[0] - b[0]; }).slice(0, 8);
-    shown.forEach(function (u) {
-      var b = U.node('button', 'sched-urgent-row'); b.type = 'button';
-      b.appendChild(U.node('b', null, (u[1].name || 'No name') + (u[1].postcode ? ', ' + u[1].postcode : '')));
-      b.appendChild(U.node('span', null, u[2]));
-      b.addEventListener('click', function () { if (u[1].jobId) global.DSPOP.open(u[1].jobId, { onChange: load }); else global.DSSCHEDCARD.open(u[1], cardOpts); });
-      box.appendChild(b);
-    });
-    if (list.length > shown.length) box.appendChild(U.node('p', 'panel-note', 'and ' + (list.length - shown.length) + ' more on the board'));
+    global.DSURGENT.draw(el('urgent'), data, { day: day, ago: ago, todayIso: todayIso,
+      open: function (c) { if (c.jobId) global.DSPOP.open(c.jobId, { onChange: load }); else global.DSSCHEDCARD.open(c, cardOpts); } });
   }
 
   function render() {
