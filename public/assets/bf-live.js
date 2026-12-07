@@ -70,12 +70,25 @@
     global.gtag('event', 'conversion', id ? { send_to: global.DS_ADS_CONVERSION, transaction_id: String(id) } : { send_to: global.DS_ADS_CONVERSION });
   }
   /* Photos straight to storage (the old form's route), then their paths on the enquiry. */
+  /* What storage takes (lib/blob.js): photos and PDFs to 25MB. A Mac or iPhone can hand over a PDF or
+     HEIC with no type, so it is read from the name; anything else is said plainly, never dropped quietly
+     (the owner, 7 Dec 2026: Ana's previous survey never arrived and the form said thank you). */
+  var TYPES = { pdf: 'application/pdf', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', heic: 'image/heic', heif: 'image/heif', webp: 'image/webp' };
+  function typeOf(file) { var t = String(file.type || '').toLowerCase(); return Object.keys(TYPES).some(function (k) { return TYPES[k] === t; }) ? t : TYPES[(String(file.name).split('.').pop() || '').toLowerCase()] || ''; }
+  function why(file) {
+    if (!file.size) return 'it is empty (if it is in iCloud, open it first so it downloads)';
+    if (file.size > 25 * 1024 * 1024) return 'it is over 25MB';
+    if (!typeOf(file)) return 'only photos and PDFs can be sent here';
+    return '';
+  }
   function upload(file) {
-    return fetch('/api/upload?mode=presign', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: file.name, type: file.type }) })
+    var bad = why(file), type = typeOf(file);
+    if (bad) return Promise.reject(new Error(bad));
+    return fetch('/api/upload?mode=presign', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: file.name, type: type }) })
       .then(json).then(function (s) {
-        if (s.ok && s.url) return fetch(s.url, { method: 'PUT', headers: { 'Content-Type': file.type || 'application/octet-stream' }, body: file }).then(function (r) { if (!r.ok) throw new Error('upload'); return s.path; });
-        return fetch('/api/upload?name=' + encodeURIComponent(file.name), { method: 'POST', headers: { 'Content-Type': file.type || 'application/octet-stream' }, body: file })
-          .then(json).then(function (x) { if (!x.ok || !x.path) throw new Error('upload'); return x.path; });
+        if (s.ok && s.url) return fetch(s.url, { method: 'PUT', headers: { 'Content-Type': type }, body: file }).then(function (r) { if (!r.ok) throw new Error('it did not finish sending'); return s.path; });
+        return fetch('/api/upload?name=' + encodeURIComponent(file.name), { method: 'POST', headers: { 'Content-Type': type }, body: file })
+          .then(json).then(function (x) { if (!x.ok || !x.path) throw new Error('it did not finish sending'); return x.path; });
       });
   }
 
@@ -127,9 +140,14 @@
     },
     /* After the booking, all optional: photos, a note and a previous survey on the same enquiry (no second alert). */
     extras: function (d) {
-      var files = Array.prototype.slice.call(d.fileObjs || [], 0, 10);
-      return files.reduce(function (ch, f) { return ch.then(function () { return upload(f).then(function (p) { (d.uploaded = d.uploaded || []).push(p); }, function () {}); }); }, Promise.resolve())
-        .then(function () { return post(payload(d, 'complete')); }).then(function (x) { return { ok: Boolean(x.ok) }; }, function () { return { ok: false }; });
+      var files = Array.prototype.slice.call(d.fileObjs || [], 0, 10), failed = [];
+      return files.reduce(function (ch, f) { return ch.then(function () { return upload(f).then(function (p) { (d.uploaded = d.uploaded || []).push(p); }, function (e) {
+        failed.push({ name: f.name, why: e && e.message || 'it did not finish sending' });
+        /* Into the site's own problem log (lib/site-errors.js): never the file's name, which can carry an address. */
+        send('page_error', { message: 'Upload refused: ' + (e && e.message) + ' (' + Math.round(f.size / 1e5) / 10 + 'MB, ' + (typeOf(f) || f.type || 'no type') + ')', where: 'booking form: anything to add', step: 4 });
+      }); }); }, Promise.resolve())
+        .then(function () { var b = payload(d, 'complete'); if (failed.length) b.uploadFailed = failed.map(function (x) { return x.why; }); return post(b); })
+        .then(function (x) { return { ok: Boolean(x.ok) && !failed.length, saved: Boolean(x.ok), failed: failed }; }, function () { return { ok: false, failed: failed }; });
     }
   };
 

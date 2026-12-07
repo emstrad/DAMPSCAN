@@ -1129,3 +1129,17 @@ test('an enquiry from a new brand is stored as that brand and filterable as it, 
   const damp = (await call(leadsRoute, { method: 'GET', url: '/api/admin/leads?site=dampscan', headers: { cookie } })).json();
   assert.equal(damp.leads.length, 0, 'and absent from the damp board');
 });
+
+/* 7 Dec 2026: Ana's previous survey never arrived and the form thanked her. A file that did not go
+   now reaches the team: a line in the enquiry's history and one owners' to-do, never twice. */
+test('a file that did not send after the form puts a line in the history and one to-do', async () => {
+  const first = await call(lead, { body: validLead({ firstName: 'Ana' }) });
+  const id = first.json().id;
+  for (let i = 0; i < 2; i += 1) await call(lead, { body: validLead({ firstName: 'Ana', uploadFailed: ['it is over 25MB'] }) });
+  const log = (await pool.query('select sched_log from leads where id = $1', [id])).rows[0].sched_log;
+  assert.ok(log.some((e) => /did not come through \(it is over 25MB\)/.test(e.note)));
+  const todos = (await pool.query('select text, for_owners from todos where lead_id = $1 and done_at is null', [id])).rows;
+  assert.equal(todos.length, 1, 'one to-do however often they try');
+  assert.match(todos[0].text, /^Ask Ana for the file/);
+  assert.equal(todos[0].for_owners, true);
+});

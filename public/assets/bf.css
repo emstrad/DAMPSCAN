@@ -260,3 +260,5 @@ a.ht-paybtn b { font-size: 17px; }
 .ht-later .ht-pickfiles { width: 100%; box-sizing: border-box; justify-content: center; cursor: pointer; }
 .ht-pane--c > .ht-small { margin-top: 4px; }
 .ht-bar { flex-wrap: nowrap; }
+/* A file that did not send, said beside its name (7 Dec 2026). */
+.ht-later .file-list .ht-fail { color: var(--amber, #f0b429); }
