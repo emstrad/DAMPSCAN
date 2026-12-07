@@ -70,14 +70,14 @@
     global.gtag('event', 'conversion', id ? { send_to: global.DS_ADS_CONVERSION, transaction_id: String(id) } : { send_to: global.DS_ADS_CONVERSION });
   }
   /* Photos straight to storage (the old form's route), then their paths on the enquiry. */
-  /* What storage takes (lib/blob.js): photos and PDFs to 25MB. A Mac or iPhone can hand over a PDF or
+  /* What storage takes (lib/blob.js): photos and PDFs to 100MB. A Mac or iPhone can hand over a PDF or
      HEIC with no type, so it is read from the name; anything else is said plainly, never dropped quietly
      (the owner, 7 Dec 2026: Ana's previous survey never arrived and the form said thank you). */
   var TYPES = { pdf: 'application/pdf', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', heic: 'image/heic', heif: 'image/heif', webp: 'image/webp' };
   function typeOf(file) { var t = String(file.type || '').toLowerCase(); return Object.keys(TYPES).some(function (k) { return TYPES[k] === t; }) ? t : TYPES[(String(file.name).split('.').pop() || '').toLowerCase()] || ''; }
   function why(file) {
     if (!file.size) return 'it is empty (if it is in iCloud, open it first so it downloads)';
-    if (file.size > 25 * 1024 * 1024) return 'it is over 25MB';
+    if (file.size > 100 * 1024 * 1024) return 'it is over 100MB';
     if (!typeOf(file)) return 'only photos and PDFs can be sent here';
     return '';
   }

@@ -33,7 +33,7 @@
   if (!input || !list) return;
 
   const MAX_FILES = 10;
-  const MAX_BYTES = 25 * 1024 * 1024;
+  const MAX_BYTES = 100 * 1024 * 1024;
   const PROXY_BYTES = 4 * 1024 * 1024;     // all the fallback path can carry
   const SHRINK_OVER = 1.2 * 1024 * 1024;   // below this a photo is left alone
   const MAX_EDGE = 2000;
@@ -50,9 +50,9 @@
   const sent = new Map();
 
   /* A stalled PUT on a bad connection would otherwise hold the booking open
-     for as long as the browser cared to wait. A minute is generous for 25MB on
-     anything that is going to succeed at all. */
-  const UPLOAD_TIMEOUT_MS = 60000;
+     for as long as the browser cared to wait. Five minutes carries 100MB on a
+     phone's ordinary connection; anything slower is not going to finish. */
+  const UPLOAD_TIMEOUT_MS = 300000;
 
   const size = (bytes) => (bytes < 1024 * 1024
     ? Math.max(1, Math.round(bytes / 1024)) + 'KB'
@@ -112,7 +112,7 @@
       const type = f.type || '';
       const named = /\.(jpe?g|png|heic|heif|webp|pdf)$/i.test(f.name);
       if (!named && (!type || TYPES.indexOf(type) === -1)) { rejected.push(`${f.name} is not a photo or a PDF`); return; }
-      if (f.size > MAX_BYTES) { rejected.push(`${f.name} is ${size(f.size)}, over the 25MB limit`); return; }
+      if (f.size > MAX_BYTES) { rejected.push(`${f.name} is ${size(f.size)}, over the 100MB limit`); return; }
       accepted.push(f);
     });
     /* Cleared for two reasons: picking the very same file again still fires

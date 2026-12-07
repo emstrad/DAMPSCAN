@@ -35,7 +35,7 @@ const COPY = {
     filesSummary: 'Add photos or a previous report',
     agent: true,
     filesLabel: 'Previous surveys or photos',
-    filesHint: `Up to 10 photos or PDFs, 25MB each. An earlier report or a
+    filesHint: `Up to 10 photos or PDFs, 100MB each. An earlier report or a
                   shot of the affected wall often says more than a paragraph.`
   },
   ati: {
@@ -53,7 +53,7 @@ const COPY = {
     filesSummary: 'Add photos or a previous report',
     agent: true,
     filesLabel: 'Previous surveys or photos',
-    filesHint: `Up to 10 photos or PDFs, 25MB each. An earlier report or a
+    filesHint: `Up to 10 photos or PDFs, 100MB each. An earlier report or a
                   shot of the affected wall often says more than a paragraph.`
   },
   /* Quoted trades. Nothing is booked on the form, because nothing can be
@@ -74,7 +74,7 @@ const COPY = {
     filesSummary: 'Add photos of the roof',
     filesOpen: true,
     filesLabel: 'Photos or a previous quote',
-    filesHint: `Up to 10 photos or PDFs, 25MB each. A photo of the roof often means
+    filesHint: `Up to 10 photos or PDFs, 100MB each. A photo of the roof often means
                   we can price it over the phone, and it always makes us quicker when we come out.`
   },
   ac: {
@@ -92,7 +92,7 @@ const COPY = {
     filesSummary: 'Add photos of the room and the outside wall',
     filesOpen: true,
     filesLabel: 'Photos or a previous quote',
-    filesHint: `Up to 10 photos or PDFs, 25MB each. A photo of the room and of where an
+    filesHint: `Up to 10 photos or PDFs, 100MB each. A photo of the room and of where an
                   outdoor unit could go often lets us quote without a second visit.`
   }
 };
