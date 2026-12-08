@@ -2032,3 +2032,12 @@ do $$ begin
     update jobs set tick_deposit_pence = 14750 where id = 109;
   end if;
 end $$;
+
+-- Joanna (SE24 9LB, Mon 7 Dec) did not go ahead (the owner, 7 Dec 2026). The visit time had passed, so it
+-- read as surveyed by itself and Not going ahead refuses a done survey. Nothing was paid and no report:
+-- cancelled once here, with a line in her history; a cancellation never texts.
+update jobs set status = 'cancelled', updated_at = now(),
+       sched_log = coalesce(sched_log, '[]'::jsonb) || jsonb_build_array(jsonb_build_object('at', now(), 'by', 'Owners', 'how', 'note',
+         'note', 'Not going ahead: cancelled by the owners. The survey did not happen.'))
+ where id = 131 and customer_postcode = 'SE24 9LB' and status <> 'cancelled' and deposit_paid_at is null and paid_at is null
+   and report_path is null and not exists (select 1 from job_payments p where p.job_id = 131);

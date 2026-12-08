@@ -38,7 +38,9 @@ test('a card deposit, a hand tick for the balance and a refund: each pound once,
     ['Kim Lee', 'Balance', 'Ticked by hand', 14750],
     ['Kim Lee', 'Deposit', 'Card', 14750]
   ]);
-  assert.equal(m.today, 14750 + 10750 + 14750 - 5000, 'the day\'s money, refunds off');
+  /* The day's money is the rows dated today, refunds off (just after midnight some of these fall yesterday). */
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
+  assert.equal(m.today, m.rows.filter((r) => String(r.day).slice(0, 10) === today).reduce((t, r) => t + r.pence, 0), 'the day\'s money, refunds off');
   assert.ok(m.rows.every((r) => r.jobId && r.day), 'every row opens its card');
 });
 
