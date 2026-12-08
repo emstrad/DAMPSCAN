@@ -1209,9 +1209,12 @@ checks the mechanical ones.
   text), twice per survey; otherwise it is a request (an owners' to-do, alert
   and text; "Book them again" on Needs you now and What's next), the survey left
   cancelled until the team brings it back.
-  On my way: the surveyor taps it on the day in the job pop-up (their own
-  surveys too); the page shows it two minutes later (Undo before then), for
-  four hours, never a text, as "Tom is on the way, arriving between 9 and
+  On my way: by itself from 30 minutes before a booked survey's start until an
+  hour after it (`lib/on-way.js`, the owner, 8 Dec 2026: not left to a tap),
+  worked out from the booking, never for one with no time, waiting on the agent
+  or no longer booked; on the customer's page and the agent's. The surveyor can
+  still tap it earlier in the job pop-up (their own surveys too): the page shows
+  it two minutes later (Undo before then), for four hours, never a text, as "Tom is on the way, arriving between 9 and
   10am at" their street, with the van driving along a road to "On the way"
   (the owners' chosen design from the page preview, UAT 15 Nov 2026; parked
   when the device asks for less motion). The open page checks for news every 30 seconds and on coming back
