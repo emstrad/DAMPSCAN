@@ -36,6 +36,7 @@ import { bookForm } from './book-form.js';
 import { writeTrialHomes } from './trial-home.js';
 import { writeTour } from './home-tour.js';
 import { writeAgentsPage } from './agents-page.js';
+import { writeIndependencePages } from './independence-page.js';
 import { adsTag } from './ads-tag.js';
 import { writeSitemaps } from './sitemaps.js';
 import { writeGalleryShells } from './gallery-shells.js';
@@ -243,6 +244,7 @@ async function main() {
   await writeReviews();
   await writeTour(ROOT, HOME);
   await writeAgentsPage(ROOT);
+  await writeIndependencePages(ROOT);
   /* The booking trial copies the finished home pages, so it runs after them and before stamping. */
   await writeTrialHomes(ROOT, HOME);
   const stamps = await stampAllPages();

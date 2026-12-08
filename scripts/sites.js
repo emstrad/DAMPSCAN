@@ -55,7 +55,8 @@ export const SITES = {
       { href: '/damp-survey', label: 'Areas' },
       { href: '/guides', label: 'Guides' },
       { href: '/pricing', label: 'Prices' },
-      { href: '/seasonal', label: 'Seasonal advice' }
+      { href: '/seasonal', label: 'Seasonal advice' },
+      { href: '/our-independence', label: 'Our independence' }
     ],
     profileUrl: 'https://share.google/kC2SRRJEFz5DqKXC9',
     og: '/assets/dampscan-og.png',
@@ -105,7 +106,8 @@ export const SITES = {
       { href: '/damp-survey', label: 'Areas' },
       { href: '/guides', label: 'Guides' },
       { href: '/pricing', label: 'Prices' },
-      { href: '/seasonal', label: 'Seasonal advice' }
+      { href: '/seasonal', label: 'Seasonal advice' },
+      { href: '/our-independence', label: 'Our independence' }
     ],
     profileUrl: 'https://share.google/UR3GLPt8y1SyLr5FV',
     og: '/assets/ati-og.png',
