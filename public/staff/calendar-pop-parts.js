@@ -68,8 +68,8 @@
     else s.appendChild(U.node('p', 'panel-note', 'No phone or email on file.'));
   }
 
-  /* On my way, on the day: their page says so two minutes after the tap
-     (Undo in that time takes it back). Never a text. */
+  /* On my way, on the day: their page says so by itself 30 minutes before the start
+     (lib/on-way.js); a tap shows it earlier, two minutes on (Undo takes it back). Never a text. */
   function onWay(j, s) {
     var today = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
     if (!/^(dampscan|ati-london)$/.test(j.site) || !j.dateSet || j.date !== today || j.status !== 'booked') return;
@@ -78,7 +78,7 @@
     var at = j.onWayAt ? Date.parse(j.onWayAt) : 0;
     var draw = function () {
       var wait = at - Date.now();
-      b.textContent = !at ? 'On my way (shows on their page in 2 min)' : wait > 0 ? 'Undo On my way (' + Math.ceil(wait / 1000) + 's)' : 'On their page: on my way';
+      b.textContent = !at ? 'On my way early (it shows by itself 30 min before)' : wait > 0 ? 'Undo On my way (' + Math.ceil(wait / 1000) + 's)' : 'On their page: on my way';
       b.disabled = Boolean(at) && wait <= 0;
     };
     b.addEventListener('click', async function () {
