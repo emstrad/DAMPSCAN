@@ -702,6 +702,14 @@ checks the mechanical ones.
   only offered at the end, and only once the owners switch it on after the
   Lab. The Lab (owners only) previews that picker for any postcode and the
   survey quiz (ATi and DampScan share one price list).
+  Report findings, a Lab trial (the owner, 8 Dec 2026, `lib/findings.js`,
+  `lib/mcp/findings-tools.js`, `public/staff/lab-findings.js`): with the Lab's
+  report_findings switch on (off by default), ChatGPT's save_findings keeps the
+  report's main cause and each room (floor, reading, finding, fix, cost band) on
+  jobs.findings after the person's yes, right after attach_report; managers only.
+  The Lab shows each as the house picture (floors stacked, rooms outlined dry,
+  watch or damp) and main causes by district, hidden under three surveys.
+  Nothing reaches a customer until the owners choose it.
   Everything in the Lab is live now (the owner, 16 Nov 2026): it opens on what is
   live as tags, switching one off is folded and asks first (never a stray tap),
   and every preview and trial is folded beneath.
