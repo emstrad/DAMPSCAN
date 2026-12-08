@@ -2041,3 +2041,8 @@ update jobs set status = 'cancelled', updated_at = now(),
          'note', 'Not going ahead: cancelled by the owners. The survey did not happen.'))
  where id = 131 and customer_postcode = 'SE24 9LB' and status <> 'cancelled' and deposit_paid_at is null and paid_at is null
    and report_path is null and not exists (select 1 from job_payments p where p.job_id = 131);
+
+-- A survey's findings as data beside its report (the owner, 8 Dec 2026, a Lab trial, lib/findings.js):
+-- { mainCause, summary, rooms: [{ name, floor, readingPct, finding, fix, costBand }], by, at }.
+alter table jobs add column if not exists findings jsonb;
+insert into lab_flags (key, enabled) values ('report_findings', false) on conflict (key) do nothing;
