@@ -1336,5 +1336,12 @@ checks the mechanical ones.
   borough ones (content/areas, the owner, 20 Nov 2026: enquiries come from
   Woolwich, Brockley, Sidcup and the like, which nobody searches as a borough),
   each with its own housing stock and postcode districts, never a copy of its
-  borough's words. Do not add prices to titles. DampScan sells
+  borough's words (8 Dec 2026, from where enquiries come from: Blackheath,
+  Shooter's Hill, Eltham, Charlton, Dulwich, Streatham, Camberwell, Lee and
+  Hither Green, Abbey Wood, Penge and Anerley). Each damp site has "Our
+  independence" at /our-independence (`scripts/independence-page.js`, the
+  owner, 8 Dec 2026): survey and report only, no treatments sold, no contractor
+  commission, one fee whatever we find, in its own brand's words only, with
+  AboutPage schema, in its sitemap and linked from every footer. A monthly
+  scheduled task checks how both sites show for damp survey questions. Do not add prices to titles. DampScan sells
   survey and report only, so its pages never promise remedial work.

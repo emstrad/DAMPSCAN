@@ -33,7 +33,7 @@ export const config = {
     '/roofing-in', '/roofing-in/', '/roofing-in/:slug',
     '/services', '/services/', '/services/:slug',
     '/guides', '/guides/', '/guides/:slug',
-    '/pricing', '/pricing/', '/estate-agents', '/estate-agents/',
+    '/pricing', '/pricing/', '/estate-agents', '/estate-agents/', '/our-independence', '/our-independence/',
     '/our-work', '/our-work/', '/our-work/:slug', '/sitemap-work.xml',
     '/problems', '/problems/', '/problems/:slug',
     '/seasonal', '/seasonal/', '/seasonal/:slug',
@@ -221,6 +221,10 @@ export default function middleware(request) {
   /* ATi's page for estate agents (scripts/agents-page.js); DampScan has none yet, so its 404 is honest. */
   if (path === '/estate-agents/') return Response.redirect(new URL('/estate-agents', url), 301);
   if (path === '/estate-agents') return london ? rewrite(new URL('/hubs/ati/estate-agents.html', request.url)) : next();
+
+  /* Each damp site's independence page (scripts/independence-page.js), its own on its own host. */
+  if (path === '/our-independence/') return Response.redirect(new URL('/our-independence', url), 301);
+  if (path === '/our-independence') return OTHER_DAMP[key] ? rewrite(new URL(`/hubs/${key}/independence.html`, request.url)) : next();
 
   if (path === '/our-work/') return Response.redirect(new URL('/our-work', url), 301);
   if (path === '/our-work') {
