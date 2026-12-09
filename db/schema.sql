@@ -2046,3 +2046,14 @@ update jobs set status = 'cancelled', updated_at = now(),
 -- { mainCause, summary, rooms: [{ name, floor, readingPct, finding, fix, costBand }], by, at }.
 alter table jobs add column if not exists findings jsonb;
 insert into lab_flags (key, enabled) values ('report_findings', false) on conflict (key) do nothing;
+
+-- Ana (SE10 0LQ, Thu 10 Dec at 12:00): her booked text was stopped by hand while the survey was being
+-- changed to damp and timber, and a stopped text stays stopped (the owner asked for it to go, 9 Dec 2026).
+-- Queued once here, worded as it goes (the new price and deposit); never once the day has come.
+insert into sms_outbox (site, job_id, kind, dedupe, send_after, created_by, payload)
+select j.site, j.id, 'booked', 'booked resent 2026-12-09', now(), 'Owners', '{"when": "2026-12-10 12:00"}'::jsonb
+  from jobs j
+ where j.id = 142 and j.customer_postcode = 'SE10 0LQ' and j.customer_name = 'Ana' and j.status = 'booked'
+   and j.job_date = '2026-12-10' and now() < '2026-12-10 10:00:00+00'
+   and not exists (select 1 from sms_outbox o where o.job_id = 142 and o.kind = 'booked' and o.status <> 'cancelled')
+on conflict do nothing;
