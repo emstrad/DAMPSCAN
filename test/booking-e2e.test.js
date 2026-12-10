@@ -126,3 +126,24 @@ test('Surveys\' Book survey says why it will not book: another customer\'s enqui
   assert.match(await p.$eval('dialog[open] .err', (x) => x.textContent), /email address is not right/, 'the phone\'s own checks are said, never silent');
   assert.deepEqual(p.errors, []);
 });
+
+test('what to check: written on the card by an owner, ticked, kept', { skip: !chromium && 'no browser' }, async () => {
+  const p = await page();
+  await p.goto(base + '/staff/calendar.html'); await p.waitForFunction(() => window.DSPOP);
+  const id = Number((await pool.query(`insert into jobs (site, status, customer_name, customer_postcode, survey_type, survey_price_pence, surveyor, surveyor_fee_pence, date_set, job_date, job_time, tax_bp, lead_bp, lead_earner, partner_a, partner_b, extras)
+    values ('ati-london', 'booked', 'Ana Check', 'SE9 1SA', 'dt-full-house', 44500, 'tom', 13000, true, current_date + 3, '12:00', 2000, 0, 'scott', 'tom', 'ben', array['camera']) returning id`)).rows[0].id);
+  await p.evaluate((x) => window.DSPOP.open(x, {}), id);
+  await p.waitForSelector('dialog[open] .ck-fold', { state: 'attached' });
+  await p.evaluate(() => document.querySelectorAll('dialog[open] details').forEach((d) => { d.open = true; }));
+  await p.click('dialog[open] .ck-fold button.c-link');
+  await p.fill('dialog[open] .ck-edit textarea', 'Rear reception wall\nRoof timbers by the party wall');
+  await p.click('dialog[open] .ck-edit button[type=submit]');
+  /* Saved, the card redraws with Visit folded again: the list's count reads in its summary. */
+  await p.waitForFunction(() => /3 to check/.test(document.querySelector('dialog[open]').innerText), null, { timeout: 10000 });
+  await p.evaluate(() => document.querySelectorAll('dialog[open] details').forEach((d) => { d.open = true; }));
+  await p.click('dialog[open] .ck-fold .td-row:first-child .td-tick');
+  await p.waitForFunction(() => /2 left/.test(document.querySelector('dialog[open] .ck-fold').textContent), null, { timeout: 10000 });
+  const s = (await pool.query('select site_checks from jobs where id = $1', [id])).rows[0].site_checks;
+  assert.deepEqual([s.items, Object.keys(s.ticked)], [['Rear reception wall', 'Roof timbers by the party wall'], ['Rear reception wall']]);
+  assert.deepEqual(p.errors, []);
+});

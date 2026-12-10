@@ -70,7 +70,7 @@
     li.appendChild(head);
     li.appendChild(U.node('p', 'card-name', s.name || 'No name'));
     li.appendChild(U.node('p', 'day-address', s.address || s.postcode || 'No address yet'));
-    li.appendChild(U.node('p', 'card-meta', [s.surveyLabel, S.cap(s.surveyor)].filter(Boolean).join(' · ')));
+    li.appendChild(U.node('p', 'card-meta', [s.surveyLabel, S.cap(s.surveyor), s.checksLeft && s.status === 'booked' && s.checksLeft + ' to check'].filter(Boolean).join(' · ')));
     /* Surveyors never see who owes what (the server strips the sums too). */
     if (!worker()) li.appendChild(U.node('p', 'sv-badge' + (s.deposit || s.paid ? ' sv-badge--ok' : ' sv-badge--late'),
       s.paid ? 'Paid in full' : s.deposit ? (s.pricePence == null ? 'Deposit paid' : 'Deposit paid, ' + U.money(s.pricePence - s.depositPence) + ' to come') : 'No deposit yet'));
