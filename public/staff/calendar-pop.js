@@ -16,6 +16,7 @@
 
   var dlg = document.createElement('dialog');
   dlg.className = 'sheet';
+  dlg.tabIndex = -1;
   dlg.setAttribute('aria-labelledby', 'pop-name');
   var head = U.node('header', 'sheet-head');
   var name = U.node('h2', null, '');
@@ -223,7 +224,7 @@
 
     /* A damp survey's card is this one (it only opened the same card on Surveys); quoted work keeps its job page. */
     if (j.quoted) foot.appendChild(link('Open job page', W.jobHref(j.site, j.id, j.quoted), 'act-main'));
-    if (!j.quoted) foot.appendChild(link('Edit details', '/staff/clients.html?area=damp#job-' + j.id, 'pill'));
+    if (!j.quoted && j.money) foot.appendChild(link('Edit details', '/staff/clients.html?area=damp#job-' + j.id, 'pill'));
     /* Deleting cannot be undone, so it asks once, by name, before it goes. A damp
        customer is never deleted while live (the server refuses): only a cancelled mistake. */
     if (!j.quoted && j.status !== 'cancelled') return;
@@ -260,7 +261,8 @@
     sub.textContent = '';
     body.textContent = '';
     foot.textContent = '';
-    if (!dlg.open) { dlg.showModal(); document.documentElement.classList.add('is-locked'); }
+    /* The sheet itself takes focus, so Close does not open with a focus ring on it. */
+    if (!dlg.open) { dlg.showModal(); dlg.focus(); document.documentElement.classList.add('is-locked'); }
     load();
   }
 

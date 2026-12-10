@@ -38,7 +38,8 @@
     var sum = box.querySelector('summary'); if (sum) sum.textContent = 'History and notes';
   }
 
-  function render(j, section, noteSec) {
+  /* opts.top(box, composer): something drawn at the history's top, before the composer (the reply by text). */
+  function render(j, section, noteSec, opts) {
     if (DAMP.indexOf(j.site) === -1 || !global.DSSCHEDCARD) return;
     var box = section('History', 'closed');
     box.hidden = true;
@@ -52,6 +53,7 @@
     row.appendChild(how); row.appendChild(said); row.appendChild(go);
     var list = U.node('ol', 'scc-list');
     box.appendChild(row); box.appendChild(list);
+    if (opts && opts.top) opts.top(box, row);
     row.addEventListener('submit', async function (ev) {
       ev.preventDefault();
       go.disabled = true;

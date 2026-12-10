@@ -235,16 +235,24 @@ checks the mechanical ones.
   Directions and Email tiles, the one next step (with its own tick, Deposit paid
   or Paid in full, and not said again under Needs doing, whose rows inside the
   card have no Open or Call), a page message to reply to,
-  needs doing and to-dos, then one line each for Visit, Money (or The survey
-  for surveyors), Report, Messages and history and Details, each saying what
-  it holds beneath (Visit no second set of contacts), Not going ahead last; to-dos are rows with a round tick
+  needs doing and to-dos, then one line each for Visit (where, what to check, the
+  note for the surveyor a manager writes and a surveyor reads, and, for managers,
+  the date and the agent's tick while booked), Money (how the price is made up, the
+  ticks, their page, Who gets what folded inside; surveyors have none), Report (a
+  surveyor's once the visit has begun), History (a reply by text at its top) and
+  Details (photos and files counted apart), each saying what it holds beneath (Visit
+  no second set of contacts), Not going ahead last (the owner's tidy-up, 10 Dec 2026:
+  nothing more than one fold deep but emails in History); to-dos are rows with a round tick
   and one add line, the history a quiet timeline of dots under one composer
-  (what happened, the words, send) with the note for the surveyor folded, and
+  (what happened, the words, send), and
   buttons in pop-ups one soft style (blue only for the one next step); the Scheduling card matches it (the
   same top and tiles, Book it in in its own box with the best times). Each part of the
   customer card is its own outlined card, so what a fold holds sits inside it, a
   fold inside a part a quieter row; the estate agent (Call, Email) sits under the
-  contacts at the top, not in Money (the owner, 18 Nov 2026).
+  contacts at the top, not in Money (the owner, 18 Nov 2026), with Getting in beneath
+  it. Blue only for the one next step (the maps, Move and the like are soft); no
+  button a surveyor's login cannot use (Edit details, Move, Unbook, the to-do's
+  Owners choice).
 - The phone's back (iPhone swipe, Android button) closes the pop-up on top,
   never leaves the page while one is open (`public/staff/ui.js`, every staff
   page; the owner's review, 18 Nov 2026).
@@ -720,6 +728,16 @@ checks the mechanical ones.
   site, their only write besides the survey steps. In the card's Visit part (open
   for the surveyor), "N to check" as Visit's tag and on Today and My route while
   booked. Never on the customer's or the agent's page.
+  Getting in (the owner, 10 Dec 2026, `lib/access-info.js`, `public/staff/pop-access.js`):
+  at the top of the card under the agent, for everyone, set by managers (Change how
+  we get in) and ChatGPT's set_estate_agent: keys from the agent (collect from, back
+  by, the branch's key number), the agent meets us, or the seller, tenant or customer
+  letting us in (name and a number to ring), plus Empty property and Invasive checks
+  need the owner's say so. The same fields the agent's page and the texts read
+  (jobs.agent_access now also meets and customer; the agent meeting us counts as the
+  agent letting us in). A "Keys" tag on Today and the line on My route while booked;
+  the evening route check names it and warns when a survey ends after the keys are
+  due back. Never a key safe or alarm code.
   Everything in the Lab is live now (the owner, 16 Nov 2026): it opens on what is
   live as tags, switching one off is folded and asks first (never a stray tap),
   and every preview and trial is folded beneath.
@@ -982,8 +1000,7 @@ checks the mechanical ones.
   email with no subject is named by its first words. Emails are filed whole by
   ChatGPT's log_email (inbox sweep or pasted in). The same history, with its
   add box, is in the job pop-up (`public/staff/pop-history.js`, managers, as
-  "History and notes": the job's note for the surveyor pinned at its top with
-  its own Save, so there is no separate Notes box; surveyors keep theirs), and
+  "History"; the job's note for the surveyor sits in Visit), and
   that pop-up is the one customer card everywhere: Today, Scheduling, Surveys,
   To-do, Reports (tap the name) and Clients (damp customers; "Edit details"
   still opens the client dialog). The automatic texts sit in the same history

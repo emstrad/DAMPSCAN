@@ -2051,3 +2051,7 @@ insert into lab_flags (key, enabled) values ('report_findings', false) on confli
 -- customer by email, for the surveyor on the card: { items: [text], ticked: { text: { by, at } }, by, at }.
 alter table jobs add column if not exists site_checks jsonb;
 alter table leads add column if not exists site_checks jsonb;
+
+-- Getting in (the owner, 10 Dec 2026, lib/access-info.js): beside who lets us in (agent_access, which now also
+-- takes meets and customer), what the surveyor needs on the day: { collect, back, ref, empty, askFirst }.
+alter table jobs add column if not exists access_info jsonb;

@@ -53,6 +53,8 @@
     var who = document.createElement('select');
     who.setAttribute('aria-label', 'For');
     [['', 'Everyone'], ['owners', 'Owners']].forEach(function (o) { var op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; who.appendChild(op); });
+    /* A surveyor's to-do is for everyone: Owners would hide it from them. */
+    var R = global.DSAREA && global.DSAREA.rights; if (R && R.worker) who.hidden = true;
     var add = U.node('button', 'td-plus'); add.type = 'submit'; add.innerHTML = PLUS; add.setAttribute('aria-label', 'Add');
     var err = U.node('span', 'err');
     form.appendChild(input); form.appendChild(who); form.appendChild(add);
