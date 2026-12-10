@@ -65,14 +65,14 @@
     var why = document.createElement('input'); why.type = 'text'; why.maxLength = 200; why.placeholder = 'Why, e.g. Scott and Tom both went'; why.setAttribute('aria-label', 'Why');
     var line = U.node('div', 'sp-pair'); line.appendChild(from); line.appendChild(to);
     var preview = U.node('p', 'sp-preview'), err = U.node('p', 'sp-err');
-    var go = U.node('button', 'btn sp-go', 'Move'); go.type = 'submit';
+    var go = U.node('button', 'btn sp-go', 'Move pay'); go.type = 'submit';
     [amt, line, why, preview, go, err].forEach(function (x) { f.appendChild(x); });
     var pence = function () { var v = Math.round(parseFloat(String(amt.value).replace(/[£,\s]/g, '')) * 100); return v > 0 ? v : 0; };
     var update = function () {
       var p = pence(), a = from.value, b = to.value;
       err.textContent = ''; preview.textContent = '';
       go.disabled = !p || a === b || !why.value.trim() || p > have(a);
-      go.textContent = p ? 'Move ' + gbp(p) : 'Move';
+      go.textContent = p ? 'Move ' + gbp(p) + ' of pay' : 'Move pay';
       if (a === b) { err.textContent = 'Pick two different people.'; return; }
       if (p > have(a)) { err.textContent = NAMES[a] + ' has ' + gbp(have(a)) + ' on this survey.'; return; }
       if (p) preview.textContent = NAMES[a] + ' ' + gbp(have(a)) + ' → ' + gbp(have(a) - p) + ' · ' + NAMES[b] + ' ' + gbp(have(b)) + ' → ' + gbp(have(b) + p);

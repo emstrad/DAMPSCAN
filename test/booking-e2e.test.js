@@ -147,3 +147,23 @@ test('what to check: written on the card by an owner, ticked, kept', { skip: !ch
   assert.deepEqual([s.items, Object.keys(s.ticked)], [['Rear reception wall', 'Roof timbers by the party wall'], ['Rear reception wall']]);
   assert.deepEqual(p.errors, []);
 });
+
+test('getting in: keys from the agent set on the card, with the times, and shown', { skip: !chromium && 'no browser' }, async () => {
+  const p = await page();
+  await p.goto(base + '/staff/calendar.html'); await p.waitForFunction(() => window.DSPOP);
+  const agent = Number((await pool.query(`insert into estate_agents (name, branch) values ('Foxtons', 'Brockley') on conflict do nothing returning id`)).rows[0]?.id
+    || (await pool.query(`select id from estate_agents where name = 'Foxtons'`)).rows[0].id);
+  const id = Number((await pool.query(`insert into jobs (site, status, customer_name, customer_postcode, survey_type, survey_price_pence, surveyor, surveyor_fee_pence, date_set, job_date, job_time, tax_bp, lead_bp, lead_earner, partner_a, partner_b, estate_agent_id)
+    values ('ati-london', 'booked', 'Kim Keys', 'SE4 1PE', 'full-house', 29500, 'tom', 13000, true, current_date + 3, '12:00', 2000, 0, 'scott', 'tom', 'ben', $1) returning id`, [agent])).rows[0].id);
+  await p.evaluate((x) => window.DSPOP.open(x, {}), id);
+  await p.waitForSelector('dialog[open] .ga-change');
+  await p.click('dialog[open] .ga-change');
+  await p.click('dialog[open] .ga-way[data-way=agent]');
+  await p.fill('dialog[open] .ga-edit input[aria-label="Collect from"]', '09:00');
+  await p.fill('dialog[open] .ga-edit input[aria-label="Back by"]', '17:30');
+  await p.click('dialog[open] .ga-edit button[type=submit]');
+  await p.waitForFunction(() => /Keys from Foxtons, Brockley/.test(document.querySelector('dialog[open]').innerText), null, { timeout: 10000 });
+  const r = (await pool.query('select agent_access, access_info from jobs where id = $1', [id])).rows[0];
+  assert.deepEqual([r.agent_access, r.access_info], ['agent', { collect: '09:00', back: '17:30' }]);
+  assert.deepEqual(p.errors, []);
+});

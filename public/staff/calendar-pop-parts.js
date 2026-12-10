@@ -33,7 +33,7 @@
     var q = encodeURIComponent(addr || j.postcode || '');
     if (q) {
       var nav = U.node('div', 'sheet-grid');
-      nav.appendChild(big('Waze', 'https://waze.com/ul?q=' + q + '&navigate=yes', 'is-main'));
+      nav.appendChild(big('Waze', 'https://waze.com/ul?q=' + q + '&navigate=yes', noTalk ? '' : 'is-main')); /* blue only for the card's one next step */
       nav.appendChild(big('Google', 'https://www.google.com/maps/dir/?api=1&destination=' + q));
       nav.appendChild(big('Apple', 'https://maps.apple.com/?daddr=' + q));
       s.appendChild(nav);
@@ -228,7 +228,7 @@
       [['', 'Who is going'], ['tom', 'Tom'], ['ben', 'Ben'], ['ronnie', 'Ronnie'], ['scott', 'Scott']].forEach(function (o) { var x = document.createElement('option'); x.value = o[0]; x.textContent = o[1]; who.appendChild(x); });
       who.value = (pc && pc.surveyor) || j.surveyor || ''; who.required = true;
     }
-    var save = U.node('button', 'btn btn--primary btn--sm', j.dateSet ? 'Move' : 'Book it');
+    var save = U.node('button', 'btn btn--' + (j.dateSet ? 'ghost' : 'primary') + ' btn--sm', j.dateSet ? 'Move' : 'Book it');
     save.type = 'submit';
     f.appendChild(d); f.appendChild(t); if (who) f.appendChild(who); f.appendChild(save);
     var note = U.node('p', 'panel-note');
@@ -272,7 +272,7 @@
   function surveyEdit(box, j, changed) {
     var d = document.createElement('details'); d.className = 'sheet-fold';
     d.appendChild(U.node('summary', null, 'Change survey or price'));
-    var f = document.createElement('form'); f.className = 'pop-date';
+    var f = document.createElement('form'); f.className = 'sheet-row pop-date';
     var t = document.createElement('select'); t.setAttribute('aria-label', 'Survey');
     var p = document.createElement('input'); p.type = 'number'; p.min = '0'; p.step = '0.01'; p.inputMode = 'decimal'; p.placeholder = 'Price £ (optional)'; p.setAttribute('aria-label', 'Price in pounds');
     var go = U.node('button', 'btn btn--ghost btn--sm', 'Save'); go.type = 'submit';

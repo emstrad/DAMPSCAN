@@ -604,3 +604,17 @@ main .btn:not(.btn--primary):not(.btn--ghost):not(.is-main):hover{background:var
 .sheet-next .sheet-tick{margin-top:12px;font-weight:600}
 /* Native tick boxes and pickers in every pop-up follow the dark theme (an unticked box was white). */
 dialog{color-scheme:dark}
+/* Getting in on the customer card (pop-access.js): the way in as one sliding switch, its flags as tags. */
+.ga{margin:0 0 4px}.ga-box{flex-wrap:wrap}.ga-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ga-change{margin:4px 0 0}.ga-edit{display:flex;flex-direction:column;gap:8px;margin:8px 0;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.ga-ways{display:flex;flex-wrap:nowrap;gap:2px;padding:3px;border-radius:12px;background:var(--navy-2);overflow-x:auto;scrollbar-width:none;max-width:100%}
+.ga-ways::-webkit-scrollbar{display:none}
+.ga-way{flex:1 0 auto;min-height:44px;padding:0 12px;border:0;border-radius:9px;background:none;color:var(--muted);font:inherit;font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer}
+.ga-way[aria-pressed="true"]{background:var(--panel-2);color:var(--text)}
+.ga-edit .sheet-row[hidden]{display:none}
+/* A fold inside a part with a title and a line beneath (Who gets what, Note for the surveyor): stacked, the line quiet. */
+.sheet-fold>summary>.c-l{display:flex;flex-direction:column;flex:1;min-width:0;gap:2px}
+.sheet-fold>summary>.c-l small{color:var(--muted);font-weight:500;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sheet:focus{outline:none}
+.sheet-fold .sheet-note{white-space:pre-line}
+.sheet-foot:empty{display:none}

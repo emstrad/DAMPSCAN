@@ -11,7 +11,7 @@
     var row = U.node('div', 'sheet-row');
     var why = document.createElement('select'); why.setAttribute('aria-label', 'Why it is not going ahead');
     ['Booked elsewhere', 'Not interested', 'No answer', 'Already sorted', 'Test or mistake', 'Other'].forEach(function (w) { var o = document.createElement('option'); o.value = w; o.textContent = w; why.appendChild(o); });
-    var go = U.node('button', 'pill', 'Close'); go.type = 'button';
+    var go = U.node('button', 'pill', 'Close as not going ahead'); go.type = 'button';
     var note = U.node('p', 'meta');
     go.addEventListener('click', async function () {
       if (!global.confirm('Close ' + (j.customerName || 'this survey') + ': ' + why.value + '? It is kept as cancelled and can be brought back.')) return;

@@ -80,7 +80,7 @@
     var st = stageTag(e);
     if (st && !compact) right.appendChild(U.node('span', 'c-tag ' + st[1], st[0]));
     if (e.todoCount && global.DSTODOS) right.appendChild(global.DSTODOS.tag(e.todoCount));
-    if (e.checksLeft && e.status === 'booked' && !compact) right.appendChild(U.node('span', 'tag todo-tag', e.checksLeft + ' to check')); /* lib/site-checks.js */
+    if (e.status === 'booked' && !compact) [e.keys && 'Keys', e.checksLeft && e.checksLeft + ' to check'].filter(Boolean).forEach(function (t) { right.appendChild(U.node('span', 'tag todo-tag', t)); }); /* access-info.js, site-checks.js */
     var n = outstanding(e);
     if (n) { var c = U.node('span', 'tl-count', String(n)); c.setAttribute('aria-label', n + ' outstanding'); right.appendChild(c); }
     if (!compact) right.appendChild(U.node('span', 'c-chev', '›'));
