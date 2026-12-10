@@ -61,8 +61,17 @@
 
     /* Visit: when, where, who, On my way and the date. */
     var when = !j.dateSet ? 'Not booked in yet' : DAY(j.date) + (j.time ? ' ' + j.time : ', time to confirm');
-    var v = group(k, 'Visit', [when, j.surveyType, k.cap(j.surveyor)].filter(Boolean).join(' · '), j.awaitingAgent ? 'Agent to confirm' : null, 'is-info', !j.dateSet || j.status === 'cancelled');
+    var ck = j.siteChecks;
+    /* Points still to check show as the Visit's tag, so a long line beneath never hides them. */
+    var left = ck && j.status === 'booked' && ck.left ? ck.left + ' to check' : null;
+    var v = group(k, 'Visit', [when, j.surveyType, k.cap(j.surveyor)].filter(Boolean).join(' · '), j.awaitingAgent ? 'Agent to confirm' : left, 'is-info', !j.dateSet || j.status === 'cancelled' || Boolean(ck && !boss && j.status === 'booked'));
     X.where(j, v, true);
+    /* What to check at the property, straight under where (lib/site-checks.js). */
+    var cs = U.node('div'); v.appendChild(cs);
+    var checks = function () { global.DSPOPCHECKS.render(j, cs, k.changed, boss); };
+    if (ck || (boss && j.status === 'booked')) {
+      if (global.DSPOPCHECKS) checks(); else { var cc = document.createElement('script'); cc.src = '/staff/pop-checks.js'; cc.onload = checks; document.head.appendChild(cc); }
+    }
     if (j.status !== 'paid') X.dateForm(j, function (t, f) { return k.section(t, f, v); }, k.changed);
     if (boss) v.appendChild(k.tick(j, 'awaitingAgent', 'Awaiting estate agent', j.awaitingAgent, 'Marked awaiting the agent.'));
 

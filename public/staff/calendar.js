@@ -1,8 +1,7 @@
 /* Today: a timeline first. One week, Monday at the top to Sunday at the
    bottom, each day's jobs in time order (jobs with a day but no hour sit under
    "Time to confirm" on their day), today highlighted, arrows or a sideways
-   swipe for the week before or after. Tapping a job opens its pop-up
-   (calendar-pop.js) with everything about it and every action on it.
+   swipe for the week before or after; tapping a job opens calendar-pop.js.
 
    Under the timeline, two short lists and nothing else: "Not booked in yet"
    (agreed work with no date anybody chose; a job's date defaults to the day
@@ -81,6 +80,7 @@
     var st = stageTag(e);
     if (st && !compact) right.appendChild(U.node('span', 'c-tag ' + st[1], st[0]));
     if (e.todoCount && global.DSTODOS) right.appendChild(global.DSTODOS.tag(e.todoCount));
+    if (e.checksLeft && e.status === 'booked' && !compact) right.appendChild(U.node('span', 'tag todo-tag', e.checksLeft + ' to check')); /* lib/site-checks.js */
     var n = outstanding(e);
     if (n) { var c = U.node('span', 'tl-count', String(n)); c.setAttribute('aria-label', n + ' outstanding'); right.appendChild(c); }
     if (!compact) right.appendChild(U.node('span', 'c-chev', '›'));

@@ -2046,3 +2046,8 @@ update jobs set status = 'cancelled', updated_at = now(),
 -- { mainCause, summary, rooms: [{ name, floor, readingPct, finding, fix, costBand }], by, at }.
 alter table jobs add column if not exists findings jsonb;
 insert into lab_flags (key, enabled) values ('report_findings', false) on conflict (key) do nothing;
+
+-- What to check at the property (the owner, 10 Dec 2026, lib/site-checks.js): the points agreed with the
+-- customer by email, for the surveyor on the card: { items: [text], ticked: { text: { by, at } }, by, at }.
+alter table jobs add column if not exists site_checks jsonb;
+alter table leads add column if not exists site_checks jsonb;

@@ -710,6 +710,16 @@ checks the mechanical ones.
   The Lab shows each as the house picture (floors stacked, rooms outlined dry,
   watch or damp) and main causes by district, hidden under three surveys.
   Nothing reaches a customer until the owners choose it.
+  What to check at the property (the owner, 10 Dec 2026, `lib/site-checks.js`,
+  `public/staff/pop-checks.js`, ChatGPT's set_site_checks): the points agreed with
+  the customer by email, so the surveyor need not read back through them. ChatGPT
+  offers the list whenever it drafts or files an email that settles the scope,
+  saved on the person's yes (an enquiry keeps it until booked, then it goes onto
+  the survey); a manager edits it on the card, a point a line (the old list kept in
+  the history); each booked extra adds its own line; the surveyor ticks each on
+  site, their only write besides the survey steps. In the card's Visit part (open
+  for the surveyor), "N to check" as Visit's tag and on Today and My route while
+  booked. Never on the customer's or the agent's page.
   Everything in the Lab is live now (the owner, 16 Nov 2026): it opens on what is
   live as tags, switching one off is folded and asks first (never a stray tap),
   and every preview and trial is folded beneath.
