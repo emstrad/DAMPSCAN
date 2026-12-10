@@ -112,7 +112,7 @@ const ati = {
     },
     {
       q: 'I have damp in one room of a four bedroom house. Which band?',
-      a: 'Start with the localised survey at £215. If the cause is where the damp is, that is the whole job and you have paid the smallest fee that answers the question. If the readings point somewhere else in the building, we will tell you on site what a full survey would cost and you can decide there and then. We would rather sell you the £215 twice than the £375 once for no reason.'
+      a: 'Start with the localised survey at £215. If the cause is where the damp is, that is the whole job and you have paid the smallest fee that answers the question. If the readings point somewhere else in the building, we will tell you on site what a full survey would cost and you can decide there and then.'
     },
     {
       q: 'What if you find nothing wrong?',
@@ -214,7 +214,7 @@ const dampscan = {
     },
     {
       q: 'I have damp in one room of a four bedroom house. Which band?',
-      a: 'Start with the localised survey at £215. If the cause is where the damp is, that is the whole job and you have paid the smallest fee that answers the question. If the readings point somewhere else in the building, we will tell you on site what a full survey would cost and you can decide there and then. We would rather sell you the £215 twice than the £375 once for no reason.'
+      a: 'Start with the localised survey at £215. If the cause is where the damp is, that is the whole job and you have paid the smallest fee that answers the question. If the readings point somewhere else in the building, we will tell you on site what a full survey would cost and you can decide there and then.'
     },
     {
       q: 'What if you find nothing wrong?',
