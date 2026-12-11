@@ -167,3 +167,16 @@ test('getting in: keys from the agent set on the card, with the times, and shown
   assert.deepEqual([r.agent_access, r.access_info], ['agent', { collect: '09:00', back: '17:30' }]);
   assert.deepEqual(p.errors, []);
 });
+
+test('Today at phone size: a survey with every tag keeps its name readable', { skip: !chromium && 'no browser' }, async () => {
+  const p = await page();
+  const id = Number((await pool.query(`insert into jobs (site, status, customer_name, customer_postcode, survey_type, survey_price_pence, surveyor, surveyor_fee_pence, date_set, job_date, job_time, tax_bp, lead_bp, lead_earner, partner_a, partner_b, agent_access, site_checks)
+    values ('ati-london', 'booked', 'Alexandra Wolstenholme', 'W14 9AA', 'full-house', 29500, 'tom', 13000, true, current_date + 1, '11:00', 2000, 0, 'scott', 'tom', 'ben', 'agent', '{"items":["Rear wall","Loft"]}') returning id`)).rows[0].id);
+  await pool.query(`insert into todos (site, job_id, text, set_by_name) values ('ati-london', $1, 'Ring the agent', 'Scott')`, [id]);
+  await p.goto(base + '/staff/calendar.html');
+  await p.waitForFunction(() => /Alexandra/.test(document.body.innerText), null, { timeout: 10000 });
+  const w = await p.evaluate(() => { const n = [...document.querySelectorAll('.tl-who')].find((x) => /Alexandra/.test(x.textContent)); return n.getBoundingClientRect().width; });
+  if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT, fullPage: true });
+  assert.ok(w > 120, `the name has ${w}px`);
+  assert.deepEqual(p.errors, []);
+});

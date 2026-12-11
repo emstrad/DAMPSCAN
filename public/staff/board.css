@@ -288,3 +288,6 @@
 .j-quick-b.is-main{background:var(--accent);border-color:var(--accent);color:var(--navy)}
 .up-next .j-quick-b:not(.is-main){background:var(--panel-2)}
 .up-next .j-quick-b{font:inherit;font-weight:700;cursor:pointer}
+/* Today's small tags (to-dos, Keys, to check) on their own line under the name; the name keeps its room. */
+.tl-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.tl-tags:empty{display:none}
+.tl-main{min-width:40%}
