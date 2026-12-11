@@ -14,7 +14,8 @@
 
   function sumUp(group, s) {
     var sub = group.querySelector('summary small'), tag = group.querySelector('summary .c-tag');
-    if (sub) sub.textContent = s.people.filter(function (p) { return p.key !== 'tax' && p.now; }).map(function (p) { return p.name + ' ' + gbp(p.now); }).join(' · ');
+    /* No figures on the folded line (the owner, 11 Dec 2026: not at first glance); they show once opened. */
+    if (sub) sub.textContent = 'Each person\'s share';
     if (s.moves.length && !tag) group.querySelector('summary').appendChild(U.node('span', 'c-tag is-info', 'Changed'));
     if (!s.moves.length && tag) tag.remove();
   }
