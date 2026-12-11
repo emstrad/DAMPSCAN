@@ -123,7 +123,7 @@
       mg.appendChild(k.tick(j, 'paid', 'Paid in full', j.paid, 'Marked paid in full.'));
       /* Who gets what, folded inside Money: each person's share and money moved between people (owners). */
       var sg = U.node('details', 'sheet-fold'), ss = U.node('summary'), sl = U.node('span', 'c-l');
-      sl.appendChild(U.node('b', null, 'Who gets what')); sl.appendChild(U.node('small', null, 'Loading'));
+      sl.appendChild(U.node('b', null, 'Who gets what')); sl.appendChild(U.node('small', null, 'Each person\'s share'));
       ss.appendChild(sl); sg.appendChild(ss); mg.appendChild(sg);
       need('DSPOPSPLIT', '/staff/pop-split.js', function () { global.DSPOPSPLIT.render(sg, j); });
     }
