@@ -699,8 +699,8 @@ checks the mechanical ones.
   the customer page's sum (`lib/money-sql.js`: payments, bank lines, what a
   tick stood for), plus remedial work won.
 - My hours (`lib/hours-store.js`) is a calendar: tap the days (or Weekdays,
-  Weekends), then tap the hours (All day, Morning, Afternoon, Evening, Not
-  available, My usual week, or any from and to) and they save at once. Below,
+  Weekends), then tap the hours (Remove hours first, the owner, 11 Dec 2026, then All day,
+  Morning, Afternoon, Evening, My usual week, or any from and to) and they save at once. Below,
   the usual week is one tap per weekday and fills every future week; a day set
   on the calendar keeps what was picked (the usual week can be learnt from
   what they have been setting). A day with no hours means not available. Free times are

@@ -180,3 +180,14 @@ test('Today at phone size: a survey with every tag keeps its name readable', { s
   assert.ok(w > 120, `the name has ${w}px`);
   assert.deepEqual(p.errors, []);
 });
+
+test('My hours: a day picked and Remove hours leaves it off', { skip: !chromium && 'no browser' }, async () => {
+  const p = await page();
+  await p.goto(base + '/staff/hours.html?surveyor=tom');
+  await p.waitForSelector('.cal-day.is-on');
+  const day = await p.$eval('.cal-day.is-on', (b) => b.getAttribute('aria-label'));
+  await p.click('.cal-day.is-on >> nth=0');
+  await p.click('#bar-times button:has-text("Remove hours")');
+  await p.waitForFunction((l) => { const b = [...document.querySelectorAll('.cal-day')].find((x) => x.getAttribute('aria-label').split(':')[0] === l.split(':')[0]); return b && /not available/.test(b.getAttribute('aria-label')); }, day, { timeout: 10000 });
+  assert.deepEqual(p.errors, []);
+});

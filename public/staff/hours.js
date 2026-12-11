@@ -103,12 +103,13 @@
   /* The quick times, the custom from and to, and the day pickers: built once. */
   (function bar() {
     var times = el('bar-times');
+    /* Taking hours off a day comes first (the owner, 11 Dec 2026: there was no plain way to remove them). */
+    times.appendChild(btn('Remove hours', 'chip chip--big is-off', function () { apply('off', null, null, 'cleared: not available'); }));
     PRESETS.forEach(function (p) {
       var b = btn('', 'chip chip--big', function () { apply('replace', p[0], p[1], 'set to ' + p[3]); });
       b.appendChild(U.node('b', null, p[2])); b.appendChild(U.node('span', null, p[3]));
       times.appendChild(b);
     });
-    times.appendChild(btn('Not available', 'chip chip--big is-off', function () { apply('off', null, null, 'marked off'); }));
     times.appendChild(btn('My usual week', 'chip chip--big', function () { apply('usual', null, null, 'back to the usual week'); }));
     var own = el('bar-own'), a = select('08:00', 'From'), z = select('18:00', 'To');
     own.appendChild(U.node('span', null, 'Or from')); own.appendChild(a); own.appendChild(U.node('span', null, 'to')); own.appendChild(z);

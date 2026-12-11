@@ -2055,3 +2055,14 @@ alter table leads add column if not exists site_checks jsonb;
 -- Getting in (the owner, 10 Dec 2026, lib/access-info.js): beside who lets us in (agent_access, which now also
 -- takes meets and customer), what the surveyor needs on the day: { collect, back, ref, empty, askFirst }.
 alter table jobs add column if not exists access_info jsonb;
+
+-- Ben's hours taken out (the owner, 11 Dec 2026): his usual week and every day from today, once (cron_beats
+-- marks it done, so hours he sets again later are never wiped by a later merge). Past days stay as they were.
+do $$ begin
+  if not exists (select 1 from cron_beats where name = 'ben_hours_cleared_2026_12_11') then
+    delete from surveyor_usual where surveyor = 'ben';
+    delete from surveyor_hours where surveyor = 'ben' and on_date >= current_date;
+    delete from surveyor_day_set where surveyor = 'ben' and on_date >= current_date;
+    insert into cron_beats (name) values ('ben_hours_cleared_2026_12_11');
+  end if;
+end $$;
