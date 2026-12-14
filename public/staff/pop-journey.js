@@ -85,6 +85,8 @@
     var gi = U.node('div'); k.body.appendChild(gi);
     need('DSPOPACCESS', '/staff/pop-access.js', function () { global.DSPOPACCESS.render(j, gi, k.changed, boss); });
     if (X.next) X.next(j, k.body);
+    /* Postponed with the deposit held: said straight under the next step (the file loads after, so its place is kept). */
+    if (j.postponed) { var hold = U.node('div'); k.body.appendChild(hold); need('DSPOPPOSTPONE', '/staff/pop-postpone.js', function () { global.DSPOPPOSTPONE.banner(j, hold); }); }
     /* The next step's own tick sits in its box (managers): Deposit paid, or Paid in full once surveyed. */
     var nx = k.body.querySelector('.sheet-next');
     if (nx && j.money && /^Deposit/.test(nx.textContent)) nx.appendChild(k.tick(j, 'depositPaid', 'Deposit paid', j.depositPaid, 'Deposit marked paid.'));
@@ -96,7 +98,7 @@
     k.todos(j);
 
     /* Visit: when, where, who, what to check, the note for the surveyor, On my way and the date. */
-    var when = !j.dateSet ? 'Not booked in yet' : DAY(j.date) + (j.time ? ' ' + j.time : ', time to confirm');
+    var when = j.postponed ? 'Postponed' : !j.dateSet ? 'Not booked in yet' : DAY(j.date) + (j.time ? ' ' + j.time : ', time to confirm');
     var ck = j.siteChecks;
     /* Points still to check show as the Visit's tag, so a long line beneath never hides them. */
     var left = ck && j.status === 'booked' && ck.left ? ck.left + ' to check' : null;
@@ -152,6 +154,7 @@
       X.pictures(j, dg, k.changed);
     }
 
+    if (j.status === 'booked' && boss && !j.postponed && (j.depositPaid || (m && m.paidPence))) k.part('DSPOPPOSTPONE', '/staff/pop-postpone.js', function (sec) { global.DSPOPPOSTPONE.render(j, sec, k.changed); });
     if (j.status === 'booked' && boss) k.part('DSPOPCLOSE', '/staff/pop-close.js', function (sec) { global.DSPOPCLOSE.render(j, sec, k.changed); });
   }
 

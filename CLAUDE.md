@@ -1113,6 +1113,14 @@ checks the mechanical ones.
   day asked for "rest of deposit"), a drop to what is in
   ticks it; a hand tick with nothing recorded behind it keeps its amount;
   never a text.
+- Postpone, deposit held (the owner, 14 Dec 2026: Toby paid a deposit and put the survey off to a date
+  unknown; `public/staff/pop-postpone.js`, Scheduling's op postpone, jobs.postponed_at): managers, a booked
+  damp survey with money in, from the job pop-up (or ChatGPT's move_on_board postpone). Off the diary like
+  Unbook, never cancelled, no text; a check-in date (four weeks unless chosen) keeps it quiet on What's next
+  (tagged Postponed) until then; the card says "Postponed: £X deposit held"; their page reads "Your survey
+  is on hold", the deposit held, with Book a new time (the cancelled page's picker; booked straight away or
+  a request as that switch says). Any way a date is set clears it (a trigger); Not going ahead refunds it in
+  full (no time booked).
 - A booked survey can be unbooked from the job pop-up (Unbook, under the date):
   off the diary but never deleted; the card goes back to Scheduling, Waiting
   for time, with a note, and the surveyor and the gap are told.
