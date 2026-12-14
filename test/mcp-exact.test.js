@@ -130,3 +130,19 @@ test('a change that fails inside its one statement leaves every row as it was', 
     await pool.query('drop trigger if exists boom_t on jobs; drop function if exists boom()');
   }
 });
+
+test('an email is filed only on the sender exactly: their email or phone, or their agent with the buyer named', async () => {
+  const s = await owners();
+  const m = async (args) => (await callTool(s, { name: 'match_email', arguments: args })).structuredContent;
+  assert.match((await m({ from_email: 'joel@example.com', text: 'About my survey' })).fileOn, /^job:\d+$/);
+  assert.match((await m({ from_email: 'someone@else.com', text: 'Call me on 07814 663729' })).fileOn, /^job:/, 'their phone in the signature');
+  const pc = await m({ from_email: 'someone@else.com', text: 'The house at DA6 8AQ' });
+  assert.equal(pc.fileOn, null, 'a postcode alone files nothing');
+  assert.equal(pc.jobs[0].matchedBy, 'candidate');
+  const { rows: [a] } = await pool.query("insert into estate_agents (name, email) values ('Kent Homes', 'sales@kenthomes.co.uk') returning id");
+  await pool.query('update jobs set estate_agent_id = $1', [a.id]);
+  assert.equal((await m({ from_email: 'sales@kenthomes.co.uk', text: 'Joel is keen to get in' })).fileOn, null, 'a first name alone is not the buyer named');
+  assert.match((await m({ from_email: 'sales@kenthomes.co.uk', text: 'Your buyer Joel Kevin Saldanha can do Thursday' })).fileOn, /^job:/);
+  const unfile = (await import('../lib/mcp/tools.js')).TOOLS.find((t) => t.name === 'unfile_email');
+  assert.match(unfile.description, /only records/, 'the sweep puts its own wrong filings right without asking');
+});
