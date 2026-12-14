@@ -2149,3 +2149,15 @@ create table if not exists reply_drafts (
   approved_by  text
 );
 create index if not exists reply_drafts_queued_idx on reply_drafts (site) where status = 'queued';
+
+-- Postponed with the deposit held (the owner, 14 Dec 2026: Toby paid a deposit and put the survey off to a
+-- date unknown): off the diary, the deposit kept for the new date or refunded in full if they cancel, the card
+-- quiet until its check-in date. Booking it again (any way a date is set) clears it.
+alter table jobs add column if not exists postponed_at timestamptz;
+create or replace function jobs_postpone_clear() returns trigger language plpgsql as $$
+begin
+  if new.date_set and not coalesce(old.date_set, false) then new.postponed_at := null; end if;
+  return new;
+end $$;
+drop trigger if exists jobs_postpone_clear on jobs;
+create trigger jobs_postpone_clear before update of date_set on jobs for each row execute function jobs_postpone_clear();

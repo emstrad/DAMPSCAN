@@ -49,6 +49,7 @@
     var right = U.node('span', 'c-r');
     if (r.owedPence) right.appendChild(U.node('span', 'c-tag is-warn', pounds(r.owedPence)));
     if (r.oldMoney) right.appendChild(U.node('span', 'c-tag', 'Old money'));
+    if (r.postponed) right.appendChild(U.node('span', 'c-tag', 'Postponed'));
     right.appendChild(U.node('span', 'c-chev', '›'));
     b.appendChild(l); b.appendChild(right);
     b.addEventListener('click', function () { open(r); });

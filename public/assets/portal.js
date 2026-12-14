@@ -21,7 +21,7 @@
     agent: ['Arranging access with your agent', '', 'With the agent'], deposit: ['Secure your survey', 'warn', 'Deposit due'],
     booked: ['You\'re booked in', 'good', 'Confirmed'], writing: ['We\'re writing your report', '', 'Surveyed'],
     ready: ['Your report is ready', '', 'Balance due'], report: ['All done. Thank you!', 'good', 'Paid in full'],
-    cancelled: ['Your survey is cancelled', '', 'Cancelled']
+    cancelled: ['Your survey is cancelled', '', 'Cancelled'], postponed: ['Your survey is on hold', '', 'Postponed']
   };
 
   function brandBar(brand) {
@@ -168,13 +168,18 @@
     if (s === 'cancelled') T = ['Your survey is cancelled', '', p.cancel.rule === 'refund' ? 'Refund on its way' : p.cancel.rule === 'refunded' ? 'Refunded' : 'Cancelled'];
     hello(p, T[0], T[1], T[2]);
     if (window.PTASK) window.PTASK.top(p, main, token, load);
-    if (s !== 'cancelled') steps(p.step);
+    if (s !== 'cancelled' && s !== 'postponed') steps(p.step);
     if (s === 'requested') {
       card = h('div', 'pt-card'); card.appendChild(t('h2', null, shortDay(p.requested.date) + (p.requested.time ? ' at ' + p.requested.time : '') + ', requested'));
       card.appendChild(t('p', null, 'This time isn\'t booked yet. We\'ll text you as soon as it\'s confirmed.')); main.appendChild(card);
     } else if (s === 'waiting') {
       card = h('div', 'pt-card'); card.appendChild(t('h2', null, 'No date fixed yet'));
       card.appendChild(t('p', null, p.money.paidPence ? 'Your payment is kept for the new date. We\'ll be in touch to arrange it.' : 'We\'ll be in touch to arrange a time that suits.')); main.appendChild(card);
+    } else if (s === 'postponed') {
+      /* Put off with the deposit held (the owner, 14 Dec 2026): theirs for the new date, Book a new time beneath. */
+      card = h('div', 'pt-card'); var held = net(p.money);
+      card.appendChild(P.banner('good', held ? 'Your deposit is held for you:' : 'Your survey is on hold.', held ? money(held) + '.' : ''));
+      card.appendChild(t('p', null, 'Book a new time whenever you\'re ready. If the purchase falls through, tell us and we\'ll refund it in full.')); main.appendChild(card);
     } else if (s === 'agent') {
       card = h('div', 'pt-card'); card.appendChild(P.banner('', 'We\'re arranging access with', p.agent ? p.agent + '.' : 'your estate agent.'));
       card.appendChild(t('p', null, 'You don\'t need to be there. We\'ll text you the confirmed time.')); main.appendChild(card);
@@ -216,9 +221,10 @@
     }
     if (['requested', 'waiting', 'agent', 'deposit', 'booked'].indexOf(s) !== -1) enquiryFold(p);
     /* Cancelled too: booking again and their messages, theirs and ours, stay, ahead of the payments there (the owner, 22 Nov 2026). */
-    if (s === 'cancelled' && window.PTASK) window.PTASK.more(p, main, token, load, api);
+    var early = s === 'cancelled' || s === 'postponed';
+    if (early && window.PTASK) window.PTASK.more(p, main, token, load, api);
     if (s !== 'requested') paymentsFold(p);
-    if (s !== 'cancelled' && window.PTASK) window.PTASK.more(p, main, token, load, api);
+    if (!early && window.PTASK) window.PTASK.more(p, main, token, load, api);
     helpFold(p);
     main.appendChild(t('p', 'pt-foot', 'Private link, works until ' + when(p.expiresOn) + ' · Damp Surveying Limited'));
   }

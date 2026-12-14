@@ -105,7 +105,7 @@
       area.appendChild(t('div', 'pt-label', 'Pick a day')); area.appendChild(days);
       area.appendChild(t('div', 'pt-label', 'Then a time')); area.appendChild(times);
       area.appendChild(send);
-      area.appendChild(t('p', 'pt-hint', booksNow ? 'Booked straight away. The 50% deposit is then on this page to pay.' : again ? 'We\'ll call to confirm the time and your survey. Nothing to pay until then.' : self ? 'Your survey moves straight away, with the same surveyor.' : 'This asks us to move it. Your survey stays as it is until we call to confirm.'));
+      area.appendChild(t('p', 'pt-hint', booksNow ? (p.state === 'postponed' ? 'Booked straight away. Your deposit is already in.' : 'Booked straight away. The 50% deposit is then on this page to pay.') : again ? 'We\'ll call to confirm the time and your survey. Nothing to pay until then.' : self ? 'Your survey moves straight away, with the same surveyor.' : 'This asks us to move it. Your survey stays as it is until we call to confirm.'));
     }, function () { area.textContent = ''; area.appendChild(t('p', null, 'No connection. Please try again.')); });
   }
 
@@ -225,9 +225,9 @@
     }, show || Boolean(last && last.from === 'us'));
   }
 
-  /* A cancelled survey can be booked again from the page, the times as for a move. */
+  /* A cancelled or postponed survey can be booked again from the page, the times as for a move. */
   function againCard(p, main, token, reload) {
-    if (p.state !== 'cancelled' || !p.move || !p.move.again) return;
+    if ((p.state !== 'cancelled' && p.state !== 'postponed') || !p.move || !p.move.again) return;
     var c = h('div', 'pt-card');
     if (p.move.asked) {
       c.appendChild(P.banner('', 'You asked to book', shortDay(p.move.asked.date) + ' at ' + p.move.asked.time + '.'));
