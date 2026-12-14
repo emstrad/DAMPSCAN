@@ -58,6 +58,7 @@ test('Joe ME17 4NG updates Joe\'s enquiry and never Joel', async () => {
   assert.equal(out.isError, false, JSON.stringify(out.content));
   assert.match(out.content[0].text, /Joe, ME17 4NG/);
   assert.match(out.content.map((c) => c.text).join(' '), /address \(none\) to 4 Oak Road, Headcorn/, 'each field before and after');
+  assert.deepEqual(out.structuredContent.changed, { ref: `lead:${l.id}`, name: 'Joe', postcode: 'ME17 4NG', changed: { address: ['(none)', '4 Oak Road, Headcorn'] } });
   assert.equal((await pool.query('select address_line1 from leads where id = $1', [l.id])).rows[0].address_line1, '4 Oak Road, Headcorn');
   assert.equal((await pool.query('select customer_address from jobs')).rows[0].customer_address, null, 'Joel untouched');
 });
@@ -79,7 +80,8 @@ test('the right card by its name and postcode, phone or email; the say-back name
     const out = await callTool(await owners(), { name: 'update_client', arguments: { id, email: `joel+${n + 1}@example.com` } });
     assert.equal(out.isError, false, id + JSON.stringify(out.content));
     assert.match(out.content.map((c) => c.text).join(' '), /Joel Kevin Saldanha, DA6 8AQ/);
-    assert.ok(out.structuredContent.changed.fields.some((f) => f.field === 'email'));
+    assert.deepEqual(out.structuredContent.changed.changed.email.length, 2, 'old and new');
+    assert.match(out.structuredContent.changed.ref, /^job:\d+$/);
   }
 });
 
@@ -99,4 +101,32 @@ test('a change that fails saves nothing: a bad email with a new address leaves t
   assert.equal(await everything(), was);
   const moved = await callTool(await owners(), { name: 'update_client', arguments: { id: 'Joel DA6 8AQ', address: '9 New Road', postcode: 'DA6 8AR' } });
   assert.equal(moved.isError, false, 'an address and postcode never run the diary check');
+});
+
+test('a ref names the card once: lookups give it, every change takes it, before any words', async () => {
+  const { rows: [l] } = await joe();
+  const found = await callTool(await owners(), { name: 'find_client', arguments: { text: 'Joe' } });
+  const refs = found.structuredContent.clients.flatMap((c) => [...c.jobs, ...c.enquiries].map((x) => x.ref));
+  assert.ok(refs.includes(`lead:${l.id}`) && refs.some((r) => /^job:/.test(r)));
+  const out = await callTool(await owners(), { name: 'update_client', arguments: { ref: `lead:${l.id}`, id: 'Joel DA6 8AQ', postcode: 'TN9 1TR', address: '5 Danvers Road, Tonbridge' } });
+  assert.equal(out.isError, false, JSON.stringify(out.content));
+  assert.deepEqual(out.structuredContent.changed.changed, { address: ['(none)', '5 Danvers Road, Tonbridge'], postcode: ['ME17 4NG', 'TN9 1TR'] });
+  assert.equal((await pool.query('select customer_postcode from jobs')).rows[0].customer_postcode, 'DA6 8AQ', 'the ref wins over the words');
+  const tool = (await import('../lib/mcp/tools.js')).TOOLS.find((t) => t.name === 'set_survey');
+  assert.ok(tool.inputSchema.properties.ref && !tool.inputSchema.required.includes('id'));
+  assert.match((await callTool(await owners(), { name: 'set_survey', arguments: { ref: `lead:${l.id}`, price_pounds: 1 } })).content[0].text, /does not change an enquiry/);
+  const none = await callTool(await owners(), { name: 'update_client', arguments: { id: 'Nobody AB1 2CD', name: 'x' } });
+  assert.equal(none.structuredContent.code, 'no_exact_match');
+});
+
+test('a change that fails inside its one statement leaves every row as it was', async () => {
+  await pool.query(`create or replace function boom() returns trigger language plpgsql as $$ begin if new.customer_address = 'BOOM' then raise exception 'boom'; end if; return new; end $$`);
+  await pool.query('drop trigger if exists boom_t on jobs; create trigger boom_t before update on jobs for each row execute function boom()');
+  try {
+    const was = await everything();
+    await assert.rejects(callTool(await owners(), { name: 'update_client', arguments: { id: 'Joel DA6 8AQ', name: 'Changed Name', email: 'new@example.com', address: 'BOOM' } }));
+    assert.equal(await everything(), was, 'the name and email did not save before the address failed');
+  } finally {
+    await pool.query('drop trigger if exists boom_t on jobs; drop function if exists boom()');
+  }
 });
