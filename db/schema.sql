@@ -2114,3 +2114,19 @@ do $$ begin
     insert into cron_beats (name) values ('owner_note_tom_brief_2026_12_14');
   end if;
 end $$;
+
+-- A survey report the customer sent us, kept on their card with its text page by page and each page's
+-- printed number (lib/customer-report.js, the owner, 14 Dec 2026). Its file sits under leads/ in Blob,
+-- named here, so the orphan sweep keeps it (lib/sweep.js).
+create table if not exists customer_reports (
+  id          bigserial primary key,
+  job_id      bigint references jobs (id) on delete cascade,
+  lead_id     bigint references leads (id) on delete cascade,
+  path        text not null,
+  name        text not null,
+  pages       jsonb not null default '[]',
+  created_by  text,
+  created_at  timestamptz not null default now()
+);
+create index if not exists customer_reports_job_idx on customer_reports (job_id);
+create index if not exists customer_reports_lead_idx on customer_reports (lead_id);
