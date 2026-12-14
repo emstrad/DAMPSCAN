@@ -96,7 +96,7 @@ test('names resolve only within shared businesses, and a customer links the job'
   await person('Sam', ['ac']);
   assert.match((await run(tom, 'add_todo', { text: 'x', for: 'Sam' })).data.error, /Nobody called Sam/);
   const job = await roofJob('Anita Patel', 'BR6 0AA');
-  const r = await run(tom, 'add_todo', { text: 'Order lead', for: 'me', customer: 'Patel BR6', due_on: '2026-01-02' });
+  const r = await run(tom, 'add_todo', { text: 'Order lead', for: 'me', customer: 'Anita Patel BR6 0AA', due_on: '2026-01-02' });
   assert.equal(r.data.todo.jobId, job);
   assert.equal(r.data.todo.customer, 'Anita Patel, BR6 0AA');
   assert.equal(r.data.todo.overdue, true);
@@ -135,10 +135,10 @@ test('the staff route lists, adds and ticks within scope', async () => {
 test('a failed change goes on the caller\'s list once, reads and "which job?" do not', async () => {
   const tom = await person('Tom', ['roofing']);
   const job = await roofJob('Anita Patel', 'BR6 0AA');
-  const bad = await callTool(tom, { name: 'book_job', arguments: { id: 'Patel', date: 'next tuesday' } });
+  const bad = await callTool(tom, { name: 'book_job', arguments: { id: 'Anita Patel BR6 0AA', date: 'next tuesday' } });
   assert.equal(bad.isError, true);
   assert.equal(bad.content.at(-1).text, 'Saved to your to-do list.');
-  await callTool(tom, { name: 'book_job', arguments: { id: 'Patel', date: 'next tuesday' } });
+  await callTool(tom, { name: 'book_job', arguments: { id: 'Anita Patel BR6 0AA', date: 'next tuesday' } });
   const rows = (await pool.query('select * from todos')).rows;
   assert.equal(rows.length, 1, 'a retry is not saved twice');
   assert.equal(rows[0].source, 'failed');
@@ -152,6 +152,7 @@ test('a failed change goes on the caller\'s list once, reads and "which job?" do
   const ambiguous = await callTool(tom, { name: 'book_job', arguments: { id: 'Patel', date: '2026-11-03' } });
   assert.equal(ambiguous.isError, true);
   assert.equal(ambiguous.content.length, 1);
+  assert.match(ambiguous.content[0].text, /Did you mean Anita Patel, BR6/);
   assert.equal(Number((await pool.query('select count(*) from todos')).rows[0].count), 1);
 });
 

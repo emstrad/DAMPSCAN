@@ -1323,6 +1323,14 @@ checks the mechanical ones.
   or closes a customer as not going ahead (through the Scheduling route, so
   ChatGPT and the page always do the same thing); set_estate_agent takes an
   enquiry too. create_job with a lead_id runs the same carry-over as Scheduling.
+- Changes only ever reach the card exactly named (`lib/mcp/exact.js`, the owner, 14 Dec 2026:
+  "Joe ME17 4NG" changed Joel Saldanha's card): the full name (or first name where the card
+  holds only that) at the full postcode, or the email or phone; never the closest. Nothing
+  exact changes nothing and lists the near matches; two exact asks which; an enquiry given
+  to a jobs-only tool says so (tools with an enquiry take it). Reads stay forgiving. Every
+  change says back whose card, each field before and after (`lib/mcp/changed.js`), and a
+  change checks everything before writing anything (update_client in one statement, never
+  the diary check for an address). test/mcp-exact.test.js.
 - Changes read back and wait for a yes. A failed change goes on the caller's
   to-do list. The owners' exception (10 Nov 2026): in an inbox sweep, filing a
   customer's email (log_email) and adding anyone new as a Scheduling card
