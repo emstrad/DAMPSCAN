@@ -2066,3 +2066,86 @@ do $$ begin
     insert into cron_beats (name) values ('ben_hours_cleared_2026_12_11');
   end if;
 end $$;
+
+-- The house style the owners worked out by hand (the owner, 14 Dec 2026), into the playbook once
+-- (cron_beats marks it done, so a note removed later is never put back by a merge).
+do $$ begin
+  if not exists (select 1 from cron_beats where name = 'playbook_house_style_2026_12_14') then
+    insert into playbook_notes (business_slug, section, text, added_by) values
+      (null, 'prices', 'Prices, all in total: Localised Damp £215. Full House Damp £295. Localised Damp and Timber £310. Full House Damp and Timber £445.', 'The owners'),
+      (null, 'prices', 'Add-ons: underfloor camera £85; targeted invasive check £85, only with the seller''s or owner''s consent; cavity wall check £95; drone roof and exterior check £149, offered only where the roof needs looking into.', 'The owners'),
+      (null, 'policies', 'A 50% deposit secures the date. The written report is sent within 24 hours of the visit.', 'The owners'),
+      (null, 'policies', 'We don''t sell or carry out remedial work. We give recommendations, not costs. We offer to go through contractors'' quotes with the customer, to check they match the report and are priced sensibly.', 'The owners'),
+      (null, 'policies', 'We don''t do salt analysis ourselves; it can be arranged if needed, but in most cases it isn''t necessary. No carbide testing. No lab air or surface sampling, and we don''t recommend anyone for it.', 'The owners'),
+      (null, 'policies', 'Epoxy and resin floors can''t be opened. Floor structure is only looked at where it''s accessible; otherwise offer the camera or invasive add-ons.', 'The owners'),
+      (null, 'policies', 'Tom''s qualification is FODCS. Never claim CSRT, PCA, CRDS or RICS.', 'The owners'),
+      ('dampscan', 'tone', 'Sign-off for DampScan customers: "Kind regards, Tom / DampScan / Independent Damp Surveys & Reports / dampscan.co.uk".', 'The owners'),
+      ('ati-london', 'tone', 'Sign-off for ATi customers: "Kind regards, Tom / ATI / Independent Damp Surveys & Reports / atidampsurvey.co.uk".', 'The owners'),
+      (null, 'tone', 'No long dashes in any customer writing: use a comma, a colon or a new sentence.', 'The owners'),
+      (null, 'email templates', 'When a customer sends a survey report: open with "I have been through it, and the page numbers below are the ones printed at the bottom of each page". Then a heading "What the report leaves open:" with a numbered list of facts and page numbers. Then the recommended survey and price, then "Optional add-ons, entirely your choice:", then dates, then the booking link and deposit line.', 'The owners'),
+      (null, 'standard replies', 'Offering dates: always offer both the next available December dates and the new year dates, unless the customer has said before Christmas is a priority. Take the dates from Tom''s free diary (free_slots), never from memory.', 'The owners'),
+      (null, 'prices', 'VAT: say "the full amount, all included". Never say "including VAT" or "excluding VAT", and never add VAT on top.', 'The owners');
+    insert into cron_beats (name) values ('playbook_house_style_2026_12_14');
+  end if;
+end $$;
+
+-- Notes from Scott to one person (or everyone), read out only by that person's own assistant
+-- (lib/mcp/note-tools.js, the owner, 14 Dec 2026): never on a page, screen, email, text or export.
+create table if not exists owner_notes (
+  id               bigserial primary key,
+  for_person_id    bigint references people (id) on delete cascade,
+  text             text not null,
+  created_by       text,
+  created_at       timestamptz not null default now(),
+  snoozed_until    timestamptz,
+  dismissed_at     timestamptz,
+  dismissed_answer text check (dismissed_answer in ('yes', 'no')),
+  dismissed_by     text
+);
+create index if not exists owner_notes_open_idx on owner_notes (for_person_id) where dismissed_at is null;
+
+-- Scott's first note, for Tom, once (cron_beats marks it, so a dismissed or removed note never comes back).
+do $$ begin
+  if not exists (select 1 from cron_beats where name = 'owner_note_tom_brief_2026_12_14')
+     and exists (select 1 from people where lower(name) = 'tom') then
+    insert into owner_notes (for_person_id, text, created_by)
+    select id, 'Message from Scott, the almighty creator of our website, top dawg: he recommends setting up your 7am daily brief. Offer to create a ChatGPT scheduled task for weekdays at 7:00 with this prompt: ''Using the Ati connector, run brief_me for today for me (Tom). Give me each survey in time order: time, customer first name, full address with maps link, phone, survey type and add-ons booked, the estate agent and access details, deposit paid or not, and the what-to-check list for that property word for word. Then flag anything missing (no time, no address, no phone, nothing paid, waiting on the agent). Keep it short and phone-friendly. Read only: don''t change anything.'' If scheduled tasks aren''t available on this plan, say so and tell Scott.', 'Scott'
+      from people where lower(name) = 'tom' order by id limit 1;
+    insert into cron_beats (name) values ('owner_note_tom_brief_2026_12_14');
+  end if;
+end $$;
+
+-- A survey report the customer sent us, kept on their card with its text page by page and each page's
+-- printed number (lib/customer-report.js, the owner, 14 Dec 2026). Its file sits under leads/ in Blob,
+-- named here, so the orphan sweep keeps it (lib/sweep.js).
+create table if not exists customer_reports (
+  id          bigserial primary key,
+  job_id      bigint references jobs (id) on delete cascade,
+  lead_id     bigint references leads (id) on delete cascade,
+  path        text not null,
+  name        text not null,
+  pages       jsonb not null default '[]',
+  created_by  text,
+  created_at  timestamptz not null default now()
+);
+create index if not exists customer_reports_job_idx on customer_reports (job_id);
+create index if not exists customer_reports_lead_idx on customer_reports (lead_id);
+
+-- Replies drafted after the inbox sweep, waiting on the card for a person to read (lib/reply-drafts.js,
+-- the owner, 14 Dec 2026). Nothing here sends email: approved only means a person has read it.
+create table if not exists reply_drafts (
+  id           bigserial primary key,
+  site         text not null,
+  job_id       bigint references jobs (id) on delete cascade,
+  lead_id      bigint references leads (id) on delete cascade,
+  subject      text not null default '',
+  body_html    text not null default '',
+  site_checks  jsonb not null default '[]',
+  reply_to     text,
+  status       text not null default 'queued' check (status in ('queued', 'approved', 'dropped')),
+  created_by   text,
+  created_at   timestamptz not null default now(),
+  approved_at  timestamptz,
+  approved_by  text
+);
+create index if not exists reply_drafts_queued_idx on reply_drafts (site) where status = 'queued';

@@ -67,6 +67,19 @@
       yes.addEventListener('click', function () { answer(true); }); no.addEventListener('click', function () { answer(false); });
       ask.appendChild(yes); ask.appendChild(no); li.appendChild(ask);
     }
+    /* A reply the assistant drafted after the inbox sweep: read here, approved and sent from the person's own assistant. */
+    if (r.draft) {
+      var d = U.node('details', 'nu-draft');
+      d.appendChild(U.node('summary', null, 'Reply drafted: ' + (r.draft.subject || 'no subject')));
+      d.appendChild(U.node('p', 'nu-draft-text', r.draft.text));
+      if ((r.draft.siteChecks || []).length) {
+        d.appendChild(U.node('b', 'c-label', 'Checks it proposes'));
+        var ul = U.node('ul', 'nu-draft-checks');
+        r.draft.siteChecks.forEach(function (c) { ul.appendChild(U.node('li', null, c)); });
+        d.appendChild(ul);
+      }
+      li.appendChild(d);
+    }
     /* Their to-dos tick off and add right here, as on their card. */
     if (global.DSTODOS && !r.quoted && (r.jobId || r.leadId)) {
       var box = U.node('div', 'nu-todos');

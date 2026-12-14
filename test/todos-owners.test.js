@@ -110,7 +110,7 @@ test('ChatGPT on the owners\' code: each way of saying who, a clear answer, and 
   assert.equal(await said({ text: 'Order slates', for: 'Scott', business: 'roofing' }), 'Added to Scott\'s to-do list.');
   assert.equal(await said({ text: 'Check the ladder', for: 'Tom' }), 'Added to Tom\'s to-do list.');
   assert.equal(await said({ text: 'Team meal', for: 'everyone' }), 'Added to everyone\'s to-do list.');
-  assert.equal(await said({ text: 'Ring Laura back', for: 'Tom', customer: 'Laura BR6' }), 'Added to Tom\'s to-do list (Laura Smith, BR6 1AA).');
+  assert.equal(await said({ text: 'Ring Laura back', for: 'Tom', customer: 'Laura Smith BR6 1AA' }), 'Added to Tom\'s to-do list (Laura Smith, BR6 1AA).');
   assert.equal(await said({ text: 'Skip for Laura' }), 'Added to Scott\'s to-do list.');
   assert.equal(await said({ text: 'Both of us', for: 'Scott and Tom' }), 'Added to Scott\'s to-do list. Added to Tom\'s to-do list.');
 

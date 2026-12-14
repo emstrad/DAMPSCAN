@@ -100,14 +100,14 @@ test('assistant: close by words, ambiguity returns candidates, list_enquiries ta
   await lead({ name: 'Sarah Smith', email: 'ss@x.com', postcode: 'DA1 1AA' });
   const vague = await run(scott, 'close_enquiry', { enquiry: 'Sarah', reason: 'spam' });
   assert.equal(vague.status, 400);
-  assert.equal(vague.data.matches.length, 2);
-  const done = await run(scott, 'close_enquiry', { enquiry: 'Sarah BR6', reason: 'not interested' });
+  assert.equal(vague.data.near.length, 2, 'a first name alone is never enough to change one: both offered');
+  const done = await run(scott, 'close_enquiry', { enquiry: 'Sarah Jones BR6 8AB', reason: 'not interested' });
   assert.equal(done.status, 200, JSON.stringify(done.data));
   assert.equal((await pool.query('select closed_reason from leads where id = $1', [a])).rows[0].closed_reason, 'not interested');
   assert.equal((await run(scott, 'list_enquiries', { range: 'all', status: 'open' })).data.leads.length, 1);
   assert.equal((await run(scott, 'find_enquiry', { text: 'sj@x.com' })).data.enquiries[0].status, 'closed');
-  assert.equal((await run(scott, 'reopen_enquiry', { enquiry: 'Jones' })).status, 200);
-  assert.equal((await run(scott, 'delete_enquiry', { enquiry: 'Smith' })).status, 200);
+  assert.equal((await run(scott, 'reopen_enquiry', { enquiry: 'sj@x.com' })).status, 200);
+  assert.equal((await run(scott, 'delete_enquiry', { enquiry: 'Sarah Smith DA1 1AA' })).status, 200);
 });
 
 test('a closed enquiry stops nagging: no call-back, no half-finished alert, no weekly partial', async () => {

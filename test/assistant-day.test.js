@@ -53,7 +53,7 @@ test('handover sets the assignee, gives them a to-do, and who_is_on shows it', a
   const scott = await person('Scott', 'roofing');
   const tom = await person('Tom', 'roofing');
   await roofJob();
-  const r = await call(scott, 'handover_job', { id: 'Sarah BR6', to: 'Tom' });
+  const r = await call(scott, 'handover_job', { id: 'Sarah BR6 8AB', to: 'Tom' });
   assert.match(r.said, /Handed Sarah, BR6 to Tom/);
   const todo = (await pool.query('select for_person_id, text from todos')).rows[0];
   assert.equal(Number(todo.for_person_id), tom.personId);
@@ -63,20 +63,20 @@ test('handover sets the assignee, gives them a to-do, and who_is_on shows it', a
   assert.deepEqual(on.days[0].free, ['Scott']);
   assert.match((await audit())[0].said, /handed Sarah, BR6 over to Tom/);
   const other = await person('Dan', 'ac');
-  assert.equal((await callTool(other, { name: 'handover_job', arguments: { id: 'Sarah BR6', to: 'Tom' } })).isError, true, 'not their business');
+  assert.equal((await callTool(other, { name: 'handover_job', arguments: { id: 'Sarah BR6 8AB', to: 'Tom' } })).isError, true, 'not their business');
 });
 
 test('log_call notes the job, moves it, and catch_up hears of it; an enquiry gets a staff note', async () => {
   const scott = await person('Scott', 'roofing');
   const tom = await person('Tom', 'roofing');
   const id = await roofJob();
-  const r = await call(tom, 'log_call', { id: 'Sarah BR6', note: 'wants afternoon', time: '14:00' });
+  const r = await call(tom, 'log_call', { id: 'Sarah BR6 8AB', note: 'wants afternoon', time: '14:00' });
   assert.match(r.said, /moved/);
   const j = (await pool.query('select note, job_time::text from jobs where id = $1', [id])).rows[0];
   assert.match(j.note, /call: wants afternoon/);
   assert.equal(j.job_time, '14:00:00');
   await pool.query("insert into leads (site, stage, first_name, email, postcode, session_id) values ('roofing','complete','Ann','a@x.com','BR1 1AA',gen_random_uuid())");
-  assert.match((await call(tom, 'log_call', { enquiry: 'Ann BR1', note: 'ring back Friday' })).said, /Ann, BR1/);
+  assert.match((await call(tom, 'log_call', { enquiry: 'Ann BR1 1AA', note: 'ring back Friday' })).said, /Ann, BR1/);
   assert.match((await pool.query('select staff_note from leads')).rows[0].staff_note, /ring back Friday/);
   const caught = await call(scott, 'catch_up', {});
   assert.ok(caught.groups.flatMap((g) => g.items).some((i) => /logged a call with Sarah, BR6/.test(i.what) && i.who === 'ChatGPT via Tom'));
@@ -85,7 +85,7 @@ test('log_call notes the job, moves it, and catch_up hears of it; an enquiry get
 test('job_done completes a damp survey, keeps findings and adds the report to-do', async () => {
   const tom = await person('Tom', 'dampscan');
   const id = await dampJob();
-  const r = await call(tom, 'job_done', { id: 'Patel ME1', findings: 'rising damp rear wall' });
+  const r = await call(tom, 'job_done', { id: 'Dee Patel ME1 1AA', findings: 'rising damp rear wall' });
   assert.match(r.said, /Send report/);
   const j = (await pool.query('select status, note from jobs where id = $1', [id])).rows[0];
   assert.equal(j.status, 'completed');
@@ -100,8 +100,8 @@ test('report drafts and the playbook are kept and shared', async () => {
   const scott = await person('Scott', 'roofing');
   const tom = await person('Tom', 'roofing');
   await roofJob();
-  await call(scott, 'save_report_draft', { id: 'Sarah BR6', text: 'Roof is sound.' });
-  assert.equal((await call(tom, 'get_report_draft', { id: 'Sarah BR6' })).draft, 'Roof is sound.');
+  await call(scott, 'save_report_draft', { id: 'Sarah BR6 8AB', text: 'Roof is sound.' });
+  assert.equal((await call(tom, 'get_report_draft', { id: 'Sarah BR6 8AB' })).draft, 'Roof is sound.');
   await call(scott, 'save_playbook_note', { section: 'tone', text: 'Friendly, sign off Cheers' });
   const pb = await call(tom, 'get_playbook', {});
   assert.equal(pb.sections.tone[0].text, 'Friendly, sign off Cheers', 'Tom reads what Scott saved');
@@ -114,11 +114,11 @@ test('draft_message hides money from a worker; links_for builds tap links', asyn
   const worker = await person('Wes', 'roofing', 'work');
   /* A worker sees a customer's contacts only on a job handed to them. */
   await pool.query('update jobs set assigned_person_id = $1 where id = $2', [worker.personId, await roofJob()]);
-  assert.ok((await call(boss, 'draft_message', { id: 'Sarah BR6', purpose: 'chase balance' })).context.owed);
-  const w = await call(worker, 'draft_message', { id: 'Sarah BR6', purpose: 'chase balance' });
+  assert.ok((await call(boss, 'draft_message', { id: 'Sarah BR6 8AB', purpose: 'chase balance' })).context.owed);
+  const w = await call(worker, 'draft_message', { id: 'Sarah BR6 8AB', purpose: 'chase balance' });
   assert.equal(w.context.owed, undefined);
   assert.equal(w.context.firstName, 'Sarah');
-  const l = await call(worker, 'links_for', { id: 'Sarah BR6', text: 'Hi Sarah' });
+  const l = await call(worker, 'links_for', { id: 'Sarah BR6 8AB', text: 'Hi Sarah' });
   assert.match(l.links.whatsapp, /^https:\/\/wa\.me\/447700900123\?text=Hi%20Sarah/);
   assert.match(l.links.email, /^mailto:s%40x\.com/);
 });

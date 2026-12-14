@@ -1323,6 +1323,38 @@ checks the mechanical ones.
   or closes a customer as not going ahead (through the Scheduling route, so
   ChatGPT and the page always do the same thing); set_estate_agent takes an
   enquiry too. create_job with a lead_id runs the same carry-over as Scheduling.
+- Changes only ever reach the card exactly named (`lib/mcp/exact.js`, the owner, 14 Dec 2026:
+  "Joe ME17 4NG" changed Joel Saldanha's card): the full name (or first name where the card
+  holds only that) at the full postcode, or the email or phone; never the closest. Nothing
+  exact changes nothing and lists the near matches; two exact asks which; an enquiry given
+  to a jobs-only tool says so (tools with an enquiry take it). Reads stay forgiving. Every
+  change says back whose card, each field before and after (`lib/mcp/changed.js`), and a
+  change checks everything before writing anything (update_client in one statement, never
+  the diary check for an address). test/mcp-exact.test.js.
+  Every lookup gives a ref (job:150, lead:405) and every change takes ref ahead of words;
+  refusals carry a code (no_exact_match, ambiguous, wrong_kind). update_client corrects
+  enquiries too. customer_story's emails include those filed on the card. The inbox sweep
+  files only on match_email's fileOn (the sender's own email or phone, or their agent's
+  email with the buyer named in full; a postcode alone files nothing, listed for the
+  owners), and puts its own wrong filings right with unfile_email.
+- The house style is in the playbook (prices, add-on rules, policies, FODCS, a sign-off per
+  brand, the report reply shape, both date ranges, "the full amount, all included"), seeded
+  once in schema.sql (the owner, 14 Dec 2026).
+- Notes from Scott (`lib/mcp/note-tools.js`, owner_notes, the owner, 14 Dec 2026): connector
+  only, never on a page, screen, email, text or export (test/mcp-notes.test.js fails if any
+  other file reads the table). whoami, catch_up, whats_next, brief_me and what_needs_doing
+  carry the signed-in person's as notes_from_scott, said first word for word; dismiss_note
+  yes or no hides it for good, later for 24 hours; only the owners' code adds or removes.
+- brief_me gives each survey's ref, add-ons, how we get in and the what-to-check list. A
+  survey report the customer emails (theirs, never ours) is kept by log_email's report on
+  customer_reports, page by page with the printed number (`lib/customer-report.js`, unpdf),
+  read with customer_report_pages; the orphan sweep keeps its file. free_slots
+  (`lib/mcp/slot-tools.js`) gives a surveyor's free mornings and afternoons from the website
+  picker's engine and the customer's postcode: every date offered comes from it.
+- Drafts after the inbox sweep (`lib/reply-drafts.js`, reply_drafts): queue_draft keeps a
+  reply on the card, What's next shows it under Needs you now as plain words with the checks
+  it proposes, drafts_to_review lists them, approve_draft marks one read; the send stays with
+  the person in their own Outlook, never from the staff area.
 - Changes read back and wait for a yes. A failed change goes on the caller's
   to-do list. The owners' exception (10 Nov 2026): in an inbox sweep, filing a
   customer's email (log_email) and adding anyone new as a Scheduling card

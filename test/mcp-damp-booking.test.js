@@ -117,7 +117,7 @@ test('the client card dialog saves a phone and email, checked like the quoted tr
 test('update_client sets a full address and postcode, and the card shows the address', async () => {
   await callTool(await owners(), { name: 'create_job', arguments: ASKED });
   const j = (await pool.query('select id from jobs')).rows[0];
-  const r = await callTool(await owners(), { name: 'update_client', arguments: { id: 'Nicholls', address: '12 High Street, West Malling', postcode: 'me19 6qh' } });
+  const r = await callTool(await owners(), { name: 'update_client', arguments: { id: 'John Nicholls SW2 2JX', address: '12 High Street, West Malling', postcode: 'me19 6qh' } });
   assert.equal(r.isError, false, JSON.stringify(r.content));
   const { rows: [row] } = await pool.query('select customer_address, customer_postcode from jobs where id = $1', [j.id]);
   assert.deepEqual(row, { customer_address: '12 High Street, West Malling', customer_postcode: 'ME19 6QH' });
@@ -145,7 +145,7 @@ test('update_client fixes a card at any stage: not booked in, no surveyor, and c
 
 test('a survey handed to Ben with no login of his own makes him the surveyor, on the owners\' list', async () => {
   await callTool(await owners(), { name: 'create_job', arguments: ASKED });
-  const r = await callTool(await owners(), { name: 'handover_job', arguments: { id: 'Nicholls', to: 'Ben', note: 'Surveyor changed from Tom to Ben.' } });
+  const r = await callTool(await owners(), { name: 'handover_job', arguments: { id: 'John Nicholls SW2 2JX', to: 'Ben', note: 'Surveyor changed from Tom to Ben.' } });
   assert.equal(r.isError, false, JSON.stringify(r.content));
   assert.equal((await pool.query('select surveyor from jobs')).rows[0].surveyor, 'ben');
   const todo = (await pool.query('select text, for_owners from todos')).rows[0];
@@ -242,9 +242,11 @@ test('a survey whose day has passed with nothing paid is on the paid-in-full lis
   assert.equal(r.structuredContent.count, 1, JSON.stringify(r.structuredContent));
 });
 
-test('a postcode being corrected still finds the job by the name', async () => {
+test('a postcode being corrected is found by the card as it is now, never by the name alone', async () => {
   await callTool(await owners(), { name: 'create_job', arguments: ASKED });
-  const r = await callTool(await owners(), { name: 'update_client', arguments: { id: 'Nicholls ME14 2RP', postcode: 'ME14 2RP' } });
+  const wrong = await callTool(await owners(), { name: 'update_client', arguments: { id: 'Nicholls ME14 2RP', postcode: 'ME14 2RP' } });
+  assert.match(wrong.content[0].text, /Did you mean John Nicholls, SW2 2JX/);
+  const r = await callTool(await owners(), { name: 'update_client', arguments: { id: 'John Nicholls SW2 2JX', postcode: 'ME14 2RP' } });
   assert.equal(r.isError, false, JSON.stringify(r.content));
   assert.equal((await pool.query('select customer_postcode from jobs')).rows[0].customer_postcode, 'ME14 2RP');
 });

@@ -103,7 +103,7 @@ test('the customer card history: logs, times wanted, emails in full, what was do
 test('ChatGPT files an email whole on the card', async () => {
   await lead();
   const { callTool } = await import('../lib/routes/admin/mcp.js');
-  const out = await callTool({ ...(await owners()), viaAssistant: true }, { name: 'log_email', arguments: { enquiry: 'Kim ME19', direction: 'out', subject: 'Survey times', body: 'We can do Saturday at 10.', sent_at: '2030-01-02T09:00:00Z' } });
+  const out = await callTool({ ...(await owners()), viaAssistant: true }, { name: 'log_email', arguments: { enquiry: 'Kim ME19 6AB', direction: 'out', subject: 'Survey times', body: 'We can do Saturday at 10.', sent_at: '2030-01-02T09:00:00Z' } });
   assert.equal(out.isError, false, JSON.stringify(out.content));
   const l = (await pool.query('select sched_stage, sched_log from leads')).rows[0];
   assert.equal(l.sched_stage, 'contacted', 'our email moves a new enquiry on');
@@ -168,7 +168,7 @@ test('ChatGPT hears where a customer now is on Scheduling after a change, and ca
   const s = await owners();
   const id = Number(await lead());
   const { callTool } = await import('../lib/routes/admin/mcp.js');
-  const moved = await callTool(s, { name: 'move_on_board', arguments: { enquiry: 'Kim ME19', to: 'waiting' } });
+  const moved = await callTool(s, { name: 'move_on_board', arguments: { enquiry: 'Kim ME19 6AB', to: 'waiting' } });
   assert.equal(moved.isError, false);
   assert.equal(moved.structuredContent.scheduler.stage, 'Waiting for time');
   assert.match(moved.content[0].text, /Now: Waiting for time \(Scheduling, To book board, Waiting for time column\)/);
