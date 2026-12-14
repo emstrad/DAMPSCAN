@@ -52,7 +52,7 @@
     box.appendChild(d);
   }
 
-  /* Their page: Copy link, Text link (words with a tap-to-send link, never sent from here) and how often it was opened. */
+  /* Their page: Copy link, Text link (from the brand name, two minutes to undo) and how often it was opened. */
   function pageRow(j, pg) {
     var row = U.node('div', 'pop-page');
     var chips = U.node('div', 'sheet-grid');
@@ -61,13 +61,29 @@
       (navigator.clipboard ? navigator.clipboard.writeText(pg.link) : Promise.reject()).then(function () { copy.textContent = 'Copied'; }, function () { global.prompt('Their page link', pg.link); });
     });
     chips.appendChild(copy);
-    var tel = j.phone ? String(j.phone).replace(/[^\d+]/g, '') : '';
-    if (tel) {
-      var words = 'Hi ' + (j.firstName || String(j.customerName || '').split(' ')[0] || 'there') + ', here is your survey page, to pay and see everything about your survey: ' + pg.link;
-      var txt = U.node('a', 'sheet-big', 'Text them the link'); txt.href = 'sms:' + tel + '?&body=' + encodeURIComponent(words);
-      chips.appendChild(txt);
+    /* Sent from the brand name through the texts outbox, not the phone's own messages (the owner, 14 Dec 2026). */
+    var said = U.node('p', 'meta');
+    if (j.phone) {
+      var first = j.firstName || String(j.customerName || '').split(' ')[0] || 'them', id = null;
+      var txt = U.node('button', 'sheet-big', 'Text them the link'); txt.type = 'button';
+      var undo = U.node('button', 'sheet-big', 'Undo'); undo.type = 'button'; undo.hidden = true;
+      txt.addEventListener('click', async function () {
+        txt.disabled = true; said.textContent = 'Sending…';
+        var x; try { x = await U.send('/api/admin/texts', { op: 'pagelink', jobId: j.id }); } catch (e) { x = { ok: false, data: null }; }
+        if (!x.ok) { txt.disabled = false; said.textContent = (x.data && x.data.error) || 'Not sent. Try again.'; return; }
+        id = x.data.textId; txt.hidden = true; undo.hidden = false;
+        said.textContent = (quiet() ? 'Texts ' + first + ' their page at 9am' : 'Texts ' + first + ' their page in 2 min') + ': Undo stops it';
+      });
+      undo.addEventListener('click', async function () {
+        undo.disabled = true;
+        var x; try { x = await U.send('/api/admin/texts', { op: 'cancel', id: id }); } catch (e) { x = { ok: false }; }
+        undo.disabled = false; undo.hidden = true; txt.hidden = false; txt.disabled = false;
+        said.textContent = x.ok ? 'Stopped. Nothing sent.' : 'Too late: it has gone.';
+      });
+      chips.appendChild(txt); chips.appendChild(undo);
     }
     row.appendChild(chips);
+    row.appendChild(said);
     row.appendChild(U.node('p', 'meta', pg.opened ? 'Their page: opened ' + pg.opened.times + ' time' + (pg.opened.times === 1 ? '' : 's') + ', last ' + new Date(pg.opened.last).toLocaleString('en-GB', { timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Their page: not opened yet'));
     return row;
   }

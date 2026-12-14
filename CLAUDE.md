@@ -1262,9 +1262,11 @@ checks the mechanical ones.
   fold), issued in the customer's name for the property, from Damp Surveying
   Limited trading as the brand with the company number (and VAT number) from Settings, never
   a street (the owner's choice, 14 Nov 2026); on
-  screen, with Print or save as PDF. The job pop-up (managers) has Copy and
-  Text their page link (words to tap, never sent) and how often it was
-  opened. Stripe's fee on a card payment is kept when it reports one
+  screen, with Print or save as PDF. The job pop-up (managers) has Copy their
+  page link, Text them the link (from the brand name through the texts outbox,
+  two minutes to undo, never at night, kept on their history without counting as
+  a reply to their message; the owner, 14 Dec 2026: it opened the phone's own
+  messages) and how often it was opened. Stripe's fee on a card payment is kept when it reports one
   (job_payments.fee_pence). A tick that texts the customer (deposit, paid in
   full, report sent) says so, "texts Kim in 2 min", and its Undo stops it.
 - Attachments open on screen, never as a download first (the owners' choice,
