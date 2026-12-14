@@ -1330,7 +1330,9 @@ checks the mechanical ones.
   no surveyor needed (chosen when a time is booked), the brand from the
   postcode's patch, a card from an email even with no postcode yet. create_job
   for a damp survey with no surveyor or day makes the card instead of failing,
-  and update_client corrects an enquiry with no job.
+  and update_client corrects an enquiry with no job, and a damp card's name, address,
+  postcode, phone or email at any stage (not booked in, booked, done, paid or cancelled; managers,
+  a line in their history; the owner, 14 Dec 2026).
 - The brain for ChatGPT and Claude (`lib/mcp/brain-tools.js`, the owner, 19 Nov
   2026, no API key: the subscriptions read Neon through this connector):
   whats_next (the What's next page), customer_story (one customer's whole

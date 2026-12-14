@@ -125,6 +125,24 @@ test('update_client sets a full address and postcode, and the card shows the add
   assert.equal(card.fullAddress, '12 High Street, West Malling');
 });
 
+test('update_client fixes a card at any stage: not booked in, no surveyor, and cancelled', async () => {
+  await callTool(await owners(), { name: 'create_job', arguments: { ...ASKED, customer_name: 'Ana Pell' } });
+  const { rows: [a] } = await pool.query("update jobs set surveyor = null, job_time = null, date_set = false returning id");
+  const r = await callTool(await owners(), { name: 'update_client', arguments: { id: Number(a.id), name: 'Ana Pellew', phone: '07700 900123', email: 'Ana@Example.com' } });
+  assert.equal(r.isError, false, JSON.stringify(r.content));
+  const { rows: [row] } = await pool.query('select customer_name, customer_phone, customer_email, sched_log from jobs where id = $1', [a.id]);
+  assert.equal(row.customer_name, 'Ana Pellew');
+  assert.equal(row.customer_phone, '07700 900123');
+  assert.equal(row.customer_email, 'ana@example.com');
+  assert.match(row.sched_log.at(-1).note, /Details corrected/);
+  await pool.query("update jobs set status = 'cancelled' where id = $1", [a.id]);
+  const c = await callTool(await owners(), { name: 'update_client', arguments: { id: Number(a.id), postcode: 'me19 6qj', address: '3 Mill Lane, East Malling' } });
+  assert.equal(c.isError, false, JSON.stringify(c.content));
+  const { rows: [after] } = await pool.query('select customer_postcode, customer_address from jobs where id = $1', [a.id]);
+  assert.deepEqual(after, { customer_postcode: 'ME19 6QJ', customer_address: '3 Mill Lane, East Malling' });
+  assert.equal((await callTool(await owners(), { name: 'update_client', arguments: { id: Number(a.id), postcode: 'nope' } })).isError, true);
+});
+
 test('a survey handed to Ben with no login of his own makes him the surveyor, on the owners\' list', async () => {
   await callTool(await owners(), { name: 'create_job', arguments: ASKED });
   const r = await callTool(await owners(), { name: 'handover_job', arguments: { id: 'Nicholls', to: 'Ben', note: 'Surveyor changed from Tom to Ben.' } });
