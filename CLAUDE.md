@@ -978,7 +978,9 @@ checks the mechanical ones.
   its Cancel goes back to that card; Book it (blue, full width, Pencil in and
   Cancel beneath; surveys listed as Damp survey then Damp and timber; "Total £")
   opens the new survey's customer card; a held time shows one blue button (They
-  said yes: book it) and the tag Pencilled. + New customer asks name, phone and
+  said yes: book it) and the tag Pencilled. The + menu's New survey form (`public/staff/survey-book.js`)
+  has Pencil in (48h) too (the owner, 14 Dec 2026): a new caller becomes their
+  Scheduling card (the same person's card reused), then the time is held, not booked. + New customer asks name, phone and
   postcode first and picks the business from the postcode (London ATi, Kent
   DampScan; "From the postcode", or the one brand a manager runs), and the same
   person already on file offers Open their card.

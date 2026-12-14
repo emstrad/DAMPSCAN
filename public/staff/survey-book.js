@@ -106,7 +106,39 @@
     var cancel = U.node('button', 'btn btn--ghost btn--sm', 'Cancel');
     cancel.type = 'button';
     cancel.addEventListener('click', function () { dlg.close(); });
+    /* Pencil in, as on Scheduling's form (the owner, 14 Dec 2026: a new caller could not be held): a
+       new customer becomes their Scheduling card first, then the time is held 48 hours, not booked. */
+    var pencil = U.node('button', 'btn btn--ghost btn--sm', 'Pencil in (48h)');
+    pencil.type = 'button';
+    pencil.addEventListener('click', async function () {
+      err.textContent = '';
+      if (!f.name.value.trim()) return say('Give the customer\'s name.', f.name);
+      if (!f.date.value) return say('Pick the day.', f.date);
+      if (!f.time.value) return say('Pick the time to hold.', f.time);
+      pencil.disabled = true;
+      try {
+        var card = lead && lead.leadId ? { kind: 'lead', id: lead.leadId } : null;
+        if (!card) {
+          var c = await U.send('/api/admin/scheduling', { op: 'create', site: f.site.value, name: f.name.value.trim(), phone: f.phone.value.trim(),
+            email: f.email.value.trim(), postcode: f.postcode.value.trim(), address: f.address.value.trim(), note: f.note.value.trim() });
+          if (!c.ok) throw new Error((c.data && c.data.error) || 'Could not add them.');
+          card = c.data.same ? { kind: c.data.same.kind, id: c.data.same.id } : { kind: c.data.kind, id: c.data.id };
+        }
+        var hold = { op: 'pencil', kind: card.kind, id: card.id, date: f.date.value, time: f.time.value, surveyor: f.surveyor.value, surveyType: f.type.value };
+        var r = await U.send('/api/admin/scheduling', hold);
+        if (!r.ok && r.data && r.data.clash && global.confirm(r.data.clash + ' Pencil it in anyway?')) r = await U.send('/api/admin/scheduling', Object.assign(hold, { force: true }));
+        if (!r.ok) throw new Error((r.data && (r.data.clash || r.data.error)) || 'Not pencilled in.');
+        if (done) done();
+        dlg.textContent = '';
+        dlg.appendChild(U.node('h2', null, 'Pencilled in'));
+        dlg.appendChild(U.node('p', 'panel-note', f.name.value.trim() + ' is held for 48 hours. It shows grey on Today, and their card is on Scheduling.'));
+        var shut = U.node('button', 'btn btn--ghost btn--sm', 'Close'); shut.type = 'button';
+        shut.addEventListener('click', function () { dlg.close(); });
+        dlg.appendChild(shut);
+      } catch (e) { say(e.message); pencil.disabled = false; }
+    });
     bar.appendChild(save);
+    bar.appendChild(pencil);
     bar.appendChild(cancel);
     form.appendChild(bar);
 

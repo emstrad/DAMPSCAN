@@ -191,3 +191,20 @@ test('My hours: a day picked and Remove hours leaves it off', { skip: !chromium 
   await p.waitForFunction((l) => { const b = [...document.querySelectorAll('.cal-day')].find((x) => x.getAttribute('aria-label').split(':')[0] === l.split(':')[0]); return b && /not available/.test(b.getAttribute('aria-label')); }, day, { timeout: 10000 });
   assert.deepEqual(p.errors, []);
 });
+
+test('New survey: a new caller pencilled in becomes a Scheduling card holding the time', { skip: !chromium && 'no browser' }, async () => {
+  const p = await page();
+  await p.goto(base + '/staff/surveys.html?area=damp#new');
+  await p.waitForSelector('#bk-name');
+  await p.fill('#bk-name', 'Pat Pencil'); await p.fill('#bk-phone', '07700 900456'); await p.fill('#bk-postcode', 'ME19 4AA');
+  const day = new Date(Date.now() + 5 * 86400000); while ([0, 6].includes(day.getUTCDay())) day.setUTCDate(day.getUTCDate() + 1);
+  await p.$eval('#bk-date', (x, v) => { x.value = v; }, day.toISOString().slice(0, 10));
+  await p.$eval('#bk-time', (x) => { x.value = '11:00'; });
+  await p.selectOption('#bk-surveyor', 'ben');
+  p.on('dialog', (d) => d.accept());
+  await p.click('button:has-text("Pencil in (48h)")');
+  await p.waitForFunction(() => /Pencilled in/.test(document.body.innerText), null, { timeout: 10000 });
+  const l = (await pool.query(`select pencil_date::text as d, to_char(pencil_time, 'HH24:MI') as t, pencil_surveyor as s from leads where first_name ilike 'Pat%'`)).rows[0];
+  assert.deepEqual([l.d, l.t, l.s], [day.toISOString().slice(0, 10), '11:00', 'ben']);
+  assert.deepEqual(p.errors, []);
+});
