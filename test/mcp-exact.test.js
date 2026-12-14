@@ -37,7 +37,7 @@ before(async () => {
   await pool.query(`insert into job_rates (key, label, price_pence, surveyor_fee_pence, position) values ('localised', 'Localised', 21500, 11000, 1) on conflict (key) do nothing`);
 });
 beforeEach(async () => {
-  await pool.query('truncate jobs, leads, todos, audit, notifications, events restart identity cascade');
+  await pool.query('truncate jobs, leads, todos, audit, notifications, events, estate_agents restart identity cascade');
   const out = await callTool(await owners(), { name: 'create_job', arguments: JOEL });
   assert.equal(out.isError, false, JSON.stringify(out.content));
 });

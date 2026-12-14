@@ -2130,3 +2130,22 @@ create table if not exists customer_reports (
 );
 create index if not exists customer_reports_job_idx on customer_reports (job_id);
 create index if not exists customer_reports_lead_idx on customer_reports (lead_id);
+
+-- Replies drafted after the inbox sweep, waiting on the card for a person to read (lib/reply-drafts.js,
+-- the owner, 14 Dec 2026). Nothing here sends email: approved only means a person has read it.
+create table if not exists reply_drafts (
+  id           bigserial primary key,
+  site         text not null,
+  job_id       bigint references jobs (id) on delete cascade,
+  lead_id      bigint references leads (id) on delete cascade,
+  subject      text not null default '',
+  body_html    text not null default '',
+  site_checks  jsonb not null default '[]',
+  reply_to     text,
+  status       text not null default 'queued' check (status in ('queued', 'approved', 'dropped')),
+  created_by   text,
+  created_at   timestamptz not null default now(),
+  approved_at  timestamptz,
+  approved_by  text
+);
+create index if not exists reply_drafts_queued_idx on reply_drafts (site) where status = 'queued';
