@@ -208,3 +208,19 @@ test('New survey: a new caller pencilled in becomes a Scheduling card holding th
   assert.deepEqual([l.d, l.t, l.s], [day.toISOString().slice(0, 10), '11:00', 'ben']);
   assert.deepEqual(p.errors, []);
 });
+
+test('Money: Text them the link queues the text from the brand, with Undo', { skip: !chromium && 'no browser' }, async () => {
+  const p = await page();
+  await p.goto(base + '/staff/calendar.html'); await p.waitForFunction(() => window.DSPOP);
+  const id = Number((await pool.query(`insert into jobs (site, status, customer_name, customer_postcode, customer_phone, survey_type, survey_price_pence, surveyor, surveyor_fee_pence, date_set, job_date, job_time, tax_bp, lead_bp, lead_earner, partner_a, partner_b)
+    values ('ati-london', 'booked', 'Lin Link', 'SE4 1PE', '07700 900789', 'full-house', 29500, 'tom', 13000, true, current_date + 4, '10:00', 2000, 0, 'scott', 'tom', 'ben') returning id`)).rows[0].id);
+  await p.evaluate((x) => window.DSPOP.open(x, {}), id);
+  await p.waitForSelector('dialog[open] button:has-text("Text them the link")', { state: 'attached', timeout: 10000 });
+  await p.evaluate(() => document.querySelectorAll('dialog[open] details').forEach((d) => { d.open = true; }));
+  await p.click('dialog[open] button:has-text("Text them the link")');
+  await p.waitForFunction(() => /Undo stops it/.test(document.querySelector('dialog[open]').innerText), null, { timeout: 10000 });
+  const t = (await pool.query(`select kind, status, body from sms_outbox where job_id = $1`, [id])).rows[0];
+  assert.deepEqual([t.kind, t.status], ['reply', 'waiting']);
+  assert.match(t.body, /^Hi Lin, here is your ATi Damp Survey page/);
+  assert.deepEqual(p.errors, []);
+});

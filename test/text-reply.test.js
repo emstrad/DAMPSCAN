@@ -24,7 +24,7 @@ globalThis.fetch = async (url, o = {}) => {
 };
 
 const { flushDue } = await import('../lib/texts.js');
-const { queueReply } = await import('../lib/text-reply.js');
+const { queueReply, queuePageLink } = await import('../lib/text-reply.js');
 const { askOf } = await import('../lib/page-asks.js');
 const { sentMessages } = await import('../lib/portal-view.js');
 
@@ -74,4 +74,19 @@ test('Undo stops it; the owners\' code signs as the brand; no mobile is refused'
   const land = await job('020 7946 0000');
   assert.match((await queueReply(land, 'Hello', 'Scott')).error, /No mobile/);
   assert.ok((await queueReply(id, ' ', 'Scott')).error, 'nothing typed');
+});
+
+test('their page link goes from the brand after two minutes, not counted as a reply to their message', async () => {
+  const id = await job();
+  assert.ok((await queuePageLink(id, 'Scott Elson')).ok);
+  await flushDue();
+  assert.equal(texts.length, 0, 'two minutes to undo first');
+  await due(); await flushDue();
+  assert.equal(texts.length, 1);
+  assert.equal(texts[0].from, 'ATi Damp');
+  assert.match(texts[0].body, /^Hi Kim, here is your ATi Damp Survey page, to pay and see everything about your survey: https:\/\/\S+\/m\/[\w-]{32}\nYou can message us there too\.$/);
+  const j = await row(id);
+  assert.equal(j.sched_log.at(-1).note, 'Texted them their page link');
+  assert.equal(askOf(j).what, 'message', 'their message still waits for a reply');
+  assert.match((await queuePageLink(await job('01732 123456'), 'Scott')).error, /No mobile/);
 });
