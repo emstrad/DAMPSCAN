@@ -2161,3 +2161,17 @@ begin
 end $$;
 drop trigger if exists jobs_postpone_clear on jobs;
 create trigger jobs_postpone_clear before update of date_set on jobs for each row execute function jobs_postpone_clear();
+
+-- Ronnie's hours from the owner's calendar (15 Dec 2026): 9am to 4pm on twelve days over Christmas and
+-- January, once (cron_beats marks it, so hours he changes later are never put back). Other days untouched.
+do $$ begin
+  if not exists (select 1 from cron_beats where name = 'ronnie_hours_2026_12_15') then
+    delete from surveyor_hours where surveyor = 'ronnie' and on_date = any(array['2026-12-20','2026-12-24','2026-12-27','2026-12-28','2026-12-31','2027-01-01','2027-01-02','2027-01-03','2027-01-09','2027-01-10','2027-01-16','2027-01-17']::date[]);
+    insert into surveyor_hours (surveyor, on_date, start_time, end_time)
+      select 'ronnie', d, '09:00', '16:00' from unnest(array['2026-12-20','2026-12-24','2026-12-27','2026-12-28','2026-12-31','2027-01-01','2027-01-02','2027-01-03','2027-01-09','2027-01-10','2027-01-16','2027-01-17']::date[]) d;
+    insert into surveyor_day_set (surveyor, on_date)
+      select 'ronnie', d from unnest(array['2026-12-20','2026-12-24','2026-12-27','2026-12-28','2026-12-31','2027-01-01','2027-01-02','2027-01-03','2027-01-09','2027-01-10','2027-01-16','2027-01-17']::date[]) d
+      on conflict do nothing;
+    insert into cron_beats (name) values ('ronnie_hours_2026_12_15');
+  end if;
+end $$;
