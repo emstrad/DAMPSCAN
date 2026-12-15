@@ -162,7 +162,9 @@ ${whatsappButton(site)}<footer class="afoot">
 ${footerAreas(site.key) ? `  ${footerAreas(site.key)}
 ` : ''}    <span>${esc(site.brand)}. ${esc(site.strap)}.</span>
     <span><a href="/">Home</a>${(site.footerLinks || []).map((l) => ` &middot; <a href="${l.href}">${esc(l.label)}</a>`).join('')}${(site.socials || []).map((l) => ` &middot; <a href="${l.href}" rel="noopener me" target="_blank">${esc(l.label)}</a>`).join('')}${footCall(site)}${site.locality ? ` &middot; ${esc(site.locality)}` : ''} &middot; ${site.email ? `<a href="mailto:${site.email}">${esc(site.email)}</a>` : '<a href="#book">Send us a message</a>'}</span>
-  </div>
+${site.legal ? `    <p class="foot-legal">${esc(site.legal)}</p>
+    <style>.afoot .foot-legal{flex-basis:100%;margin:8px 0 0;font-size:11px;line-height:1.4;color:var(--muted-2)}@media (max-width:1079px){.afoot .foot-legal{margin-bottom:calc(var(--bar-h,78px) + env(safe-area-inset-bottom))}}@media (max-width:760px){.afoot .foot-legal{text-align:center}}</style>
+` : ''}  </div>
 </footer>
 ${scripts}
 <script src="/assets/menu.js" defer></script>

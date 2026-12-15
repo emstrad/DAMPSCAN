@@ -304,6 +304,8 @@ details.qa p{color:var(--muted);font-size:15.5px;line-height:1.68;padding-bottom
 .footer-bar .staff-login{color:var(--muted-2);order:4;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:5px 12px;transition:color .18s,border-color .18s}
 .footer-bar .staff-login:hover{color:var(--accent);border-color:var(--accent-ring)}
 .footer-bar .staff-login::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.7}
+.footer-bar .foot-legal{flex-basis:100%;order:5;margin:8px 0 0;font-size:11px;line-height:1.4;color:var(--muted-2)}
+@media (max-width:760px){.footer-bar .foot-legal{text-align:center}}
 
 /* ---------- Sticky mobile action bar ---------- */
 .action-bar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:70;background:rgba(255,255,255,.95);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line-strong);padding:10px 14px calc(10px + env(safe-area-inset-bottom));gap:10px}
@@ -1089,6 +1091,7 @@ html{scroll-padding-top:88px}
       <span>Independent damp surveys &amp; reports · London</span>
       <span>Website by <a href="https://claimyour.website" target="_blank" rel="noopener">VERTISE Studios</a></span>
       <a class="staff-login" href="/staff">Staff login</a>
+      <p class="foot-legal">ATi Damp Survey is a trading name of Damp Surveying Limited. Registered in England and Wales, company number 17574155.</p>
     </div>
   </div>
 </footer>
