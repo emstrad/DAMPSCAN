@@ -26,6 +26,7 @@ import { shells, MARKER, jobShells, JOB_TOKENS, regionLinks } from '../lib/gener
 import { isLive, jobBody, jobSchemas, description, headline, pageUrl, regionFor, LIVE_SQL } from '../lib/job-pages.js';
 import { brandFor } from '../lib/brands.js';
 import { galleries } from '../content/gallery.js';
+import { areaPage } from '../lib/area-page.js';
 
 export const config = { runtime: 'nodejs' };
 
@@ -119,9 +120,25 @@ async function near(res, site, areas) {
   json(res, 200, { ok: true, jobs: hits.map((j) => ({ href: `/our-work/${j.page_slug}`, title: headline(j) })) });
 }
 
+/* A damp brand's area page with its approved findings in the HTML (lib/area-page.js, via middleware.js). */
+async function area(req, res, site, slug) {
+  const html = await areaPage(site, slug, req.headers.host ? `https://${req.headers.host}` : null);
+  if (!html) return missing(res);
+  res.statusCode = 200;
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=3600, stale-while-revalidate=604800');
+  res.end(req.method === 'HEAD' ? undefined : html);
+}
+
 export default async function handler(req, res) {
-  if (!requireMethod(req, res, 'GET')) return;
   const url = new URL(req.url, 'http://localhost');
+  if (url.searchParams.get('area')) {
+    if (!requireMethod(req, res, ['GET', 'HEAD'])) return;
+    try { return await area(req, res, url.searchParams.get('site'), url.searchParams.get('area')); } catch (err) {
+      console.error('area page failed:', err.message); return missing(res);
+    }
+  }
+  if (!requireMethod(req, res, 'GET')) return;
   try {
     const img = Number(url.searchParams.get('img'));
     if (img) {

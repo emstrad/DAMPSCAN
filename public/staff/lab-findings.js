@@ -44,7 +44,7 @@
   }
 
   async function load(sec) {
-    var list = sec.querySelector('#fd-list'), wait = sec.querySelector('#fd-waiting'), tb = sec.querySelector('#fd-districts');
+    var list = sec.querySelector('#fd-list'), wait = sec.querySelector('#fd-waiting'), tb = sec.querySelector('#fd-areas');
     [list, wait, tb].forEach(function (x) { x.textContent = ''; });
     var data;
     try { data = await U.get('/api/admin/hours?view=findings'); } catch (e) { list.appendChild(U.node('p', 'panel-note', 'The Lab is for the owners.')); return; }
@@ -75,18 +75,39 @@
       list.appendChild(card);
     });
 
-    if (!data.districts.length) { tb.appendChild(U.node('p', 'panel-note', 'None yet.')); return; }
-    data.districts.forEach(function (d) {
-      var r = U.node('div', 'fd-row');
+    /* Each area page: its surveys (a district listed by two pages counts for both), and once three, the
+       section it would show, approved here before it goes on the page. */
+    if (!data.areas.length) { tb.appendChild(U.node('p', 'panel-note', 'None yet.')); return; }
+    data.areas.forEach(function (a) {
+      var r = U.node('div', 'fd-row fd-area'); r.id = 'area-' + a.slug;
       var head = U.node('div', 'fd-head');
-      head.appendChild(U.node('b', null, d.district + ': ' + d.total + ' survey' + (d.total === 1 ? '' : 's')));
-      head.appendChild(U.node('span', 'c-tag' + (d.shown ? ' is-good' : ''), d.shown ? 'Enough for a page' : 'Needs ' + data.minInDistrict + ', has ' + d.total));
+      head.appendChild(U.node('b', null, a.name + ': ' + a.count + ' survey' + (a.count === 1 ? '' : 's')));
+      head.appendChild(U.node('span', 'c-tag' + (a.approvedAt ? ' is-good' : a.ready ? ' is-warn' : ''), a.approvedAt ? 'Live on the page' : a.ready ? 'Ready: check and approve' : 'Needs ' + data.minInArea + ', has ' + a.count));
       r.appendChild(head);
-      var causes = Object.keys(d.causes).sort(function (a, b) { return d.causes[b] - d.causes[a]; }).map(function (c) { return d.causes[c] + ' ' + c; }).join(', ');
-      r.appendChild(U.node('p', 'panel-note', causes));
-      if (d.line) { r.appendChild(U.node('small', null, 'What its postcode page would say (preview, not on the site):')); r.appendChild(U.node('p', 'fd-line', d.line)); }
+      r.appendChild(U.node('p', 'panel-note', [BRAND[a.site === 'ati' ? 'ati-london' : 'dampscan'], a.districts.join(', '), a.causes.map(function (c) { return c.n + ' ' + c.name; }).join(', ')].join(' · ')));
+      if (a.ready) {
+        r.appendChild(U.node('small', null, a.approvedAt ? 'On the ' + a.name + ' page now:' : 'What the ' + a.name + ' page would show:'));
+        var pv = U.node('div', 'fd-line');
+        pv.appendChild(U.node('b', null, 'What we\u2019ve found in ' + a.name));
+        pv.appendChild(U.node('p', null, 'From the ' + a.count + ' homes we have surveyed in ' + a.name + ', taken from our own written reports. The main cause we found:'));
+        a.causes.forEach(function (c) { pv.appendChild(U.node('p', null, c.name.charAt(0).toUpperCase() + c.name.slice(1) + ': ' + c.n + (c.n === 1 ? ' home' : ' homes'))); });
+        if (a.rooms.length) pv.appendChild(U.node('p', null, 'Where damp showed up most: ' + a.rooms.map(function (x) { return x.name; }).join(', ') + '.'));
+        r.appendChild(pv);
+        var act = U.node('div', 'fd-act');
+        var go = U.node('button', a.approvedAt ? 'btn btn--ghost btn--sm' : 'btn btn--primary btn--sm', a.approvedAt ? 'Take it off the page' : 'Approve for the page'); go.type = 'button';
+        go.addEventListener('click', async function () {
+          if (a.approvedAt && !global.confirm('Take ' + a.name + '\'s findings off its area page?')) return;
+          go.disabled = true;
+          var res = await U.send('/api/admin/hours', { op: 'area', slug: a.slug, approve: !a.approvedAt });
+          if (!res.ok) { go.disabled = false; go.textContent = 'That did not save'; return; }
+          load(sec);
+        });
+        act.appendChild(go); r.appendChild(act);
+      }
       tb.appendChild(r);
     });
+    /* Opened from the alert: straight to that area. */
+    if (location.hash.indexOf('#area-') === 0) { var t = document.getElementById(location.hash.slice(1)); if (t) { var f = t.closest('details'); if (f) f.open = true; t.scrollIntoView({ block: 'center' }); } }
   }
 
   function start() {

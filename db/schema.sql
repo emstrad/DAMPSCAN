@@ -2184,3 +2184,15 @@ do $$ begin
     insert into cron_beats (name) values ('report_findings_on_2026_12_16');
   end if;
 end $$;
+
+-- Each area page's "What we've found" section (lib/area-findings.js, the owner, 16 Dec 2026): when it first had
+-- three surveys, when the owners were told, and when they approved it for the page.
+create table if not exists area_findings (
+  slug         text primary key,
+  ready_at     timestamptz,
+  notified_at  timestamptz,
+  approved_at  timestamptz,
+  approved_by  text
+);
+-- What the page shows now, as last written to the copy the area pages read (lib/area-page.js).
+alter table area_findings add column if not exists published text;

@@ -1,6 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "outputDirectory": "public",
+  "functions": {
+    "api/gallery.js": { "includeFiles": "public/areas/{ati,dampscan}/**" }
+  },
   "trailingSlash": false,
   "redirects": [
     {
