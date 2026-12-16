@@ -720,6 +720,8 @@ checks the mechanical ones.
   16 Dec 2026): reports on cards, findings saved and still to read as three figures, each report waiting
   with the words to say to ChatGPT, every saved survey with brand, date and cause, and each district
   with Enough for a page or Needs 3 and a preview of what its postcode page would say (not built yet).
+  Switched on 16 Dec 2026. Postcode pages, when built, never go on a site by themselves: each waits in
+  the Lab as a preview until the owners publish it, and only once its district has three surveys.
   Nothing reaches a customer until the owners choose it.
   What to check at the property (the owner, 10 Dec 2026, `lib/site-checks.js`,
   `public/staff/pop-checks.js`, ChatGPT's set_site_checks): the points agreed with

@@ -2175,3 +2175,12 @@ do $$ begin
     insert into cron_beats (name) values ('ronnie_hours_2026_12_15');
   end if;
 end $$;
+
+-- Report findings switched on (the owner, 16 Dec 2026), once: ChatGPT saves a report's findings on the
+-- person's yes. Nothing reaches the websites; a postcode page goes up only when the owners publish it.
+do $$ begin
+  if not exists (select 1 from cron_beats where name = 'report_findings_on_2026_12_16') then
+    insert into lab_flags (key, enabled) values ('report_findings', true) on conflict (key) do update set enabled = true;
+    insert into cron_beats (name) values ('report_findings_on_2026_12_16');
+  end if;
+end $$;
