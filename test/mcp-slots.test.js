@@ -26,6 +26,7 @@ const realBlob = await import('../lib/blob.js?real');
 mock.module('../lib/blob.js', { namedExports: {
   ...realBlob,
   storeAttachment: async (name) => { stored.push(name); return { ok: true, path: `leads/2026-12-14/${name}` }; },
+  readAttachment: async (path) => (path === 'leads/our.pdf' ? { ok: true, stream: new Response(pdfOf([[[700, 'Rising damp to the hall'], [40, 'Page 3']], [[700, 'Recommendations'], [40, 'Page 4']]])).body, contentType: 'application/pdf' } : { ok: false, reason: 'not_found' }),
   blobConfigured: () => true
 } });
 
@@ -108,4 +109,14 @@ test('free_slots gives the surveyor\'s free mornings and afternoons, never a tim
   assert.ok(!all.includes('11:00') && !all.includes('10:00'), all.join(' '));
   assert.ok(out.slots[0].morning.includes('09:00') && out.slots[0].afternoon.includes('14:00'));
   assert.equal((await callTool(await owners(), { name: 'free_slots', arguments: { surveyor: 'Ben' } })).isError, true, 'a postcode is needed for the drive');
+});
+
+test('read_report reads our own report from storage, page by page, with each printed number', async () => {
+  const { rows: [j] } = await pool.query(JOB, ['ben', plus(-5), '10:00', 'Rob Hill', 'ME19 6AB', null, []]);
+  await pool.query("update jobs set status = 'completed', report_path = 'leads/our.pdf', report_name = 'Report.pdf' where id = $1", [j.id]);
+  const out = (await callTool(await owners(), { name: 'read_report', arguments: { id: String(j.id) } })).structuredContent;
+  assert.deepEqual([out.totalPages, out.pages.map((p) => p.printed)], [2, [3, 4]]);
+  assert.match(out.pages[0].text, /Rising damp to the hall/);
+  await pool.query("update jobs set report_path = 'leads/gone.pdf' where id = $1", [j.id]);
+  assert.match((await callTool(await owners(), { name: 'read_report', arguments: { id: String(j.id) } })).content[0].text, /missing from storage/);
 });
