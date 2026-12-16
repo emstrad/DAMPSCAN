@@ -113,12 +113,21 @@
     var rows = (d.rows || []).filter(matches);
     var mine = state.q ? rows : rows.filter(function (r) { return LANES[state.lane].indexOf(r.lane) !== -1; });
     var now = mine.filter(function (r) { return r.lane === 'now'; });
-    if (now.length && !state.q) list.appendChild(U.node('li', 'c-label nu-head', 'Needs you now'));
+    /* An area page's findings ready three days and still not approved (lib/area-findings.js). */
+    var areas = state.lane === 'us' && !state.q ? d.areas || [] : [];
+    if ((now.length || areas.length) && !state.q) list.appendChild(U.node('li', 'c-label nu-head', 'Needs you now'));
+    areas.forEach(function (a) {
+      var li = U.node('li', 'nu-item is-now'), link = U.node('a', 'c-row nu-row'); link.href = '/staff/lab.html#area-' + a.slug;
+      var l = U.node('span', 'c-l'); l.appendChild(U.node('b', null, a.name + ' area page'));
+      l.appendChild(U.node('span', 'nu-next', 'Check and approve what we\u2019ve found'));
+      l.appendChild(U.node('small', null, a.count + ' surveys, ready since ' + new Date(a.since).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })));
+      link.appendChild(l); link.appendChild(U.node('span', 'c-chev', '\u203a')); li.appendChild(link); list.appendChild(li);
+    });
     now.forEach(function (r) { list.appendChild(row(r)); });
     var rest = mine.filter(function (r) { return r.lane !== 'now'; });
     if (now.length && rest.length && !state.q) list.appendChild(U.node('li', 'c-label nu-head', 'Then'));
     rest.forEach(function (r) { list.appendChild(row(r)); });
-    el('nu-empty').hidden = mine.length > 0;
+    el('nu-empty').hidden = mine.length > 0 || areas.length > 0;
     el('nu-empty').textContent = state.q ? 'Nobody matches.' : { us: 'Nothing waiting on you.', them: 'Nobody to wait on.', agent: 'No agents to wait on.', booked: 'Nothing booked ahead.' }[state.lane];
     /* Gone cold, folded at the end of Waiting on them: to try again later. */
     var cold = rows.filter(function (r) { return r.lane === 'cold'; });

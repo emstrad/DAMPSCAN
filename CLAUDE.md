@@ -721,8 +721,14 @@ checks the mechanical ones.
   with the words to say to ChatGPT, every saved survey with brand, date and cause, and each district
   with Enough for a page or Needs 3 and a preview of what its postcode page would say (not built yet).
   read_report (`lib/mcp/report-tools.js`) reads our own report on a card straight from storage, page by
-  page, so its findings can be pulled without a download link. Switched on 16 Dec 2026. Postcode pages, when built, never go on a site by themselves: each waits in
-  the Lab as a preview until the owners publish it, and only once its district has three surveys.
+  page, so its findings can be pulled without a download link. Switched on 16 Dec 2026.
+  What we've found on the area pages (`lib/area-findings.js`, `public/assets/area-findings.js`, the owner,
+  16 Dec 2026: richer area pages, never thin postcode pages): a survey counts for every area page that
+  lists its district (DA6 for Bexley and Bexleyheath alike). At three surveys an area is ready and the
+  owners get one alert opening the Lab on it (Area pages: its preview and Approve for the page); three
+  days unapproved puts it on What's next's Needs you now. It goes on the page only once approved, then
+  keeps itself up to date (the area page reads /api/quote?doc=findings, cached an hour; hidden till then).
+  Counts, causes and rooms only: never a name, street, postcode, price or one home's reading.
   Nothing reaches a customer until the owners choose it.
   What to check at the property (the owner, 10 Dec 2026, `lib/site-checks.js`,
   `public/staff/pop-checks.js`, ChatGPT's set_site_checks): the points agreed with

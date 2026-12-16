@@ -18,6 +18,7 @@
  * quote is open: still quoted, not withdrawn, within its thirty days and with
  * a price on it. The price is fixed at that moment, and the owner is told.
  */
+import { publicSection } from '../lib/area-findings.js';
 import { logSiteError } from '../lib/site-errors.js';
 import { agentGet, agentPost } from '../lib/agent-route.js';
 import { query, queryOne } from '../lib/db.js';
@@ -241,6 +242,11 @@ export default async function handler(req, res) {
       if (body.doc === 'portal') return await portalPost(req, res, body);
       if (body.doc === 'agent') return await agentPost(req, res, body);
       return await (body.doc === 'rate' ? rate(req, res, body) : accept(req, res));
+    }
+    /* An area page's "What we've found" section, once approved (lib/area-findings.js): public, cached an hour. */
+    if (new URL(req.url, 'http://localhost').searchParams.get('doc') === 'findings') {
+      res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400');
+      return json(res, 200, { ok: true, section: await publicSection(String(new URL(req.url, 'http://localhost').searchParams.get('area') || '').slice(0, 60)) });
     }
     const limit = await rateLimit({ ...LIMITS.quote, ipHash: ipHash(req) });
     if (!limit.ok) { json(res, 429, { ok: false, error: 'too_many_requests' }); return; }
