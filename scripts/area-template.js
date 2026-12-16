@@ -233,7 +233,7 @@ ${boroughFraming(area, allAreas)}${districtTowns(area)}${area.towns && area.town
     <p>${t.text}</p>`).join('\n    ')}
   </section>
 ` : ''}
-  <section class="sec" id="area-findings" data-area="${esc(area.slug)}" hidden></section>
+  ${/* Filled in on the server once the owners approve it (lib/area-page.js); hidden and empty until then. */ ''}<section class="sec" id="area-findings" data-area="${esc(area.slug)}" hidden></section>
   <section class="sec">
     <h2>Where we cover</h2>
     <p>${esc(area.coverage)}</p>
@@ -278,9 +278,7 @@ ${nearby.length ? `
     schemas: [serviceSchema(area, site, url, description), breadcrumbSchema(area, site, url), faqSchema(area)],
     body,
     aside,
-    /* What we've found here, filled in from our own reports once the owners approve it (lib/area-findings.js). */
-    scripts: bookScripts(site) + `
-<scr` + `ipt src="/assets/area-findings.js" defer></scr` + `ipt>`
+    scripts: bookScripts(site)
   });
 }
 

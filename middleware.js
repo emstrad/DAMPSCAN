@@ -265,6 +265,9 @@ export default function middleware(request) {
   }
 
   const area = site.areas && path.match(new RegExp(`^${site.areas}/([a-z0-9-]+)$`));
+  /* A damp brand's area page goes through api/gallery.js, which puts its approved
+     "What we've found" section into the HTML itself (lib/area-page.js). */
+  if (area && OTHER_DAMP[key]) return rewrite(new URL(`/api/gallery?site=${dir}&area=${area[1]}`, request.url));
   if (area) return rewrite(new URL(`/areas/${dir}/${area[1]}.html`, request.url));
 
   const service = path.match(/^\/services\/([a-z0-9-]+)$/);

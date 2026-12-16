@@ -99,16 +99,18 @@ test('a host with a port is matched on the hostname alone', () => {
 
 /* Area pages. Both sites use /damp-survey/<slug>, and the host decides which
    file answers, so a wrong turn here serves the other brand's page. */
+/* A damp area page goes through api/gallery.js, which adds its approved findings (lib/area-page.js). */
+const areaTo = (res) => { const t = res.headers.get('x-middleware-rewrite'); if (!t) return null; const u = new URL(t); return `${u.pathname}?${u.searchParams}`; };
 test('an area page resolves to the right site directory', () => {
-  assert.equal(rewrittenTo(call(KENT, '/damp-survey/maidstone')), '/areas/dampscan/maidstone.html');
-  assert.equal(rewrittenTo(call(LONDON, '/damp-survey/islington')), '/areas/ati/islington.html');
-  assert.equal(rewrittenTo(call(`www.${LONDON}`, '/damp-survey/hackney')), '/areas/ati/hackney.html');
+  assert.equal(areaTo(call(KENT, '/damp-survey/maidstone')), '/api/gallery?site=dampscan&area=maidstone');
+  assert.equal(areaTo(call(LONDON, '/damp-survey/islington')), '/api/gallery?site=ati&area=islington');
+  assert.equal(areaTo(call(`www.${LONDON}`, '/damp-survey/hackney')), '/api/gallery?site=ati&area=hackney');
 });
 
 test('a preview deployment serves the Kent area pages', () => {
   assert.equal(
-    rewrittenTo(call('dampscan-abc.vercel.app', '/damp-survey/brighton')),
-    '/areas/dampscan/brighton.html'
+    areaTo(call('dampscan-abc.vercel.app', '/damp-survey/brighton')),
+    '/api/gallery?site=dampscan&area=brighton'
   );
 });
 

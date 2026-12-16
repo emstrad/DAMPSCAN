@@ -12,7 +12,14 @@ import pg from 'pg';
 const TEST_DATABASE_URL = process.env.TEST_DATABASE_URL || 'postgresql://dampscan@127.0.0.1:55432/dampscan';
 const pool = new pg.Pool({ connectionString: TEST_DATABASE_URL, max: 2 });
 mock.module('../lib/db.js', { namedExports: { sql: () => { throw new Error('not used'); }, query: async (t, p = []) => (await pool.query(t, p)).rows, queryOne: async (t, p = []) => (await pool.query(t, p)).rows[0] || null, ping: async () => true } });
+const store = new Map();
+mock.module('@vercel/blob', { namedExports: {
+  put: async (path, body) => { store.set(path, body); return { pathname: path }; },
+  get: async (path) => (store.has(path) ? { statusCode: 200, stream: new Response(store.get(path)).body } : null)
+} });
+mock.module('../lib/blob.js', { namedExports: { blobConfigured: () => true } });
 const A = await import('../lib/area-findings.js');
+const P = await import('../lib/area-page.js');
 
 const F = (cause, rooms = []) => JSON.stringify({ mainCause: cause, rooms, by: 'Owners', at: new Date().toISOString() });
 const KITCHEN = [{ name: 'Kitchen', floor: 'Ground', readingPct: 26 }, { name: 'Rear bedroom', floor: 'First', readingPct: 19 }];
@@ -58,6 +65,25 @@ test('ready at three, told once, on the page only once approved, never a name or
   assert.deepEqual([s.name, s.count, s.causes.map((c) => [c.label, c.n, c.pct])], ['Eltham', 3, [['condensation', 2, 67], ['rising damp', 1, 33]]]);
   assert.ok(!JSON.stringify(s).match(/Kim|Ann|Street|SE9 1SA|£/), 'no names, streets, postcodes or prices');
   assert.deepEqual(await A.areasWaiting(), [], 'approved: off What\'s next');
+  assert.ok(JSON.parse(store.get(P.SNAPSHOT)).eltham, 'the copy the pages read has it');
+
+  /* The page arrives with the section in its HTML, for search engines to read. */
+  P.resetCache();
+  const html = await P.areaPage('ati', 'eltham');
+  assert.match(html, /<h2 id="af-h">Damp surveys in Eltham: what we’ve found<\/h2>/);
+  assert.match(html, /2 of 3 homes \(67%\)/);
+  assert.match(html, /most common cause of damp we found in Eltham homes was condensation/);
+  assert.match(html, /href="\/guides\/condensation-or-rising-damp-london"/);
+  assert.doesNotMatch(html, /id="area-findings"[^>]*hidden/);
+  assert.doesNotMatch(html.slice(html.indexOf('id="area-findings"'), html.indexOf('</section>', html.indexOf('id="area-findings"'))), /Kim|Ann|SE9 1SA|£/);
+  assert.doesNotMatch(await P.areaPage('ati', 'greenwich').then((h) => h.slice(h.indexOf('id="area-findings"') - 30, h.indexOf('id="area-findings"') + 80)), /af-h/, 'Greenwich not approved: still hidden');
+  assert.equal(await P.areaPage('dampscan', 'eltham'), null, 'the other brand has no such page');
+  assert.equal(await P.areaPage('ati', '../etc'), null);
+  assert.equal(await A.publishAreas(), false, 'nothing changed, nothing written');
+
   await A.setApproved('eltham', false, 'Scott');
   assert.equal(await A.publicSection('eltham'), null, 'taken off the page');
+  assert.equal(JSON.parse(store.get(P.SNAPSHOT)).eltham, undefined);
+  P.resetCache();
+  assert.match(await P.areaPage('ati', 'eltham'), /id="area-findings" data-area="eltham" hidden/);
 });

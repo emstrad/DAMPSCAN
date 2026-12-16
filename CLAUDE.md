@@ -158,6 +158,10 @@ enforces the mechanical ones in CI.
   header.css and the staff shell.css): quick ease-out transitions, a press on
   taps, choices settle, pop-ups rise, steps slide in, nothing when the device
   asks for reduced motion. Keep new motion there, short (under 300 ms).
+  Animation and drawing libraries: `docs/animation-toolkit.md` is the approved
+  list, a menu and never an install list (the owner, 16 Dec 2026): add one only
+  when a feature needs it, one engine a page, loaded only where used, and say
+  which and why in the PR.
 - Every staff page must work on iPhone, iPad and desktop: no sideways scroll,
   dialogs inside the viewport, 44px tap targets, 16px inputs.
   The websites too. `public/assets/fit.css` (imported with motion.css) keeps
@@ -727,7 +731,10 @@ checks the mechanical ones.
   lists its district (DA6 for Bexley and Bexleyheath alike). At three surveys an area is ready and the
   owners get one alert opening the Lab on it (Area pages: its preview and Approve for the page); three
   days unapproved puts it on What's next's Needs you now. It goes on the page only once approved, then
-  keeps itself up to date (the area page reads /api/quote?doc=findings, cached an hour; hidden till then).
+  keeps itself up to date: served in the page's own HTML for search engines (the owner, 16 Dec 2026: SEO
+  friendly), /damp-survey/<slug> through api/gallery.js (`lib/area-page.js`) reading the approved copy in Blob
+  (site/area-findings.json, written on approval and hourly when it changes), so a page never wakes the database;
+  the built page as it is (section hidden) if anything fails.
   Counts, causes and rooms only: never a name, street, postcode, price or one home's reading.
   Nothing reaches a customer until the owners choose it.
   What to check at the property (the owner, 10 Dec 2026, `lib/site-checks.js`,

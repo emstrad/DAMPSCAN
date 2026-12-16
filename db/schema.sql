@@ -2194,3 +2194,5 @@ create table if not exists area_findings (
   approved_at  timestamptz,
   approved_by  text
 );
+-- What the page shows now, as last written to the copy the area pages read (lib/area-page.js).
+alter table area_findings add column if not exists published text;
