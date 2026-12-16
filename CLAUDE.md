@@ -716,7 +716,10 @@ checks the mechanical ones.
   report's main cause and each room (floor, reading, finding, fix, cost band) on
   jobs.findings after the person's yes, right after attach_report; managers only.
   The Lab shows each as the house picture (floors stacked, rooms outlined dry,
-  watch or damp) and main causes by district, hidden under three surveys.
+  watch or damp) and main causes by district, hidden under three surveys. Made plain (the owner,
+  16 Dec 2026): reports on cards, findings saved and still to read as three figures, each report waiting
+  with the words to say to ChatGPT, every saved survey with brand, date and cause, and each district
+  with Enough for a page or Needs 3 and a preview of what its postcode page would say (not built yet).
   Nothing reaches a customer until the owners choose it.
   What to check at the property (the owner, 10 Dec 2026, `lib/site-checks.js`,
   `public/staff/pop-checks.js`, ChatGPT's set_site_checks): the points agreed with
