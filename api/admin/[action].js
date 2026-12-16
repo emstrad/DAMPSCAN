@@ -81,7 +81,9 @@ export default async function handler(req, res) {
      steps (lib/work-only.js), refused here whatever the screen offered. The
      body is read once and left on the request for the route to read again. */
   const action = actionFrom(req.url);
-  if (req.method === 'GET' && !['mcp', 'oauth', 'push', 'usage', 'quick'].includes(action)) {
+  /* A signed report link (lib/report-file.js, for the final email) has no sign-in; the route checks its signature itself. */
+  const signedReport = action === 'attachment' && /[?&]report=\d+/.test(req.url) && /[?&]sig=/.test(req.url);
+  if (req.method === 'GET' && !signedReport && !['mcp', 'oauth', 'push', 'usage', 'quick'].includes(action)) {
     const scope = await requireScope(req, res);
     if (!scope) return;
     if (workOnly(scope) && !allowedRead(action, req.url)) return json(res, 403, { ok: false, error: 'forbidden', message: 'This is for whoever manages the business.' });
