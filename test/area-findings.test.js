@@ -35,6 +35,7 @@ test('a district counts for every area page that lists it', () => {
   assert.equal(A.outcode('SE91SA'), 'SE9');
   const slugs = A.areasFor('DA6 8AQ').map((a) => a.slug);
   assert.ok(slugs.includes('bexley') && slugs.includes('bexleyheath'), slugs.join(' '));
+  assert.ok(A.areasFor('ME15 6AA').some((a) => a.slug === 'maidstone' && a.site === 'dampscan'), 'the Kent town pages count too');
 });
 
 test('ready at three, told once, on the page only once approved, never a name or a street', async () => {
