@@ -86,7 +86,10 @@ test('photos only from our own upload route, added to the job when there is no e
 
 test('On my way shows two minutes after the tap, on the day, and surveyors may tap it', async () => {
   const id = await job();
-  await pool.query(`update jobs set job_date = (now() at time zone 'Europe/London')::date, on_way_at = now() + interval '2 minutes' where id = $1`, [id]);
+  /* Four hours from now, never inside the survey's own on-the-way window (30 minutes before to an hour after):
+     at 09:00 the test failed whenever it ran between 08:30 and 10:00 (16 Dec 2026). */
+  await pool.query(`update jobs set job_date = (now() at time zone 'Europe/London')::date, job_time = ((now() at time zone 'Europe/London') + interval '4 hours')::time,
+      on_way_at = now() + interval '2 minutes' where id = $1`, [id]);
   assert.equal(buildView(await row(id)).onWay, null, 'not yet: the undo window');
   await pool.query(`update jobs set on_way_at = now() - interval '1 minute' where id = $1`, [id]);
   assert.deepEqual(buildView(await row(id)).onWay, { surveyor: 'Ben' });

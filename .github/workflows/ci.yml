@@ -1,7 +1,11 @@
 name: CI
 
 on:
+  # Main only: a branch's changes are checked by its pull request, so a push to
+  # the branch no longer runs the same checks a second time (the owner, 16 Dec 2026:
+  # the Actions minutes ran short). Main still runs them before the schema and mirror.
   push:
+    branches: [main]
   pull_request:
 
 # A newer push to the same branch makes an in-flight run redundant.
