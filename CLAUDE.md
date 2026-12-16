@@ -716,7 +716,13 @@ checks the mechanical ones.
   report's main cause and each room (floor, reading, finding, fix, cost band) on
   jobs.findings after the person's yes, right after attach_report; managers only.
   The Lab shows each as the house picture (floors stacked, rooms outlined dry,
-  watch or damp) and main causes by district, hidden under three surveys.
+  watch or damp) and main causes by district, hidden under three surveys. Made plain (the owner,
+  16 Dec 2026): reports on cards, findings saved and still to read as three figures, each report waiting
+  with the words to say to ChatGPT, every saved survey with brand, date and cause, and each district
+  with Enough for a page or Needs 3 and a preview of what its postcode page would say (not built yet).
+  read_report (`lib/mcp/report-tools.js`) reads our own report on a card straight from storage, page by
+  page, so its findings can be pulled without a download link. Switched on 16 Dec 2026. Postcode pages, when built, never go on a site by themselves: each waits in
+  the Lab as a preview until the owners publish it, and only once its district has three surveys.
   Nothing reaches a customer until the owners choose it.
   What to check at the property (the owner, 10 Dec 2026, `lib/site-checks.js`,
   `public/staff/pop-checks.js`, ChatGPT's set_site_checks): the points agreed with

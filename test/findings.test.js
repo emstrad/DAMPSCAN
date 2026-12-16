@@ -51,6 +51,14 @@ test('on: saved with who and when, shown by survey with each room\'s band, and b
   const se4 = lab.districts.find((x) => x.district === 'SE4'), ct5 = lab.districts.find((x) => x.district === 'CT5');
   assert.deepEqual([se4.total, se4.causes.condensation, se4.shown], [3, 3, true]);
   assert.deepEqual([ct5.total, ct5.shown], [1, false], 'one survey never shown on its own');
+  assert.equal(se4.line, "We've surveyed 3 homes in SE4. The most common cause was condensation (3).", 'what a postcode page would say');
+  assert.equal(ct5.line, null);
+  const w = await job('ME19 6AB');
+  await pool.query("update jobs set report_path = 'leads/r.pdf' where id = $1", [w]);
+  const after = await F.labFindings();
+  assert.deepEqual(after.waiting.map((x) => x.id), [w], 'a report on the card with no findings is waiting to be read');
+  assert.deepEqual([after.tally.saved, after.tally.waiting], [4, 1]);
+  assert.equal(after.surveys.find((s) => s.id === a).mainCause, 'Condensation');
   await F.saveFindings(a, { main_cause: 'leak' }, 'Scott');
   assert.equal((await pool.query('select findings->>\'mainCause\' as m from jobs where id = $1', [a])).rows[0].m, 'leak', 'a second save replaces the first');
 });
