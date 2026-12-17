@@ -59,7 +59,7 @@ enforces the mechanical ones in CI.
   ("as you asked" for the time they asked for on their page, or agreed with
   their agent). Reminders are queued by the hourly run between 10am and 6pm.
   Dates read "today" and "tomorrow" where they are.
-  Never on a cancellation, never to an estate agent. One outbox: a text from a
+  Never on a cancellation, never to an estate agent (their own opt-in texts are separate, see the agent's page). One outbox: a text from a
   staff change waits two minutes (an undo or second change cancels or
   replaces it), one the customer caused goes at once; each is checked again
   and worded just before it goes, once per survey, kind and moment; a change
@@ -628,7 +628,15 @@ checks the mechanical ones.
   their own), the customer's label "Customer" until said (Quick book asks "Who's the survey for?": Buyer, Tenant,
   Landlord, Owner, leads.customer_role carried onto the job), the survey in words ("Damp survey, full house"), a
   Getting in line ("Not arranged yet" with Tell us how we get in: a to-do, an alert, a history line), and one
-  "Your properties" heading. Quick book (address, buyer's name, mobile and email, why,
+  "Your properties" heading. Still to book (17 Dec 2026, `lib/tenant-link.js`, `public/assets/agent-share.js`,
+  `tenant.js`): Pick a time (our real free times, as Quick book) or Send a link to the tenant, shared from the agent's
+  phone (Share, WhatsApp, Text, Email, Copy link; never sent by us): /t/<token> (middleware.js) shows only the
+  property's first line and the free times, never the report, money or the customer; booked or held as the website
+  picker does, the link finished once a time is held. Book a recheck once the visit is done: Quick book filled with the
+  same customer, who it is for and the same survey and add-ons at today's price. Text me updates (`lib/agent-alerts.js`):
+  off until the agent ticks it with a mobile; a time booked (or moved) and a report ready, once each, 9am to 9pm, from
+  the every-minute run; ticking it never texts the past (jobs.agent_told_time, agent_told_report). The one thing that
+  goes to an agent by itself, and only by their choice; email waits for a way to send it. Quick book (address, buyer's name, mobile and email, why,
   who lets us in) makes an enquiry as the website form does, put down to the
   agent (referred_by, and estate_agent_id when they have the keys), then the
   website's own survey, times and pick steps; never a text to the agent. A

@@ -70,6 +70,12 @@
     }
     if (s.stage.key === 'confirm') confirmBox(c, s);
     else if (!s.access && live) accessBox(c, s);
+    /* Still to book: they pick the time, or send the tenant a link that only picks a time (the owner, 17 Dec 2026). */
+    if (s.kind === 'lead' && s.stage.key === 'arranging') {
+      c.appendChild(btn('pt-btn', '<span class="in">Pick a time</span>', function () { window.AGENTBOOK.pick(s); }));
+      c.appendChild(btn('pt-btn ghost', 'Send a link to the tenant', function () { window.AGENTSHARE.tenant(c, s); }));
+    }
+    if (s.recheck) c.appendChild(btn('pt-btn ghost ag-rebook', '<span class="in">Book a recheck</span>', function () { window.AGENTBOOK.open(s.recheck); }));
     /* A day after the visit: the same property again (a new buyer, a recheck), the address filled in. */
     if (s.rebook) { var again = btn('pt-btn ghost ag-rebook', '<span class="in">Book another visit here</span>', function () { window.AGENTBOOK.open(s.rebook); }); c.appendChild(again); }
     return c;
@@ -149,6 +155,7 @@
     if (d.current.length) section(d.needsYou.length ? 'Everything else' : null, d.current);
     if (!d.needsYou.length && !d.current.length) main.appendChild(t('p', 'ag-empty', 'Nothing on yet. Quick book your first one.'));
     if (d.finished.length) P.fold(main, 'Finished (' + d.finished.length + ')', function (inner) { d.finished.forEach(function (x) { inner.appendChild(card(x)); }); });
+    if (window.AGENTSHARE) window.AGENTSHARE.notify(main, d.agent.notify || {});
     var foot = h('p', 'ag-foot'); foot.appendChild(document.createTextNode('Questions? ')); var tel = t('a', null, 'Call ' + d.brand.phoneLabel); tel.href = 'tel:' + d.brand.phone; foot.appendChild(tel); main.appendChild(foot);
   }
 

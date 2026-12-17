@@ -43,7 +43,7 @@ export const config = {
     '/areas/:path*', '/hubs/:path*', '/service-pages/:path*', '/guide-pages/:path*',
     '/proofing-pages/:path*', '/seasonal-pages/:path*', '/pricing/:path*',
     '/robots-london.txt', '/sitemap-london.xml', '/llms-london.txt',
-    '/m/:token', '/a/:token'
+    '/m/:token', '/a/:token', '/t/:token'
   ]
 };
 
@@ -167,6 +167,8 @@ export default function middleware(request) {
   if (/^\/m\/[A-Za-z0-9_-]{20,64}$/.test(path)) return rewrite(new URL('/my.html', request.url));
   /* An estate agent's page (/a/<token>, lib/agent-portal.js), the same way. */
   if (/^\/a\/[A-Za-z0-9_-]{20,64}$/.test(path)) return rewrite(new URL('/agent.html', request.url));
+  /* A tenant's link to pick a time (lib/tenant-link.js), the same way. */
+  if (/^\/t\/[A-Za-z0-9_-]{20,40}$/.test(path)) return rewrite(new URL('/tenant.html', request.url));
   const host = (request.headers.get('host') || '').split(':')[0];
   const london = LONDON_HOST.test(host);
   const key = siteFor(host);

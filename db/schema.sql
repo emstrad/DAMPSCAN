@@ -2198,3 +2198,21 @@ create table if not exists area_findings (
 );
 -- What the page shows now, as last written to the copy the area pages read (lib/area-page.js).
 alter table area_findings add column if not exists published text;
+
+-- The estate agent's page, more (the owner, 17 Dec 2026): a tenant-only link to pick a time
+-- (lib/tenant-link.js), and texts to the agent, only if they tick it, when a time is booked or a
+-- report is ready (lib/agent-alerts.js). What each survey last told them, so each goes once.
+alter table leads add column if not exists tenant_token text;
+create unique index if not exists leads_tenant_token on leads (tenant_token) where tenant_token is not null;
+alter table estate_agents add column if not exists notify_texts boolean not null default false;
+alter table estate_agents add column if not exists notify_phone text;
+alter table jobs add column if not exists agent_told_time text;
+alter table jobs add column if not exists agent_told_report boolean not null default false;
+do $$ begin
+  if not exists (select 1 from cron_beats where name = 'agent_told_2026_12_17') then
+    -- Everything already booked or reported counts as told, so ticking the box never texts the past.
+    update jobs set agent_told_time = job_date::text || ' ' || coalesce(to_char(job_time, 'HH24:MI'), '') where date_set;
+    update jobs set agent_told_report = true where report_ready_at is not null or survey_sent_at is not null;
+    insert into cron_beats (name) values ('agent_told_2026_12_17');
+  end if;
+end $$;
