@@ -82,8 +82,8 @@ export const SITES = {
     schemaType: 'ProfessionalService',
     served: 'London',
     strap: 'Independent damp and timber surveys, no remedial work',
-    /* The legal disclosure under the footer (the owner, 15 Dec 2026). The registered office added once it moved from home, 16 Dec 2026. */
-    legal: 'ATi Damp Survey is a trading name of Damp Surveying Limited. Registered in England and Wales, company number 17574155. Registered office: 44 Grenadier Way, Ashford, Kent TN23 5JN.',
+    /* The legal disclosure under the footer (the owner, 15 Dec 2026). No registered office line (the owner took it off, 17 Dec 2026). */
+    legal: 'ATi Damp Survey is a trading name of Damp Surveying Limited. Registered in England and Wales, company number 17574155.',
     surveyMateSlug: 'ati-damp-survey',
     /* The mobile action bar. Kept as the literal it always was. */
     barLabel: 'Book a survey',
