@@ -105,3 +105,12 @@ test('by itself from the email\'s own domain, never free mail, once a month', as
   assert.equal(row.logo_path, null, 'never on their page by itself');
   assert.equal(await L.autoLogos(5, fetchImpl), 0, 'not looked for again');
 });
+
+test('from an image address the assistant was given, checked the same way', async () => {
+  const a = Number((await pool.query(`insert into estate_agents (name, site) values ('Evalon Estates', 'dampscan') returning id`)).rows[0].id);
+  const fetchImpl = site({ 'https://cdn.evalon.co.uk/logo.png': { body: PNG, type: 'image/png' }, 'https://cdn.evalon.co.uk/page.html': { body: HOME, type: 'text/html' } });
+  assert.ok((await L.logoFromImage(a, 'https://cdn.evalon.co.uk/page.html', fetchImpl)).error, 'not an image');
+  assert.ok((await L.logoFromImage(a, 'https://sneaky.example/x.png', fetchImpl)).error, 'never a private address');
+  assert.equal((await L.logoFromImage(a, 'https://cdn.evalon.co.uk/logo.png', fetchImpl)).ok, true);
+  assert.ok((await pool.query('select logo_found_path from estate_agents where id = $1', [a])).rows[0].logo_found_path);
+});
