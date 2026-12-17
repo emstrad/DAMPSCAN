@@ -87,16 +87,29 @@
     });
     var file = node('input'); file.type = 'file'; file.accept = 'image/png,image/jpeg,image/webp,image/svg+xml'; file.hidden = true;
     var up = node('button', 'btn', 'Upload logo'); up.type = 'button'; up.addEventListener('click', function () { file.click(); });
-    file.addEventListener('change', function () {
+    /* Any size up to 10MB: a photo or PNG is drawn smaller on the phone first (a logo shows at most a few hundred
+       pixels wide), so it always fits through; an SVG is sent as it is. */
+    var shrink = function (f) {
+      return new Promise(function (ok, no) {
+        if (f.type === 'image/svg+xml') { var rs = new FileReader(); rs.onload = function () { ok({ type: f.type, data: String(rs.result).split(',')[1] }); }; rs.onerror = no; rs.readAsDataURL(f); return; }
+        var im = new Image(), url = URL.createObjectURL(f);
+        im.onload = function () {
+          var k = Math.min(1, 800 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+          c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+          c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+          ok({ type: 'image/png', data: c.toDataURL('image/png').split(',')[1] });
+        };
+        im.onerror = function () { URL.revokeObjectURL(url); no(new Error('not an image')); };
+        im.src = url;
+      });
+    };
+    file.addEventListener('change', async function () {
       var f = file.files && file.files[0]; if (!f) return;
-      if (f.size > 2 * 1024 * 1024) { msg.textContent = 'Under 2MB, please.'; return; }
-      var r = new FileReader();
-      r.onload = async function () {
-        msg.textContent = 'Uploading...';
-        var x = await U.send('/api/admin/pay?op=logo', { id: a.id, type: f.type, data: String(r.result).split(',')[1] });
-        if (x.ok) found(); else msg.textContent = (x.data && x.data.error) || 'Not saved.';
-      };
-      r.readAsDataURL(f);
+      if (f.size > 10 * 1024 * 1024) { msg.textContent = 'Under 10MB, please.'; return; }
+      msg.textContent = 'Uploading...';
+      var img; try { img = await shrink(f); } catch (e) { msg.textContent = 'That file is not a picture.'; return; }
+      var x = await U.send('/api/admin/pay?op=logo', { id: a.id, type: img.type, data: img.data });
+      if (x.ok) found(); else msg.textContent = (x.data && x.data.error) || 'Not saved.';
     });
     yes.addEventListener('click', async function () {
       var x = await U.send('/api/admin/pay', { op: 'logo_ok', id: a.id });

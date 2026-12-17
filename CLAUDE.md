@@ -633,7 +633,8 @@ checks the mechanical ones.
   heading, theirs: the agency's name big, "Your properties" small beneath (17 Dec 2026). Their own logo (`lib/agent-logo.js`): on the
   Agents tab, Their website then Find their logo (an image named logo, then the touch icon, share picture or icon,
   public https only, never a private address) or Upload logo, shown for a yes (Use this logo); only then at the top of
-  their page with "Surveys by" our brand small beside it. Kept in Blob under agents/, an SVG sent sandboxed.
+  their page with "Surveys by" our brand small beside it. Up to 10MB (an upload drawn to 800px on the phone first, so it
+  fits through). Kept in Blob under agents/, an SVG sent sandboxed.
   Looked for by itself too (the owner, 17 Dec 2026): the hourly run tries agents with no logo from their website or
   their email's own domain (never free mail like Gmail), each once a month; what it finds waits for the yes ("Logo to
   check" on their card), never on their page by itself. Never guessed from a name. ChatGPT and Claude can set it too
