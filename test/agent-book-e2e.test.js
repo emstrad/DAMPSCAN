@@ -43,7 +43,7 @@ before(async () => {
     if (u.pathname === '/api/lead') return lead(req, res);
     if (u.pathname === '/api/quote') return quote(req, res);
     if (u.pathname.startsWith('/api/')) { res.writeHead(200, { 'content-type': 'application/json' }); return res.end('{"ok":true}'); }
-    const p = u.pathname.startsWith('/a/') ? '/agent.html' : decodeURIComponent(u.pathname);
+    const p = u.pathname.startsWith('/a/') ? '/agent.html' : u.pathname.startsWith('/t/') ? '/tenant.html' : decodeURIComponent(u.pathname);
     try { const body = await readFile(join(root, p)); res.writeHead(200, { 'content-type': TYPES[extname(p)] || 'application/octet-stream' }); res.end(body); }
     catch { res.writeHead(404); res.end(); }
   });
@@ -115,5 +115,39 @@ test('Quick book: booked, the same buyer again is shown their survey, and anothe
   await details(q, { name: 'Lou Fox', phone: '07700900999', email: 'lou@example.com' });
   await sizeAndTime(q);
   assert.equal((await pool.query(`select count(*)::int as n from jobs where customer_postcode = 'W12 9NE'`)).rows[0].n, 2);
+  assert.deepEqual(p.errors.concat(q.errors), []);
+});
+
+/* Still to book (the owner, 17 Dec 2026): the agent picks the time, or sends the tenant a link that only picks a time. */
+test('an enquiry still to book: the tenant\'s link picks a time and shows nothing else, and the agent can pick one too', { skip: !chromium && 'no browser' }, async () => {
+  const mk = (name, phone, line1) => pool.query(`insert into leads (stage, site, session_id, first_name, phone, email, postcode, address_line1, town, referred_by)
+    values ('complete', 'ati-london', gen_random_uuid(), $1, $2, 'x@example.com', 'W12 9NE', $3, 'London', 1) returning id`, [name, phone, line1]);
+  const tenantLead = Number((await mk('Rhea Lund', '07700900555', '20 Askew Road')).rows[0].id);
+  const agentLead = Number((await mk('Omar Hale', '07700900666', '22 Askew Road')).rows[0].id);
+  const p = await page();
+  const card = p.locator(`#lead-${tenantLead}`);
+  await card.locator('text=Send a link to the tenant').click();
+  await card.locator('text=Copy link').waitFor();
+  assert.match(await card.innerText(), /Only picks a time/);
+  const tok = (await pool.query('select tenant_token from leads where id = $1', [tenantLead])).rows[0].tenant_token;
+  assert.ok(tok);
+
+  const q = await page();
+  await q.goto(`${base}/t/${tok}`);
+  await q.waitForSelector('.pt-times button', { timeout: 15000 });
+  const seen = await q.innerText('main');
+  assert.match(seen, /20 Askew Road/);
+  assert.doesNotMatch(seen, /Rhea|07700|£|report/i, 'nothing but the property and the times');
+  await q.click('.pt-times button >> nth=0');
+  await q.waitForFunction(() => /Time asked for|booked/.test(document.querySelector('main').innerText), null, { timeout: 15000 });
+  assert.ok((await pool.query('select pencil_date from leads where id = $1', [tenantLead])).rows[0].pencil_date, 'held for us to confirm');
+  await q.reload(); await q.waitForSelector('.tn-when');
+
+  await p.reload(); await p.waitForSelector(`#lead-${agentLead}`);
+  await p.locator(`#lead-${agentLead}`).locator('text=Pick a time').click();
+  await p.waitForSelector('.ag-sheet .pt-times button', { timeout: 15000 });
+  await p.click('.ag-sheet .pt-times button >> nth=0');
+  await p.waitForFunction(() => /With us|Booked/.test(document.querySelector('.ag-sheet h2').textContent), null, { timeout: 15000 });
+  assert.ok((await pool.query('select pencil_date from leads where id = $1', [agentLead])).rows[0].pencil_date);
   assert.deepEqual(p.errors.concat(q.errors), []);
 });

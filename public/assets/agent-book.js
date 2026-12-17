@@ -56,7 +56,7 @@
     },
     function () {
       head('Why and access');
-      body.appendChild(choice('reason', 'Why the survey', [['valuer', 'Valuer flagged damp'], ['buyer', 'They\'re worried'], ['vendor', 'Before selling'], ['other', 'Something else']]));
+      body.appendChild(choice('reason', 'Why the survey', (form.reason === 'recheck' ? [['recheck', 'Recheck after the work']] : []).concat([['valuer', 'Valuer flagged damp'], ['buyer', 'They\'re worried'], ['vendor', 'Before selling'], ['other', 'Something else']])));
       body.appendChild(choice('access', 'Who lets us in?', [['agent', 'We have the keys'], ['vendor', 'The vendor'], ['tenant', 'The tenant']]));
       if (form.access && form.access !== 'agent') body.appendChild(field('contact', 'Their name and number'));
       body.appendChild(field('note', 'Anything we should know (optional)'));
@@ -81,10 +81,15 @@
       if (!r.ok) { b.classList.remove('busy'); b.disabled = false; if (r.errors) { var k = Object.keys(r.errors)[0]; P.toast(r.errors[k]); go(['address', 'postcode', 'town'].indexOf(k) !== -1 ? 0 : ['name', 'phone', 'email'].indexOf(k) !== -1 ? 1 : 2); shake([k]); } else P.toast('That didn\'t go through. Try again.'); return; }
       /* Already booked at this property: said, never a second survey. */
       if (r.already) return already(r.already);
-      booked = { leadId: r.leadId, sessionId: r.sessionId, texts: r.texts !== false }; if (r.name) form.name = r.name; global.AGENT.reload(); size();
+      booked = { leadId: r.leadId, sessionId: r.sessionId, texts: r.texts !== false }; if (r.name) form.name = r.name; global.AGENT.reload();
+      /* A recheck keeps the survey they had (the owner, 17 Dec 2026): straight to the times, at today's price for it. */
+      if (form.choice) { head('The survey'); lead('survey', { choice: form.choice }).then(function (x) { if (x.ok) times(); else size(); }); }
+      else size();
     });
   }
   function lead(op, extra) {
+    /* An enquiry already on their page: through their own link, never its session. */
+    if (booked && booked.mine) return op === 'times' || op === 'pick' ? global.AGENT.post(Object.assign({ op: op, lead: booked.leadId }, extra || {})) : Promise.resolve({});
     var b = { op: op, leadId: booked.leadId, sessionId: booked.sessionId };
     Object.keys(extra || {}).forEach(function (k) { b[k] = extra[k]; });
     return fetch('/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(function (r) { return r.json().catch(function () { return {}; }); });
@@ -170,7 +175,11 @@
     go(0);
     requestAnimationFrame(function () { scrim.classList.add('open'); sheet.classList.add('open'); });
   }
+  /* Pick a time for one of theirs still to book (the owner, 17 Dec 2026). */
+  function pick(card) {
+    open(); booked = { leadId: card.id, mine: true, texts: true }; form.name = card.name || ''; times();
+  }
   function close() { if (!sheet) return; scrim.classList.remove('open'); sheet.classList.remove('open'); }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
-  global.AGENTBOOK = { open: open };
+  global.AGENTBOOK = { open: open, pick: pick };
 })(window);
