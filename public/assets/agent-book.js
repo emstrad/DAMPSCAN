@@ -38,9 +38,12 @@
       body.appendChild(next('Next', function () { var bad = ['address', 'postcode'].filter(function (n) { return !String(form[n] || '').trim(); }); if (bad.length) return shake(bad); go(1); }));
     },
     function () {
-      head('The buyer');
+      head('Who it\u2019s for');
+      /* Not always a buyer: agents manage lettings too (the owner, 17 Dec 2026). The card reads this word. */
+      body.appendChild(choice('role', 'Who\u2019s the survey for?', [['buyer', 'Buyer'], ['tenant', 'Tenant'], ['landlord', 'Landlord'], ['owner', 'Owner']]));
       body.appendChild(field('name', 'Their name', { auto: 'off' }));
-      body.appendChild(field('phone', 'Their mobile', { type: 'tel', mode: 'tel', auto: 'off' }));
+      /* Their own mobile, not the agency's: it is how they get their survey page and updates. */
+      body.appendChild(field('phone', 'Their mobile (for their survey updates)', { type: 'tel', mode: 'tel', auto: 'off' }));
       body.appendChild(field('email', 'Their email', { type: 'email', mode: 'email', auto: 'off' }));
       body.appendChild(next('Next', function () {
         var bad = [];
@@ -53,7 +56,7 @@
     },
     function () {
       head('Why and access');
-      body.appendChild(choice('reason', 'Why the survey', [['valuer', 'Valuer flagged damp'], ['buyer', 'Buyer is worried'], ['vendor', 'Before selling'], ['other', 'Something else']]));
+      body.appendChild(choice('reason', 'Why the survey', [['valuer', 'Valuer flagged damp'], ['buyer', 'They\'re worried'], ['vendor', 'Before selling'], ['other', 'Something else']]));
       body.appendChild(choice('access', 'Who lets us in?', [['agent', 'We have the keys'], ['vendor', 'The vendor'], ['tenant', 'The tenant']]));
       if (form.access && form.access !== 'agent') body.appendChild(field('contact', 'Their name and number'));
       body.appendChild(field('note', 'Anything we should know (optional)'));
@@ -102,7 +105,7 @@
         w.appendChild(c);
       });
       body.appendChild(w); body.appendChild(tb);
-      body.appendChild(btn('pt-btn ghost', 'Not sure: call the buyer', leave));
+      body.appendChild(btn('pt-btn ghost', 'Not sure: call them', leave));
     });
   }
   function times() {
@@ -140,11 +143,11 @@
   function leave() { lead('outcome', { what: 'call' }).catch(function () {}); done(null); }
   function already(x) {
     head('Already booked');
-    body.appendChild(t('p', 'ag-done', String(form.name || 'They').trim() + ' is already booked here' + (x.said ? ' for ' + x.said : '') + '. It\'s on your page, with their visit and progress.'));
+    body.appendChild(t('p', 'ag-done', String(form.name || 'The customer').trim() + ' is already booked here' + (x.said ? ' for ' + x.said : '') + '. It\'s on your page, with their visit and progress.'));
     body.appendChild(btn('pt-btn', 'Done', close));
   }
   function done(r) {
-    var who = String(form.name || 'The buyer').trim().split(/\s+/)[0];
+    var who = form.name ? String(form.name).trim().split(/\s+/)[0] : 'Your customer';
     /* No mobile of their own (a landline, or the agency's number): no text, so it says so. */
     var texted = !booked || booked.texts;
     head(r && r.when ? 'Booked' : 'With us');

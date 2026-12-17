@@ -82,7 +82,7 @@ test('a landlord paying and a tenant letting us in read as such on the agent\'s 
   const before = (await agentView(await agentByToken(token((await run('agent_portal_link', BOSS, { id })).data.url)))).current;
   const was = before.find((s) => s.id === id);
   assert.equal(was.access, null, 'nothing said about keys until it is set');
-  assert.equal(was.role, 'Buyer');
+  assert.equal(was.role, 'Customer', 'not said: Customer, never Buyer (agents manage lettings too)');
   assert.equal(was.money.deposit, 10750, 'the deposit is there to show when nothing is paid');
   const r = await run('set_estate_agent', BOSS, { id, access: 'tenant', access_name: 'Mrs Iris Meadows', access_phone: '07834 550536', customer_role: 'landlord', agent_hides_money: true });
   assert.equal(r.data.ok, true);

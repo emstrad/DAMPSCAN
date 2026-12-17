@@ -623,7 +623,12 @@ checks the mechanical ones.
   customer pays us directly (and with it the buyer's page link); set by
   create_job and set_estate_agent (access, access_name, access_phone,
   customer_role, agent_hides_money) and carried from Quick book's "Who lets us
-  in?". Money shown reads as the deposit due, then the balance due, then paid. Quick book (address, buyer's name, mobile and email, why,
+  in?". Money shown reads as the deposit due, then the balance due, then paid, each "from" the customer. The card (the owner,
+  17 Dec 2026): no Call or Email (the agent has their own customer's details, and a number they typed was often
+  their own), the customer's label "Customer" until said (Quick book asks "Who's the survey for?": Buyer, Tenant,
+  Landlord, Owner, leads.customer_role carried onto the job), the survey in words ("Damp survey, full house"), a
+  Getting in line ("Not arranged yet" with Tell us how we get in: a to-do, an alert, a history line), and one
+  "Your properties" heading. Quick book (address, buyer's name, mobile and email, why,
   who lets us in) makes an enquiry as the website form does, put down to the
   agent (referred_by, and estate_agent_id when they have the keys), then the
   website's own survey, times and pick steps; never a text to the agent. A

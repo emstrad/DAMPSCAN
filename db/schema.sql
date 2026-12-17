@@ -1993,6 +1993,8 @@ alter table jobs add column if not exists access_phone text;
 alter table jobs add column if not exists customer_role text;
 alter table jobs add column if not exists agent_hide_money boolean not null default false;
 alter table leads add column if not exists agent_access text;
+-- Who the survey is for, from the agent's Quick book (buyer, tenant, landlord or owner), carried onto the job (the owner, 17 Dec 2026).
+alter table leads add column if not exists customer_role text;
 alter table leads add column if not exists access_name text;
 
 -- Revolut money ticked after the cut-over (the owner, 28 Nov 2026): four surveys done before go-live
