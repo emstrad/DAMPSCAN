@@ -163,8 +163,10 @@
   function draw(d) {
     data = d; main.textContent = '';
     document.documentElement.dataset.site = d.code; brandBar(d.brand);
-    var hello = h('div', 'pt-hello'); hello.appendChild(t('small', null, d.agent.name + (d.agent.branch ? ', ' + d.agent.branch : '')));
-    var h1 = document.getElementById('title') || t('h1', 'pt-title'); h1.id = 'title'; h1.textContent = 'Your properties'; hello.appendChild(h1); main.appendChild(hello);
+    /* Their page, so their name is the heading and "Your properties" sits small beneath (the owner, 17 Dec 2026). */
+    var hello = h('div', 'pt-hello');
+    var h1 = document.getElementById('title') || t('h1', 'pt-title'); h1.id = 'title'; h1.textContent = d.agent.name; hello.appendChild(h1);
+    hello.appendChild(t('small', null, (d.agent.branch ? d.agent.branch + ' \u00b7 ' : '') + 'Your properties')); main.appendChild(hello);
     var go = btn('pt-btn ag-book', '<span class="in">Quick book a survey</span>', function () { window.AGENTBOOK.open(); });
     main.appendChild(go);
     var all = d.needsYou.concat(d.current, d.finished);

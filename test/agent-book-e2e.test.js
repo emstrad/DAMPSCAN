@@ -99,6 +99,7 @@ test('Quick book: booked, the same buyer again is shown their survey, and anothe
   assert.match(card, /due from Sam/);
   assert.equal(await p.locator('.ag-card a[href^="tel:"], .ag-card a[href^="mailto:"]').count(), 0);
   assert.equal(await p.locator('.ag-sec h2.pt-label:has-text("Your properties")').count(), 0, 'no second "Your properties"');
+  assert.equal(await p.innerText('h1'), 'CA Services', 'their name is the heading');
   /* Nothing said about getting in: taps, straight onto the card (the owner, 17 Dec 2026). */
   await pool.query('update jobs set agent_access = null');
   await p.reload(); await p.waitForSelector('.ag-card');

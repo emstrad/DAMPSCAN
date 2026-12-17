@@ -630,7 +630,7 @@ checks the mechanical ones.
   Getting in line ("Not arranged yet" with Tell us how we get in: one tap from We have the keys, We'll meet you there,
   The tenant, The seller or The customer, a tenant or seller with their name and number, set straight on the customer card
   as Change how we get in does, never a typed note; an alert and a history line), and one
-  "Your properties" heading. Still to book (17 Dec 2026, `lib/tenant-link.js`, `public/assets/agent-share.js`,
+  heading, theirs: the agency's name big, "Your properties" small beneath (17 Dec 2026). Still to book (17 Dec 2026, `lib/tenant-link.js`, `public/assets/agent-share.js`,
   `tenant.js`): Pick a time (our real free times, as Quick book) or Send a link to the tenant, shared from the agent's
   phone (Share, WhatsApp, Text, Email, Copy link; never sent by us): /t/<token> (middleware.js) shows only the
   property's first line and the free times, never the report, money or the customer; booked or held as the website
