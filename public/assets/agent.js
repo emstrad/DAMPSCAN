@@ -106,16 +106,35 @@
   }
 
   /* Nothing said about getting in: one tap to tell us (a request we set on the card, never a change). */
+  /* Nothing said about getting in: one tap from set choices, so it lands on the customer card exactly (the owner, 17 Dec 2026). */
+  var WAYS = [['agent', 'We have the keys'], ['meets', 'We\u2019ll meet you there'], ['tenant', 'The tenant'], ['vendor', 'The seller'], ['customer', 'The customer']];
   function accessBox(c, s) {
     var open = btn('pt-btn ghost', 'Tell us how we get in', function () {
       open.remove();
-      var f = h('label', 'pt-field ag-note'), box = t('input'); box.placeholder = 'e.g. we have the keys, or the tenant on 07...'; box.maxLength = 300; f.appendChild(box); c.appendChild(f);
-      var send = btn('pt-btn ghost', 'Send', function () {
-        if (!box.value.trim()) { f.classList.add('bad'); return; }
-        send.classList.add('busy');
-        post({ op: 'access', job: s.id, note: box.value }).then(function (r) { if (r.ok) { P.toast('Thanks. We\'ll set it up.'); send.remove(); f.remove(); } else { send.classList.remove('busy'); P.toast('That didn\'t go through. Try again.'); } });
+      var box = h('div', 'ag-share'), row = h('div', 'ag-choices'), way = null, extra = h('div', 'ag-share');
+      row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'How we get in');
+      var field = function (ph, type) { var f = h('label', 'pt-field'), i = t('input'); i.placeholder = ph; i.setAttribute('aria-label', ph); if (type) { i.type = type; i.inputMode = 'tel'; } f.appendChild(i); extra.appendChild(f); return i; };
+      var name, phone;
+      WAYS.forEach(function (w) {
+        var b = btn('pt-chip', null, function () {
+          way = w[0]; row.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+          extra.textContent = ''; name = phone = null;
+          if (way === 'tenant' || way === 'vendor') { name = field('Their name'); phone = field('Their phone number', 'tel'); }
+        });
+        b.textContent = w[1]; b.setAttribute('aria-pressed', 'false'); row.appendChild(b);
       });
-      c.appendChild(send); box.focus();
+      box.appendChild(row); box.appendChild(extra);
+      var send = btn('pt-btn ghost', 'Save', function () {
+        if (!way) { P.toast('Pick one.'); return; }
+        send.classList.add('busy');
+        post({ op: 'access', job: s.id, way: way, name: name ? name.value : '', phone: phone ? phone.value : '' }).then(function (r) {
+          send.classList.remove('busy');
+          if (r.ok) { P.toast('Saved.'); load(true); }
+          else if (r.errors) { extra.querySelectorAll('.pt-field').forEach(function (f) { f.classList.add('bad'); }); P.toast(r.errors.contact); }
+          else P.toast('That didn\'t go through. Try again.');
+        });
+      });
+      box.appendChild(send); c.appendChild(box);
     });
     c.appendChild(open);
   }

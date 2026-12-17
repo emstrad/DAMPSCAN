@@ -16,6 +16,8 @@ const pool = new pg.Pool({ connectionString: TEST_DATABASE_URL, max: 4 });
 mock.module('../lib/db.js', { namedExports: { sql: () => { throw new Error('not used'); }, query: async (t, p = []) => (await pool.query(t, p)).rows, queryOne: async (t, p = []) => (await pool.query(t, p)).rows[0] || null, ping: async () => true } });
 
 const T = await import('../lib/tenant-link.js');
+const { tellAccess } = await import('../lib/agent-book.js');
+const { accessLine } = await import('../lib/agent-job-view.js');
 const AL = await import('../lib/agent-alerts.js');
 const { recheckOf } = await import('../lib/agent-portal.js');
 
@@ -89,4 +91,18 @@ test('texts to the agent only when ticked: a time booked and a report ready, onc
   await pool.query(`update jobs set job_time = '15:00' where id = $1`, [id]);
   assert.equal(await AL.agentAlerts({ now: NOON, sendImpl: send }), 0, 'untick: nothing');
   delete process.env.SMS_AUTO;
+});
+
+test('how we get in is set from the agent\'s taps straight onto the card, a tenant with a name and number', async () => {
+  const a = await agent(), id = await job(a);
+  assert.equal((await tellAccess(a, id, { way: 'by owl' })).error, 'pick_one');
+  assert.ok((await tellAccess(a, id, { way: 'tenant', name: 'Iris', phone: '' })).errors, 'a tenant needs a number');
+  assert.equal((await tellAccess(a, id, { way: 'tenant', name: 'Iris Meadows', phone: '07834 550536' })).ok, true);
+  const j = (await pool.query('select agent_access, access_name, access_phone, sched_log from jobs where id = $1', [id])).rows[0];
+  assert.deepEqual([j.agent_access, j.access_name], ['tenant', 'Iris Meadows']);
+  assert.match(j.access_phone, /07834/);
+  assert.match(accessLine(j), /Access arranged with the tenant \(Iris Meadows/);
+  assert.match(JSON.stringify(j.sched_log), /Agent's page: access with the tenant/);
+  assert.equal((await tellAccess(a, id, { way: 'agent' })).ok, true);
+  assert.equal((await pool.query('select agent_access from jobs where id = $1', [id])).rows[0].agent_access, 'agent');
 });
