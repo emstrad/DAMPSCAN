@@ -19,8 +19,15 @@
   }
   window.AGENT = { post: post, token: token, reload: load, day: day };
 
-  function brandBar(brand) {
-    var top = h('div', 'pt-top'), logo = h('a', 'pt-logo'); logo.href = brand.origin; logo.setAttribute('aria-label', brand.name + ' home');
+  function brandBar(brand, theirs) {
+    var top = h('div', 'pt-top');
+    /* Their own logo when approved (the owner, 17 Dec 2026: their own system), ours small beside it. */
+    if (theirs) {
+      var own = h('span', 'pt-logo ag-own'), im0 = t('img'); im0.src = api + '&file=logo'; im0.alt = theirs; own.appendChild(im0); top.appendChild(own);
+      top.appendChild(t('span', 'ag-by', 'Surveys by ' + brand.name));
+      var hd = document.getElementById('head'); hd.textContent = ''; hd.appendChild(top); return;
+    }
+    var logo = h('a', 'pt-logo'); logo.href = brand.origin; logo.setAttribute('aria-label', brand.name + ' home');
     var mk = brand.mark || {};
     if (mk.img) { var im = t('img'); im.src = mk.img; im.alt = mk.alt || brand.name; logo.appendChild(im); logo.appendChild(t('span', 'tag', mk.tag)); }
     else { var w = h('span', 'pt-word'), b = t('b', null, (mk.word || [brand.name])[0]); if (mk.word && mk.word[1]) b.appendChild(t('span', null, mk.word[1])); w.appendChild(b); if (mk.tag) w.appendChild(t('small', null, mk.tag)); logo.appendChild(w); }
@@ -162,7 +169,7 @@
 
   function draw(d) {
     data = d; main.textContent = '';
-    document.documentElement.dataset.site = d.code; brandBar(d.brand);
+    document.documentElement.dataset.site = d.code; brandBar(d.brand, d.agent.logo ? d.agent.name : null);
     /* Their page, so their name is the heading and "Your properties" sits small beneath (the owner, 17 Dec 2026). */
     var hello = h('div', 'pt-hello');
     var h1 = document.getElementById('title') || t('h1', 'pt-title'); h1.id = 'title'; h1.textContent = d.agent.name; hello.appendChild(h1);

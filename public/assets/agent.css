@@ -34,3 +34,6 @@
 .ag-tick input { width:22px; height:22px; accent-color:var(--accent); }
 /* The tenant's own page (tenant.js): the property, then the times. */
 .tn-when { font-size:1.1rem; }
+/* The agent's own logo at the top of their page, ours small beside it (agent.js brandBar). */
+.ag-own img { max-height:48px; max-width:200px; background:#fff; border-radius:10px; padding:6px 10px; display:block; }
+.ag-by { color:var(--muted); font-size:.8rem; text-align:right; }

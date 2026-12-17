@@ -2216,3 +2216,11 @@ do $$ begin
     insert into cron_beats (name) values ('agent_told_2026_12_17');
   end if;
 end $$;
+
+-- An estate agent's own logo on their page (lib/agent-logo.js, the owner, 17 Dec 2026): their website, the logo
+-- found there or uploaded (to approve), and the one approved for their page.
+alter table estate_agents add column if not exists website text;
+alter table estate_agents add column if not exists logo_found_path text;
+alter table estate_agents add column if not exists logo_found_type text;
+alter table estate_agents add column if not exists logo_path text;
+alter table estate_agents add column if not exists logo_type text;
