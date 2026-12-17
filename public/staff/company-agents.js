@@ -53,6 +53,7 @@
       body.appendChild(cp);
       if (a.email) { var em = node('a', 'btn', 'Email it'); em.href = 'mailto:' + encodeURIComponent(a.email) + '?subject=' + encodeURIComponent('Your page for damp surveys') + '&body=' + encodeURIComponent('Your own page for booking damp surveys and seeing where each one stands: ' + a.page + '\n\nSave it to your phone\'s home screen. Anyone with the link can see your properties, so keep it in the office.'); body.appendChild(em); }
     }
+    if (a.page) logoPart(a, body);
     if (a.link) {
       body.appendChild(node('span', 'c-label', 'Their booking link'));
       body.appendChild(node('small', 'ag-link', a.link));
@@ -60,6 +61,49 @@
       body.appendChild(cl);
     }
     return body;
+  }
+
+  /* Their own logo on their page (lib/agent-logo.js, the owner, 17 Dec 2026): found on their website or
+     uploaded, shown here for a yes, and only then on their page. */
+  function logoPart(a, body) {
+    var src = function (which) { return '/api/admin/pay?view=logo&id=' + a.id + '&which=' + which + '&t=' + Date.now(); };
+    body.appendChild(node('span', 'c-label', 'Their logo'));
+    var box = node('div', 'ag-logo');
+    var show = function (which) { box.textContent = ''; var im = document.createElement('img'); im.alt = a.name + ' logo'; im.src = src(which); box.appendChild(im); };
+    if (a.logo) show('live'); else box.appendChild(node('small', 'c-sub', 'Not set: their page shows ours.'));
+    body.appendChild(box);
+    var site = node('input'); site.type = 'url'; site.inputMode = 'url'; site.placeholder = 'Their website'; site.value = a.website || ''; site.setAttribute('aria-label', 'Their website');
+    body.appendChild(site);
+    var msg = node('small', 'c-sub', ''), acts = node('div', 'ag-acts');
+    var yes = node('button', 'btn btn--primary', 'Use this logo'); yes.type = 'button'; yes.hidden = !a.logoFound;
+    var found = function () { show('found'); yes.hidden = false; msg.textContent = 'Is this their logo?'; };
+    if (a.logoFound) found();
+    var find = node('button', 'btn', 'Find their logo'); find.type = 'button';
+    find.addEventListener('click', async function () {
+      find.disabled = true; msg.textContent = 'Looking...';
+      var x = await U.send('/api/admin/pay', { op: 'logo_find', id: a.id, website: site.value });
+      find.disabled = false;
+      if (x.ok) found(); else msg.textContent = (x.data && x.data.error) || 'Not found.';
+    });
+    var file = node('input'); file.type = 'file'; file.accept = 'image/png,image/jpeg,image/webp,image/svg+xml'; file.hidden = true;
+    var up = node('button', 'btn', 'Upload logo'); up.type = 'button'; up.addEventListener('click', function () { file.click(); });
+    file.addEventListener('change', function () {
+      var f = file.files && file.files[0]; if (!f) return;
+      if (f.size > 2 * 1024 * 1024) { msg.textContent = 'Under 2MB, please.'; return; }
+      var r = new FileReader();
+      r.onload = async function () {
+        msg.textContent = 'Uploading...';
+        var x = await U.send('/api/admin/pay?op=logo', { id: a.id, type: f.type, data: String(r.result).split(',')[1] });
+        if (x.ok) found(); else msg.textContent = (x.data && x.data.error) || 'Not saved.';
+      };
+      r.readAsDataURL(f);
+    });
+    yes.addEventListener('click', async function () {
+      var x = await U.send('/api/admin/pay', { op: 'logo_ok', id: a.id });
+      if (x.ok) { yes.hidden = true; show('live'); msg.textContent = 'On their page now.'; } else msg.textContent = (x.data && x.data.error) || 'Not saved.';
+    });
+    acts.appendChild(yes); acts.appendChild(find); acts.appendChild(up);
+    body.appendChild(acts); body.appendChild(msg); body.appendChild(file);
   }
 
   function agentRow(a, site) {

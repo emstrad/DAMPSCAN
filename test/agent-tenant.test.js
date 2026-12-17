@@ -96,7 +96,8 @@ test('texts to the agent only when ticked: a time booked and a report ready, onc
 test('how we get in is set from the agent\'s taps straight onto the card, a tenant with a name and number', async () => {
   const a = await agent(), id = await job(a);
   assert.equal((await tellAccess(a, id, { way: 'by owl' })).error, 'pick_one');
-  assert.ok((await tellAccess(a, id, { way: 'tenant', name: 'Iris', phone: '' })).errors, 'a tenant needs a number');
+  assert.ok((await tellAccess(a, id, { way: 'tenant', name: 'Iris', phone: '0712' })).errors, 'a number given must be real');
+  assert.equal((await tellAccess(a, id, { way: 'vendor' })).ok, true, 'name and number optional: the time may be sorted already');
   assert.equal((await tellAccess(a, id, { way: 'tenant', name: 'Iris Meadows', phone: '07834 550536' })).ok, true);
   const j = (await pool.query('select agent_access, access_name, access_phone, sched_log from jobs where id = $1', [id])).rows[0];
   assert.deepEqual([j.agent_access, j.access_name], ['tenant', 'Iris Meadows']);

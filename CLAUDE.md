@@ -628,9 +628,12 @@ checks the mechanical ones.
   their own), the customer's label "Customer" until said (Quick book asks "Who's the survey for?": Buyer, Tenant,
   Landlord, Owner, leads.customer_role carried onto the job), the survey in words ("Damp survey, full house"), a
   Getting in line ("Not arranged yet" with Tell us how we get in: one tap from We have the keys, We'll meet you there,
-  The tenant, The seller or The customer, a tenant or seller with their name and number, set straight on the customer card
+  The tenant, The seller or The customer, a tenant or seller's name and number optional (the time may be sorted), set straight on the customer card
   as Change how we get in does, never a typed note; an alert and a history line), and one
-  heading, theirs: the agency's name big, "Your properties" small beneath (17 Dec 2026). Still to book (17 Dec 2026, `lib/tenant-link.js`, `public/assets/agent-share.js`,
+  heading, theirs: the agency's name big, "Your properties" small beneath (17 Dec 2026). Their own logo (`lib/agent-logo.js`): on the
+  Agents tab, Their website then Find their logo (an image named logo, then the touch icon, share picture or icon,
+  public https only, never a private address) or Upload logo, shown for a yes (Use this logo); only then at the top of
+  their page with "Surveys by" our brand small beside it. Kept in Blob under agents/, an SVG sent sandboxed. Still to book (17 Dec 2026, `lib/tenant-link.js`, `public/assets/agent-share.js`,
   `tenant.js`): Pick a time (our real free times, as Quick book) or Send a link to the tenant, shared from the agent's
   phone (Share, WhatsApp, Text, Email, Copy link; never sent by us): /t/<token> (middleware.js) shows only the
   property's first line and the free times, never the report, money or the customer; booked or held as the website
