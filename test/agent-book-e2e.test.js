@@ -65,6 +65,7 @@ const sheet = async (p) => (await p.innerText('.ag-sheet')).replace(/\s+/g, ' ')
 async function details(p, buyer, property) {
   if (property) { await p.fill('#ag-address', property.address); await p.fill('#ag-town', 'London'); await p.fill('#ag-postcode', property.postcode); }
   await p.click('.ag-sheet .pt-btn');
+  if (buyer.role) await p.click(`.ag-sheet button:has-text("${buyer.role}")`);
   await p.fill('#ag-name', buyer.name); await p.fill('#ag-phone', buyer.phone); await p.fill('#ag-email', buyer.email);
   await p.click('.ag-sheet .pt-btn');
   await p.click('.ag-sheet button:has-text("We have the keys")');
@@ -82,13 +83,22 @@ const SAM = { name: 'sam patel', phone: '07700 900456', email: 'sam@example.com'
 test('Quick book: booked, the same buyer again is shown their survey, and another visit a day after', { skip: !chromium && 'no browser' }, async () => {
   const p = await page();
   await p.click('.ag-book'); await p.waitForSelector('.ag-sheet.open');
-  await details(p, SAM, { address: '12 Askew Road', postcode: 'w12 9ne' });
+  await details(p, { ...SAM, role: 'Tenant' }, { address: '12 Askew Road', postcode: 'w12 9ne' });
   await sizeAndTime(p);
   assert.match(await sheet(p), /Sam gets a text with their page and the deposit link/, 'the name tidied');
   const job = (await pool.query(`select id, customer_name, survey_type, agent_access, estate_agent_id from jobs`)).rows;
   assert.equal(job.length, 1);
   assert.deepEqual([job[0].customer_name, job[0].survey_type, job[0].agent_access], ['Sam Patel', 'full-house', 'agent']);
   await p.click('.ag-sheet .pt-btn');
+  /* The card (the owner, 17 Dec 2026): who it is for as they said, the survey in words, getting in, no Call or Email to themselves. */
+  await p.waitForSelector('.ag-card');
+  const card = (await p.innerText('.ag-card')).replace(/\s+/g, ' ');
+  assert.match(card, /Tenant Sam Patel/);
+  assert.match(card, /Survey Damp survey, full house/);
+  assert.match(card, /Getting in You have the keys/);
+  assert.match(card, /due from Sam/);
+  assert.equal(await p.locator('.ag-card a[href^="tel:"], .ag-card a[href^="mailto:"]').count(), 0);
+  assert.equal(await p.locator('.ag-sec h2.pt-label:has-text("Your properties")').count(), 0, 'no second "Your properties"');
 
   /* The same buyer again: their survey, no second enquiry or booking. */
   await p.click('.ag-book'); await p.waitForSelector('.ag-sheet.open');
