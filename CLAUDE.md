@@ -628,7 +628,7 @@ checks the mechanical ones.
   their own), the customer's label "Customer" until said (Quick book asks "Who's the survey for?": Buyer, Tenant,
   Landlord, Owner, leads.customer_role carried onto the job), the survey in words ("Damp survey, full house"), a
   Getting in line ("Not arranged yet" with Tell us how we get in: one tap from We have the keys, We'll meet you there,
-  The tenant, The seller or The customer, a tenant or seller with their name and number, set straight on the customer card
+  The tenant, The seller or The customer, a tenant or seller's name and number optional (the time may be sorted), set straight on the customer card
   as Change how we get in does, never a typed note; an alert and a history line), and one
   heading, theirs: the agency's name big, "Your properties" small beneath (17 Dec 2026). Their own logo (`lib/agent-logo.js`): on the
   Agents tab, Their website then Find their logo (an image named logo, then the touch icon, share picture or icon,

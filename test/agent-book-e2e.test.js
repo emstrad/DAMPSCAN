@@ -105,8 +105,8 @@ test('Quick book: booked, the same buyer again is shown their survey, and anothe
   await p.reload(); await p.waitForSelector('.ag-card');
   await p.click('.ag-card >> text=Tell us how we get in');
   await p.click('.ag-card button:has-text("The tenant")');
-  await p.fill('.ag-card input[aria-label="Their name"]', 'Iris Meadows');
-  await p.fill('.ag-card input[aria-label="Their phone number"]', '07834 550536');
+  await p.fill('.ag-card input[aria-label="Their name (optional)"]', 'Iris Meadows');
+  await p.fill('.ag-card input[aria-label="Their phone number (optional)"]', '07834 550536');
   await p.click('.ag-card button:has-text("Save")');
   await p.waitForFunction(() => /Access arranged with the tenant/.test(document.querySelector('.ag-card').innerText), null, { timeout: 10000 });
   assert.equal((await pool.query('select agent_access from jobs')).rows[0].agent_access, 'tenant');

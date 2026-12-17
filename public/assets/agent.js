@@ -126,7 +126,7 @@
         var b = btn('pt-chip', null, function () {
           way = w[0]; row.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
           extra.textContent = ''; name = phone = null;
-          if (way === 'tenant' || way === 'vendor') { name = field('Their name'); phone = field('Their phone number', 'tel'); }
+          if (way === 'tenant' || way === 'vendor') { name = field('Their name (optional)'); phone = field('Their phone number (optional)', 'tel'); }
         });
         b.textContent = w[1]; b.setAttribute('aria-pressed', 'false'); row.appendChild(b);
       });

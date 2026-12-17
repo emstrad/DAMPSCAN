@@ -58,7 +58,7 @@
       head('Why and access');
       body.appendChild(choice('reason', 'Why the survey', (form.reason === 'recheck' ? [['recheck', 'Recheck after the work']] : []).concat([['valuer', 'Valuer flagged damp'], ['buyer', 'They\'re worried'], ['vendor', 'Before selling'], ['other', 'Something else']])));
       body.appendChild(choice('access', 'Who lets us in?', [['agent', 'We have the keys'], ['vendor', 'The vendor'], ['tenant', 'The tenant']]));
-      if (form.access && form.access !== 'agent') body.appendChild(field('contact', 'Their name and number'));
+      if (form.access && form.access !== 'agent') body.appendChild(field('contact', 'Their name and number (optional)'));
       body.appendChild(field('note', 'Anything we should know (optional)'));
       body.appendChild(next('Next', function () { if (!form.reason) form.reason = 'other'; if (!form.access) form.access = 'agent'; send(); }));
     }
