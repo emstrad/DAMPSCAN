@@ -39,7 +39,7 @@
       var d = document.createElement('details'); d.className = 'pay-surveys ag-links';
       var s = document.createElement('summary'); s.className = 'c-row';
       s.innerHTML = '<span class="c-l"><b>Their page and links</b><small></small></span><span class="c-r"><span class="c-chev">›</span></span>';
-      s.querySelector('small').textContent = (mine.seen ? 'Opened ' + S.shortDate(String(mine.seen).slice(0, 10)) : 'Never opened') + ' · ' + S.BRAND[mine.site];
+      s.querySelector('small').textContent = (mine.seen ? 'Opened ' + S.shortDate(String(mine.seen).slice(0, 10)) : 'Never opened') + ' · ' + S.BRAND[mine.site] + (mine.logoFound ? ' · Logo to check' : '');
       d.appendChild(s); d.appendChild(global.DSAGENTS.links(mine));
       c.appendChild(d);
     }
