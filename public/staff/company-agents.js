@@ -110,7 +110,7 @@
     var d = document.createElement('details'); d.className = 'pay-surveys ag-agent';
     var s = document.createElement('summary'); s.className = 'c-row';
     var l = node('span', 'c-l'); l.appendChild(node('b', null, a.name + (a.branch ? ', ' + a.branch : '')));
-    l.appendChild(node('small', null, a.year.surveys + ' survey' + (a.year.surveys === 1 ? '' : 's') + ' this year' + (a.year.sent ? ', ' + a.year.sent + ' through their link' : '')));
+    l.appendChild(node('small', null, a.year.surveys + ' survey' + (a.year.surveys === 1 ? '' : 's') + ' this year' + (a.year.sent ? ', ' + a.year.sent + ' through their link' : '') + (a.logoFound ? ', logo to check' : '')));
     var r = node('span', 'c-r'); if (a.year.paid) r.appendChild(node('span', 'c-amt', money(a.year.paid))); r.appendChild(node('span', 'c-chev', '›'));
     s.appendChild(l); s.appendChild(r); d.appendChild(s);
 

@@ -2224,3 +2224,5 @@ alter table estate_agents add column if not exists logo_found_path text;
 alter table estate_agents add column if not exists logo_found_type text;
 alter table estate_agents add column if not exists logo_path text;
 alter table estate_agents add column if not exists logo_type text;
+-- When the agent's logo was last looked for by itself, from their email's own domain (lib/agent-logo.js autoLogos).
+alter table estate_agents add column if not exists logo_tried_at timestamptz;

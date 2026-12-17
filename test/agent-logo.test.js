@@ -87,3 +87,21 @@ test('an upload is checked and kept to approve', async () => {
   assert.equal((await L.approveLogo(a, false)).ok, true);
   assert.equal((await pool.query('select logo_path from estate_agents where id = $1', [a])).rows[0].logo_path, null);
 });
+
+test('by itself from the email\'s own domain, never free mail, once a month', async () => {
+  assert.equal(L.domainOf('jane@evalon.co.uk'), 'evalon.co.uk');
+  assert.equal(L.domainOf('jane@gmail.com'), null);
+  assert.equal(L.domainOf('jane@btinternet.com'), null);
+  const a = Number((await pool.query(`insert into estate_agents (name, site, email) values ('Evalon Estates', 'dampscan', 'jane@evalon.co.uk') returning id`)).rows[0].id);
+  await pool.query(`insert into estate_agents (name, site, email) values ('Sam Lettings', 'dampscan', 'sam@gmail.com')`);
+  const fetchImpl = site({
+    'https://evalon.co.uk/': { body: HOME, type: 'text/html' },
+    'https://evalon.co.uk/img/evalon-logo.png': { body: PNG, type: 'image/png' }
+  });
+  assert.equal(await L.autoLogos(5, fetchImpl), 1);
+  const row = (await pool.query('select website, logo_found_path, logo_path from estate_agents where id = $1', [a])).rows[0];
+  assert.equal(row.website, 'https://evalon.co.uk');
+  assert.ok(row.logo_found_path, 'found, waiting for a yes');
+  assert.equal(row.logo_path, null, 'never on their page by itself');
+  assert.equal(await L.autoLogos(5, fetchImpl), 0, 'not looked for again');
+});
