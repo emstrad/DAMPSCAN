@@ -72,6 +72,9 @@
     bad = mark($('f-phone'), !phoneOk($('f-phone').value)) || bad;
     bad = mark($('f-email'), !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('f-email').value.trim())) || bad;
     bad = mark($('f-postcode'), !pcOk($('f-postcode').value) || pcBad === tidyPc($('f-postcode').value)) || bad;
+    /* Any first line passes (flat numbers, "Flat 2A", commas, house names); the old form's stumble was the
+       whole address typed into the town box, so that is taken as the first line rather than refused. */
+    if (!$('f-addr1').value.trim() && $('f-town').value.trim()) { $('f-addr1').value = $('f-town').value.trim(); $('f-town').value = ''; }
     bad = mark($('f-addr1'), !$('f-addr1').value.trim()) || bad;
     if ($('f-agent-on').checked) {
       bad = mark($('f-agent'), !$('f-agent').value.trim()) || bad;
@@ -94,15 +97,19 @@
   });
 
   /* The card grows across the hero, from where it sits to the hero's whole width,
-     then settles into the page so the hero simply grows with what it holds. */
-  var hero = card.closest('.hero-grid') || card.parentNode;
+     then settles into the page so the hero simply grows with what it holds. On a
+     page with the form in its side column (prices, services, areas) that is the
+     page's own two columns (the owner, 18 Dec 2026: step 2 was crushed into the
+     390px column there, the options jumbled and hard to tap). */
+  var hero = card.closest('.hero-grid') || card.closest('.page') || card.parentNode;
   if (getComputedStyle(hero).position === 'static') hero.style.position = 'relative';
   function box(r) { var c = hero.getBoundingClientRect(); return { top: r.top - c.top, left: r.left - c.left, width: r.width, height: r.height }; }
   function place(b) { stage.style.top = b.top + 'px'; stage.style.left = b.left + 'px'; stage.style.width = b.width + 'px'; stage.style.height = b.height + 'px'; }
   function full() {
     var cs = getComputedStyle(hero), c = hero.getBoundingClientRect();
     var pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0, pt = parseFloat(cs.paddingTop) || 0, pb = parseFloat(cs.paddingBottom) || 0;
-    return { top: pt, left: pl, width: c.width - pl - pr, height: Math.max(c.height - pt - pb, card.offsetHeight) };
+    /* No taller than the screen while it grows: a page's two columns can run far below it. */
+    return { top: pt, left: pl, width: c.width - pl - pr, height: Math.max(Math.min(c.height - pt - pb, global.innerHeight), card.offsetHeight) };
   }
   var MS = reduce ? 0 : 480;
   function open(first) {
