@@ -883,7 +883,12 @@ checks the mechanical ones.
   Damp and Damp and timber across, every price shown, one tap picks both, then Add anything to the same visit (Optional, four across on
   a wide screen, one per row on a phone); one column below 1100 wide, and
   `test/booking-step2-e2e.test.js` clicks it at 1366, 1280, 1024 and phone
-  size; built once and changed in
+  size, and `test/booking-pages-e2e.test.js` on every kind of page it sits on (home, prices, service,
+  area; both brands; 1280, 1440, 1920 and phone: the owner, 18 Dec 2026, "a lot of people say it squishes":
+  in a page's side column step 2 kept its wide layout inside 390px). From the side column the card grows
+  across the page's own two columns (`.page`), and step 2 is laid out by its own width (container queries
+  on .ht-inner, the screen-width rules only for a browser without them); a whole address typed into the
+  town box is taken as the first line; built once and changed in
   place so a tap never moves the page: equal-height boxes, a Recommended tag on
   the box's edge (nothing before a tick; the drone for a leak or an agent, the
   camera for timber, never the cavity check, which a tile cannot tell; never

@@ -183,9 +183,14 @@
 .ht-badge { position: fixed; z-index: 1100; right: max(10px, env(safe-area-inset-right, 0px)); bottom: max(10px, env(safe-area-inset-bottom, 0px)); opacity: .92;
   background: #f0b867; color: #1a1200; font: 600 11px/1 system-ui, sans-serif; padding: 7px 10px; border-radius: 999px; box-shadow: 0 6px 20px -8px rgba(0,0,0,.5); }
 
-@media (min-width: 1100px) { .ht-opts--adds { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-@media (max-width: 1100px) { .ht-need { grid-template-columns: 1fr; } }
-@media (max-width: 480px) {
+/* Laid out by the width the form really has, never the screen's (the owner, 18 Dec 2026: on the
+   prices, service and area pages a wide screen gave step 2 its side-by-side layout inside the
+   390px column, the options jumbled and hard to tap). The screen-width rules stay only for a
+   browser without container queries. */
+.ht-inner { container: ht / inline-size; }
+@container ht (min-width: 1000px) { .ht-opts--adds { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@container ht (max-width: 999.98px) { .ht-need { grid-template-columns: 1fr; } }
+@container ht (max-width: 480px) {
   .ht-opts--2 { grid-template-columns: 1fr; }
   .ht-opts--adds { grid-template-columns: 1fr; row-gap: 8px; }
   .ht-head { flex-wrap: wrap; row-gap: 2px; }
@@ -208,6 +213,34 @@
   .ht-pane--need .ht-total .ht-total-unsure { font-size: 15.5px !important; line-height: 1.25; }
   .ht-pane--need .ht-total .ht-total-unsure + span { display: none; }
   .ht-pane--need .ht-total .btn { flex: 0 1 auto; max-width: 62%; min-height: 48px; padding: 10px 16px; font-size: 15px; white-space: nowrap; line-height: 1.2; text-align: center; }
+}
+@supports not (container-type: inline-size) {
+  @media (min-width: 1100px) { .ht-opts--adds { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (max-width: 1100px) { .ht-need { grid-template-columns: 1fr; } }
+  @media (max-width: 480px) {
+  .ht-opts--2 { grid-template-columns: 1fr; }
+  .ht-opts--adds { grid-template-columns: 1fr; row-gap: 8px; }
+  .ht-head { flex-wrap: wrap; row-gap: 2px; }
+  .ht-head .ht-opt-note { flex-basis: 100%; padding-left: 36px; }
+  .ht-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, .85fr) minmax(0, .85fr); gap: 6px; }
+  .ht-grid-col { flex-direction: column; justify-content: flex-end; font-size: 12.5px; text-align: center; line-height: 1.2; }
+  .ht-grid-row .ht-opt-say { font-size: 12px; }
+  .ht-cell b { font-size: 15.5px; }
+  .ht-tiles { gap: 8px; }
+  /* On a phone the tiles keep just the picture and the name, two to a row. */
+  .ht-tile { grid-template-columns: 1fr; row-gap: 6px; padding: 12px; min-height: 0; }
+  .ht-tile-ico { grid-row: auto; }
+  .ht-tile-say { display: none; }
+  .ht-top .ht-call { padding: 0; }
+  .ht-top .ht-call span { display: none; }
+  .ht-promise { flex-direction: column; }
+  /* One slim row: the total beside the button. */
+  .ht-pane--need .ht-total { flex-wrap: nowrap; gap: 10px; }
+  .ht-pane--need .ht-total b { font-size: 20px; }
+  .ht-pane--need .ht-total .ht-total-unsure { font-size: 15.5px !important; line-height: 1.25; }
+  .ht-pane--need .ht-total .ht-total-unsure + span { display: none; }
+  .ht-pane--need .ht-total .btn { flex: 0 1 auto; max-width: 62%; min-height: 48px; padding: 10px 16px; font-size: 15px; white-space: nowrap; line-height: 1.2; text-align: center; }
+}
 }
 .ht-booking .ht-badge { bottom: auto; top: 84px; }
 @media (prefers-reduced-motion: reduce) {
