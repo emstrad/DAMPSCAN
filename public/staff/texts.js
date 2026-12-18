@@ -117,6 +117,44 @@
     });
   }
 
+  /* Any text not waiting, tapped (the owner, 18 Dec 2026): what went, or what would have gone,
+     with Send again (two minutes on Waiting to change or stop it) and their card. */
+  function cardHref(t) {
+    return t.jobId ? '/staff/surveys.html?area=damp#job-' + t.jobId : t.leadId ? '/staff/schedule.html#lead-' + t.leadId : null;
+  }
+  function showDetail(t) {
+    openSheet(function (title, body) {
+      title.textContent = (t.name || 'Customer') + (t.postcode ? ', ' + t.postcode : '');
+      body.appendChild(U.node('p', 'meta', t.label + ' · ' + status(t) + (t.by ? ' · ' + t.by : '')));
+      var ph = phone(data.brands[t.site].from, t.words || '');
+      body.appendChild(ph.node);
+      var info = U.node('p', 'meta', t.words ? cost(t.words) : 'Loading the words…');
+      body.appendChild(info);
+      var row = U.node('div', 'tx-row');
+      body.appendChild(row);
+      var href = cardHref(t);
+      U.get('/api/admin/texts?id=' + t.id).then(function (d) {
+        var shown = t.status === 'sent' || t.status === 'off' ? 'As it went' : 'As it would go now';
+        ph.set(d.words || '');
+        info.textContent = d.words ? shown + ' · ' + cost(d.words) + (d.to ? ' · to ' + d.to : '') + (d.again ? ' · sent again by hand' : '') : 'No words to show.';
+        if (d.canAgain) {
+          row.appendChild(btn('Send again', 'btn btn--primary btn--sm', async function () {
+            if (!window.confirm('Send this to ' + (t.name || 'them') + ' again? It waits two minutes on Waiting, where you can change or stop it.')) return;
+            var r = await U.send('/api/admin/texts', { op: 'again', id: t.id });
+            if (!r || r.ok === false) { if (U.toast) U.toast('That did not go.'); return; }
+            el('phone').close();
+            if (U.toast) U.toast('Goes in 2 minutes: change or stop it on Waiting.');
+            tab = 'waiting';
+            document.querySelectorAll('[data-tab]').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.tab === 'waiting')); });
+            await load();
+          }));
+        }
+        if (href) row.appendChild(linkTo(href));
+      }).catch(function () { info.textContent = 'Could not load this text.'; if (href) row.appendChild(linkTo(href)); });
+    });
+  }
+  function linkTo(href) { var a = U.node('a', 'btn btn--ghost btn--sm', 'Open their card'); a.href = href; return a; }
+
   /* No text goes 9pm to 9am (lib/texts.js QUIET): one due then waits for the morning. */
   var hourOf = function (d) { return Number(new Date(d).toLocaleString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', hour12: false })); };
   function quiet(sendAfter) {
@@ -132,11 +170,20 @@
   }
   function textCard(t) {
     var li = U.node('li', 'tx-card' + (t.status === 'failed' || t.delivery === 'undelivered' || t.delivery === 'failed' ? ' is-bad' : ''));
+    var waits = t.status === 'waiting' || t.status === 'sending';
+    /* Not waiting: the whole card opens the text (showDetail). */
+    var face = waits ? li : btn('', 'tx-open', function () { showDetail(t); });
+    if (!waits) { face.setAttribute('aria-label', 'Open this text: ' + (t.name || 'Customer') + ', ' + t.label); li.appendChild(face); }
     var top = U.node('div', 'tx-top');
     top.appendChild(U.node('b', null, (t.name || 'Customer') + (t.postcode ? ', ' + t.postcode : '')));
-    top.appendChild(U.node('span', 'tag', t.label));
-    li.appendChild(top);
-    li.appendChild(U.node('p', 'meta', status(t) + (t.by ? ' · ' + t.by : '')));
+    top.appendChild(U.node('span', 'tag', t.again ? t.label + ', again' : t.label));
+    face.appendChild(top);
+    face.appendChild(U.node('p', 'meta', status(t) + (t.by ? ' · ' + t.by : '')));
+    if (!waits) {
+      var peek = U.node('span', 'tx-peek', t.words || 'Tap to see what it said');
+      face.appendChild(peek);
+      face.appendChild(U.node('span', 'tx-see tx-open-go', 'Open'));
+    }
     if (t.status === 'waiting') {
       var box = document.createElement('textarea'); box.value = t.words; box.rows = 3; box.setAttribute('aria-label', 'Words of this text');
       li.appendChild(box);
@@ -146,11 +193,6 @@
       row.appendChild(btn('Send now', 'btn btn--sm', function () { act({ op: 'send', id: t.id }, 'Sent.'); }));
       row.appendChild(btn('Stop it', null, function () { act({ op: 'cancel', id: t.id }, 'Stopped.'); }));
       li.appendChild(row);
-    } else if (t.words) {
-      var see = btn('', 'tx-words-btn', function () { showText(t); });
-      see.textContent = t.words;
-      see.setAttribute('aria-label', 'See this text as it arrived');
-      li.appendChild(see);
     }
     return li;
   }
