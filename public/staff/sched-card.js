@@ -52,7 +52,7 @@
     if (f.children.length > 1) d.appendChild(f);
     return f;
   }
-  var STAGE = { new: 'New enquiry', contacted: 'Contacted', waiting: 'Waiting for time', cold: 'Gone cold' };
+  var STAGE = { new: 'New enquiry', contacted: 'Contacted', waiting: 'Waiting for time', cold: 'Gone cold', postponed: 'Postponed' };
   function chose(c) {
     var x = c.chose;
     if (!x) return null;

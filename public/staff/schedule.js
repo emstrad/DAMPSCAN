@@ -5,7 +5,8 @@
   'use strict';
   var U = global.DSUI;
   var el = function (id) { return document.getElementById(id); };
-  var COLS = [['new', 'New enquiry'], ['contacted', 'Contacted'], ['waiting', 'Waiting for time']];
+  /* Postponed has its own column (the owner, 18 Dec 2026), filled only by Postpone, so nothing drops into it. */
+  var COLS = [['new', 'New enquiry'], ['contacted', 'Contacted'], ['waiting', 'Waiting for time'], ['postponed', 'Postponed']];
   var HOW = [['call', 'Called'], ['email', 'Emailed'], ['text', 'Texted'], ['note', 'Note']];
   var data = null;
   var booking = null;
@@ -47,6 +48,7 @@
     top.appendChild(U.node('span', 'c-chev', '›'));
     box.appendChild(top);
     box.appendChild(U.node('p', 'meta', [c.street, c.postcode].filter(Boolean).join(', ') || 'No address yet'));
+    if (c.postponed && c.postponed.reason) box.appendChild(U.node('p', 'meta', c.postponed.reason));
     var last = c.log.length ? c.log[c.log.length - 1] : null;
     var brand = c.site === 'ati-london' ? 'ATi' : 'DampScan';
     box.appendChild(U.node('p', 'sched-status' + (last ? '' : ' is-cold'), brand + ' · ' + (last
@@ -58,7 +60,11 @@
     else if (c.agent) add('Agent: ' + c.agent, 'is-info');
     if (c.deadline) add('Report by ' + c.deadline, 'is-warn');
     if (c.partial) add('Didn\'t finish the form', 'is-warn');
-    if (c.next) add(c.next.on <= todayIso() ? (c.next.why || 'Follow up') + ' now' : 'Next contact ' + day(c.next.on), c.next.on <= todayIso() ? 'is-warn' : '');
+    var pp = c.postponed;
+    if (pp) {
+      add(pp.checkOn ? (pp.checkOn <= todayIso() ? 'Check in now' : 'Check in ' + day(pp.checkOn)) : 'Waiting for them', pp.checkOn && pp.checkOn <= todayIso() ? 'is-warn' : '');
+      add(pp.deposit.words[0].toUpperCase() + pp.deposit.words.slice(1), pp.deposit.state === 'held' ? 'is-good' : '');
+    } else if (c.next) add(c.next.on <= todayIso() ? (c.next.why || 'Follow up') + ' now' : 'Next contact ' + day(c.next.on), c.next.on <= todayIso() ? 'is-warn' : '');
     if (c.chose) add(c.chose.unsure ? 'Not sure which survey' : c.chose.name);
     if (c.wanted) add('Wants ' + c.wanted);
     if (c.pencil) add('Pencilled ' + day(c.pencil.date) + ' ' + c.pencil.time, 'is-info');
@@ -76,7 +82,7 @@
     var col = U.node('section', 'sched-col' + (cards.length ? '' : ' is-empty') + (key === 'booked' ? ' is-drop' : ''));
     var h = U.node('h2', null, title); h.appendChild(U.node('span', 'tag', String(cards.length)));
     col.appendChild(h);
-    if (key) {
+    if (key && key !== 'postponed') {
       col.addEventListener('dragover', function (e) { e.preventDefault(); col.classList.add('is-over'); });
       col.addEventListener('dragleave', function () { col.classList.remove('is-over'); });
       col.addEventListener('drop', function (e) {

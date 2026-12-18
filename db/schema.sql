@@ -2226,3 +2226,59 @@ alter table estate_agents add column if not exists logo_path text;
 alter table estate_agents add column if not exists logo_type text;
 -- When the agent's logo was last looked for by itself, from their email's own domain (lib/agent-logo.js autoLogos).
 alter table estate_agents add column if not exists logo_tried_at timestamptz;
+
+-- The Postponed column on Scheduling (the owner, 18 Dec 2026: postponed customers sat in Waiting for time
+-- with the ones being booked). Postponed is postponed_at; the column is sched_stage 'postponed', kept in step
+-- here so neither can say one thing and the other another. The check-in date is its own (postpone_check_on,
+-- null: wait for them to get in touch), so a filed email or a follow-up never brings the card back early.
+alter table jobs add column if not exists postpone_check_on date;
+-- Why it was put off, in a few words (the card in the Postponed column shows it).
+alter table jobs add column if not exists postpone_reason text;
+create or replace function jobs_postpone_clear() returns trigger language plpgsql as $$
+begin
+  -- Booked again, any way a date is set: no longer postponed.
+  if new.date_set and not coalesce(old.date_set, false) then
+    new.postponed_at := null; new.postpone_check_on := null;
+    if new.sched_stage = 'postponed' then new.sched_stage := 'waiting'; end if;
+  end if;
+  -- Moved out of the Postponed column (Waiting for time, Contacted, Gone cold): no longer postponed.
+  if coalesce(old.sched_stage, '') = 'postponed' and coalesce(new.sched_stage, '') <> 'postponed' then
+    new.postponed_at := null; new.postpone_check_on := null;
+  end if;
+  -- Postponed and off the diary: always in the Postponed column.
+  if new.postponed_at is not null and not coalesce(new.date_set, false) then new.sched_stage := 'postponed'; end if;
+  return new;
+end $$;
+drop trigger if exists jobs_postpone_clear on jobs;
+create trigger jobs_postpone_clear before update of date_set, sched_stage, postponed_at on jobs for each row execute function jobs_postpone_clear();
+
+-- Once: every survey already postponed into the column, with its check-in kept apart (none where the card
+-- says not to chase, as Mina's does), and a deposit tick a card refund took back taken off (Joe, 18 Dec 2026:
+-- refunded in full, still read as paid). From now on lib/postponed.js untickRefunded does that at the refund.
+do $$ begin
+  if not exists (select 1 from cron_beats where name = 'postponed_column_2026_12_18') then
+    update jobs set sched_stage = 'postponed',
+        postpone_check_on = case
+          when coalesce(note, '') ~* '(do not|don''t|dont|no need to) chase|wait for [a-z]+ to (get in touch|contact us|come back)' then null
+          when next_contact_why like 'Postponed%' then next_contact_on
+          else (postponed_at at time zone 'Europe/London')::date + 28 end
+      where postponed_at is not null and not date_set and status = 'booked';
+    update jobs set next_contact_on = postpone_check_on,
+        next_contact_why = case when postpone_check_on is null then null else 'Postponed: check in with them' end
+      where sched_stage = 'postponed' and postponed_at is not null;
+    with m as (
+      select j.id, greatest(
+          coalesce((select sum(p.amount_pence) from job_payments p where p.job_id = j.id and p.label <> 'refund'), 0)
+            + coalesce((select sum(b.amount_pence) from bank_transactions b where b.job_id = j.id and b.amount_pence > 0), 0),
+          coalesce(j.tick_deposit_pence, ceil(j.survey_price_pence / 2.0)))
+        - coalesce((select -sum(p.amount_pence) from job_payments p where p.job_id = j.id and p.label = 'refund'), 0) as held,
+        coalesce(j.tick_deposit_pence, ceil(j.survey_price_pence / 2.0)) as deposit
+      from jobs j where j.site in ('dampscan', 'ati-london') and j.status = 'booked' and j.deposit_paid_at is not null and j.paid_at is null
+        and exists (select 1 from job_payments p where p.job_id = j.id and p.label = 'refund'))
+    update jobs j set deposit_paid_at = null, tick_deposit_pence = null,
+        sched_log = coalesce(j.sched_log, '[]'::jsonb) || jsonb_build_array(jsonb_build_object('at', now(), 'by', 'Owners', 'how', 'note',
+          'note', 'Deposit no longer ticked: refunded to their card, nothing held.'))
+      from m where m.id = j.id and m.held < m.deposit;
+    insert into cron_beats (name) values ('postponed_column_2026_12_18');
+  end if;
+end $$;

@@ -179,7 +179,7 @@
       /* Put off with the deposit held (the owner, 14 Dec 2026): theirs for the new date, Book a new time beneath. */
       card = h('div', 'pt-card'); var held = net(p.money);
       card.appendChild(P.banner('good', held ? 'Your deposit is held for you:' : 'Your survey is on hold.', held ? money(held) + '.' : ''));
-      card.appendChild(t('p', null, 'Book a new time whenever you\'re ready. If the purchase falls through, tell us and we\'ll refund it in full.')); main.appendChild(card);
+      card.appendChild(t('p', null, 'Book a new time whenever you\'re ready.' + (held ? ' If the purchase falls through, tell us and we\'ll refund it in full.' : ''))); main.appendChild(card);
     } else if (s === 'agent') {
       card = h('div', 'pt-card'); card.appendChild(P.banner('', 'We\'re arranging access with', p.agent ? p.agent + '.' : 'your estate agent.'));
       card.appendChild(t('p', null, 'You don\'t need to be there. We\'ll text you the confirmed time.')); main.appendChild(card);
