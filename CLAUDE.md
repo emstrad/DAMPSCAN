@@ -73,7 +73,10 @@ enforces the mechanical ones in CI.
   would have gone, and SMS_TEST_TO sends everything to one test number. The
   Texts page (managers, in the Companies sheet and the + menu), one company at
   a time, shows what is waiting (edit, send now, stop), what went and whether
-  it arrived (Twilio's signed receipts; a failure is a to-do), and the wording
+  it arrived (Twilio's signed receipts; a failure is a to-do); any text not waiting opens
+  on a tap as it went, or as it would go now, with Send again (`lib/text-again.js`, the owner,
+  18 Dec 2026: a fresh copy, words fixed, two minutes on Waiting to change or stop it, past
+  the check that stopped the first, never to the agent's own number) and Open their card; and the wording
   per kind in the order a customer gets them, each opening as it lands on a
   phone (filled with an example) with its words and fill-ins beneath. A customer with
   no mobile (a landline or email only) gets no text; the owners get one to-do
