@@ -154,7 +154,7 @@
       X.pictures(j, dg, k.changed);
     }
 
-    if (j.status === 'booked' && boss && !j.postponed && (j.depositPaid || (m && m.paidPence))) k.part('DSPOPPOSTPONE', '/staff/pop-postpone.js', function (sec) { global.DSPOPPOSTPONE.render(j, sec, k.changed); });
+    if (j.status === 'booked' && boss && !j.postponed) k.part('DSPOPPOSTPONE', '/staff/pop-postpone.js', function (sec) { global.DSPOPPOSTPONE.render(j, sec, k.changed); });
     if (j.status === 'booked' && boss) k.part('DSPOPCLOSE', '/staff/pop-close.js', function (sec) { global.DSPOPCLOSE.render(j, sec, k.changed); });
   }
 

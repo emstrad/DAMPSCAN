@@ -1001,7 +1001,7 @@ checks the mechanical ones.
   Leads figures, and their channel reads "Phone call". The booking form has Today and Tomorrow, and a clash
   about missing hours links to that surveyor's My hours.
 - One stage per damp customer (`lib/journey.js`): New, Contacted, Waiting for
-  time, Pencilled, Booked, Surveyed, Report to send (paid, report owed), Report sent
+  time, Pencilled, Postponed, Booked, Surveyed, Report to send (paid, report owed), Report sent
   (not paid yet, on After the visit until paid in full), Paid (or Closed, Cancelled),
   worked out one way for every page; the job pop-up shows it. A to-do a person
   or ChatGPT added that the facts look to have overtaken (deposit, booking,
@@ -1168,7 +1168,18 @@ checks the mechanical ones.
   (tagged Postponed) until then; the card says "Postponed: £X deposit held"; their page reads "Your survey
   is on hold", the deposit held, with Book a new time (the cancelled page's picker; booked straight away or
   a request as that switch says). Any way a date is set clears it (a trigger); Not going ahead refunds it in
-  full (no time booked).
+  full (no time booked). Its own column (the owner, 18 Dec 2026, `lib/postponed.js`: Mina showed on Payments to
+  collect and Joe's refunded deposit read as held): Postponed on Scheduling's To book board (sched_stage 'postponed',
+  kept in step with postponed_at by a trigger; only Postpone puts a card there, moving it to another column or
+  booking it takes it out), each card with its check-in, why and the deposit as it really is (held, refunded or
+  none paid), and the history line and ChatGPT's answer say the same. Any booked survey can be postponed, money or
+  not. Off the diary means off every list that asks whether the visit happened (`ON_DIARY`: owed, the unpaid and
+  Friday alerts, deposits to collect and chase, Reports, the totals), its old job_date kept. Quiet until its own
+  check-in (jobs.postpone_check_on, which no follow-up or filed email moves), then once on Get back to and What's
+  next; none (Wait for them to get in touch, or a card that says not to chase) waits for them. Their own email,
+  call or text after it was put off brings it back that day; ours settles it.
+  A card refund takes off a tick the money no longer covers (`untickRefunded`), and every figure counts what is
+  held (paid less refunds, `heldPence` in moneyOf), so a refunded deposit is never counted as held.
 - A booked survey can be unbooked from the job pop-up (Unbook, under the date):
   off the diary but never deleted; the card goes back to Scheduling, Waiting
   for time, with a note, and the surveyor and the gap are told.

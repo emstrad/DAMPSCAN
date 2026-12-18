@@ -7,7 +7,7 @@
 (function (global) {
   'use strict';
   var U = global.DSUI;
-  var STAGE = { new: 'New enquiry', contacted: 'Contacted', waiting: 'Waiting for time' };
+  var STAGE = { new: 'New enquiry', contacted: 'Contacted', waiting: 'Waiting for time', postponed: 'Postponed' };
   var squash = function (s) { return String(s || '').toLowerCase().replace(/[^a-z0-9@.]+/g, ' ').trim(); };
   var digits = function (s) { return String(s || '').replace(/\D/g, '').replace(/^44/, '0'); };
 

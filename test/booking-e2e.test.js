@@ -168,13 +168,13 @@ test('getting in: keys from the agent set on the card, with the times, and shown
   assert.deepEqual(p.errors, []);
 });
 
-test('postpone, deposit held: tapped on the card, off the diary, and the card says so', { skip: !chromium && 'no browser' }, async () => {
+test('postpone: tapped on the card, off the diary, and the card says so', { skip: !chromium && 'no browser' }, async () => {
   const p = await page();
   await p.goto(base + '/staff/calendar.html'); await p.waitForFunction(() => window.DSPOP);
   const id = Number((await pool.query(`insert into jobs (site, status, customer_name, customer_postcode, survey_type, survey_price_pence, surveyor, surveyor_fee_pence, date_set, job_date, job_time, tax_bp, lead_bp, lead_earner, partner_a, partner_b, deposit_paid_at, tick_deposit_pence)
     values ('ati-london', 'booked', 'Toby Hold', 'SE18 3RS', 'full-house', 29500, 'tom', 13000, true, current_date + 5, '10:00', 2000, 0, 'scott', 'tom', 'ben', now() - interval '5 days', 14750) returning id`)).rows[0].id);
   await p.evaluate((x) => window.DSPOP.open(x, {}), id);
-  await p.waitForFunction(() => /Postpone, deposit held/.test(document.querySelector('dialog[open]').textContent), null, { timeout: 10000 });
+  await p.waitForFunction(() => /Postpone(?!d)/.test(document.querySelector('dialog[open]').textContent), null, { timeout: 10000 });
   await p.evaluate(() => document.querySelectorAll('dialog[open] details').forEach((d) => { d.open = true; }));
   p.on('dialog', (d) => d.accept());
   await p.click('dialog[open] button.pill:text-is("Postpone")');

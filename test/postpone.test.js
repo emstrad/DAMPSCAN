@@ -59,7 +59,8 @@ test('postpone takes it off the diary with the deposit held, a check-in date and
   assert.equal(j.status, 'booked', 'still theirs, never cancelled');
   assert.ok(j.postponed_at && j.deposit_paid_at, 'the deposit tick stays');
   assert.equal(new Date(j.next_contact_on).toISOString().slice(0, 10) <= plus(30), true);
-  assert.match(j.sched_log.at(-1).note, /Postponed, date unknown\. Deposit held/);
+  assert.equal(j.sched_stage, 'postponed', 'in the Postponed column');
+  assert.match(j.sched_log.at(-1).note, /Postponed, date unknown\. £107\.50 deposit held until they book again/);
   assert.deepEqual((await pool.query('select kind, status from sms_outbox')).rows, [], 'no text');
   await pool.query("update jobs set status = 'cancelled' where id = $1", [id]);
   assert.equal((await call({ op: 'postpone', kind: 'job', id })).status, 400, 'only a booked survey');
@@ -70,10 +71,10 @@ test('What\'s next keeps it quiet until the check-in, then it is ours to ring', 
   await call({ op: 'postpone', kind: 'job', id, check: plus(30) });
   const s = await owners();
   let r = (await nextUp(s, ['ati-london'], { persist: false })).rows.find((x) => x.jobId === id);
-  assert.deepEqual([r.lane, r.next, r.postponed], ['them', 'Postponed, deposit held', true]);
-  await pool.query('update jobs set next_contact_on = current_date where id = $1', [id]);
+  assert.deepEqual([r.lane, r.next, r.postponed], ['them', 'Postponed, £107.50 deposit held', true]);
+  await pool.query('update jobs set postpone_check_on = current_date where id = $1', [id]);
   r = (await nextUp(s, ['ati-london'], { persist: false })).rows.find((x) => x.jobId === id);
-  assert.deepEqual([r.lane, r.next], ['us', 'Check in: postponed, deposit held']);
+  assert.deepEqual([r.lane, r.next], ['us', 'Check in: postponed, £107.50 deposit held']);
 });
 
 test('their page says the deposit is held and offers a new time; booking clears it; cancelling refunds it all', async () => {
@@ -95,6 +96,6 @@ test('ChatGPT postpones through the same step, never an enquiry', async () => {
   const id = await toby();
   const out = await callTool({ ...(await owners()), viaAssistant: true }, { name: 'move_on_board', arguments: { ref: `job:${id}`, to: 'postpone', check_on: plus(14) } });
   assert.equal(out.isError, false, JSON.stringify(out.content));
-  assert.match(out.content[0].text, /postponed: off the diary, the deposit held/);
+  assert.match(out.content[0].text, /postponed: off the diary and now in the Postponed column on Scheduling, £107\.50 deposit held for the new date/);
   assert.ok((await row(id)).postponed_at);
 });
