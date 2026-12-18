@@ -53,6 +53,8 @@ for (const [name, width, height] of SIZES) {
   test(`step 2 at ${name} size (${width} x ${height}): fits, one tap picks, a second takes it off`, { skip: !chromium && 'no browser' }, async () => {
     const phone = width < 500;
     const ctx = await browser.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone, locale: 'en-GB', timezoneId: 'Europe/London' });
+    /* Nothing leaves the test machine: the form's backup email went to FormSubmit from 127.0.0.1 (the owner, 18 Dec 2026). */
+    await ctx.route(/^https?:\/\/(?!127\.0\.0\.1[:/])/, (r) => r.abort());
     const p = await ctx.newPage(); const errors = [];
     p.on('pageerror', (e) => errors.push(e.message));
     await p.goto(base + '/'); await p.waitForSelector('#ht-next');
