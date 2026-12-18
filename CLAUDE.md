@@ -92,7 +92,10 @@ enforces the mechanical ones in CI.
   booked text still waiting carries a quick move; the report texts go once per
   survey ("your report" whenever the balance comes after "ready"); a text
   stopped on the Texts page stays stopped; the agent's own number is never
-  texted; Twilio refusing a text is a to-do; any staff request sends texts
+  texted, except when the agency is the customer (`lib/agency-customer.js`, the owner, 18 Dec 2026:
+  Eva at Evalon booked for a flat her agency manages): only when the customer's number is the
+  agent's and their email is at the agency's own domain (the agent's email or website, never free
+  mail); they then get the customer's texts and no agent alert for the same news; Twilio refusing a text is a to-do; any staff request sends texts
   whose two minutes are up, and so does /api/cron/texts, which cron-job.org calls
   every minute (UAT, 15 Nov 2026: a held text sat waiting once the staff page
   closed), resting 9pm to 8:15 without touching the database (`isNight` in
