@@ -55,11 +55,13 @@ const SIZES = [['desktop', 1280, 800], ['phone', 390, 844]];
 /* The widths the customer reported, on the page he used. */
 const WIDE = [['ATi prices', '/pricing/ati.html', 1440], ['ATi service', '/service-pages/ati/damp-surveys.html', 1920]];
 
-async function run(path, width, height, label) {
+async function run(path, width, height, label, touch = false) {
   /* Every visit here comes from one address: its allowance (lib/ratelimit.js) starts afresh each run. */
   await pool.query('delete from rate_hits');
   const phone = width < 500;
-  const ctx = await browser.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone, locale: 'en-GB', timezoneId: 'Europe/London' });
+  const ctx = await browser.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone || touch, locale: 'en-GB', timezoneId: 'Europe/London' });
+  /* Nothing leaves the test machine: the form's backup email went to FormSubmit from 127.0.0.1 (the owner, 18 Dec 2026). */
+  await ctx.route(/^https?:\/\/(?!127\.0\.0\.1[:/])/, (r) => r.abort());
   const p = await ctx.newPage(); const errors = [];
   p.on('pageerror', (e) => errors.push(e.message));
   await p.goto(base + path); await p.waitForSelector('#ht-next');
@@ -82,7 +84,8 @@ async function run(path, width, height, label) {
   });
   assert.equal(room.overlaps, 0, `${label}: nothing sits on anything else`);
   assert.equal(room.sideways, false, `${label}: no sideways scroll`);
-  if (!phone) assert.ok(room.pane >= 900, `${label}: step 2 has the page's width (${room.pane}px)`);
+  /* The page's width less its margins: 900px and more on a desktop, nearly the whole screen on an iPad. */
+  if (!phone) assert.ok(room.pane >= Math.min(900, width - 120), `${label}: step 2 has the page's width (${room.pane}px)`);
   assert.ok(room.tile >= 140, `${label}: each tile has room (${room.tile}px)`);
 
   /* Real taps: Playwright refuses if anything is over the button. */
@@ -112,12 +115,21 @@ for (const [name, path] of PAGES) {
     test(`${name} at ${size} size: step 2 has room, issues and a survey picked, kept after Back, saved`, { skip: !chromium && 'no browser' }, () => run(path, width, height, `${name} ${size}`));
   }
 }
+/* iPads, both ways round, by touch: the page's columns stack below 1080 wide. */
+const TABLETS = [['iPad portrait', 820, 1180], ['iPad landscape', 1180, 820], ['iPad Pro landscape', 1366, 1024]];
+for (const [size, width, height] of TABLETS) {
+  for (const [name, path] of [PAGES[1], PAGES[6]]) {
+    test(`${name} on an ${size} (${width} x ${height}): the same`, { skip: !chromium && 'no browser' }, () => run(path, width, height, `${name} ${size}`, true));
+  }
+}
 for (const [name, path, width] of WIDE) {
   test(`${name} at ${width} wide: the same`, { skip: !chromium && 'no browser' }, () => run(path, width, 900, `${name} ${width}`));
 }
 
 test('the whole address typed into the town box is taken as the first line', { skip: !chromium && 'no browser' }, async () => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  /* Nothing leaves the test machine: the form's backup email went to FormSubmit from 127.0.0.1 (the owner, 18 Dec 2026). */
+  await ctx.route(/^https?:\/\/(?!127\.0\.0\.1[:/])/, (r) => r.abort());
   const p = await ctx.newPage();
   await p.goto(base + '/pricing/ati.html'); await p.waitForSelector('#ht-next');
   await p.fill('#f-name', 'Sam Lee'); await p.fill('#f-phone', '07700 900789'); await p.fill('#f-email', 'sam.town@example.com');
