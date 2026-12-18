@@ -22,7 +22,11 @@ const pool = new pg.Pool({ connectionString: TEST_DATABASE_URL, max: 4 });
 mock.module('../lib/db.js', { namedExports: { sql: () => { throw new Error('not used'); }, query: async (t, p = []) => (await pool.query(t, p)).rows, queryOne: async (t, p = []) => (await pool.query(t, p)).rows[0] || null, ping: async () => true } });
 globalThis.fetch = async () => ({ ok: false, status: 503, json: async () => ({}), text: async () => '' });
 let chromium = null;
-try { ({ chromium } = createRequire(import.meta.url)('playwright')); } catch { /* CI installs it */ }
+/* E2E_ENGINE=webkit (Safari's engine) or firefox runs the same checks there; CI uses Chromium. */
+const ENGINE = process.env.E2E_ENGINE || 'chromium';
+try { chromium = createRequire(import.meta.url)('playwright')[ENGINE]; } catch { /* CI installs it */ }
+/* Firefox has no phone mode in Playwright: the size and touch are kept, the mobile flag left out. */
+const mobile = (on) => (ENGINE === 'firefox' ? {} : { isMobile: on });
 
 const lead = (await import('../api/lead.js')).default;
 const root = new URL('../public', import.meta.url).pathname;
@@ -59,7 +63,7 @@ async function run(path, width, height, label, touch = false) {
   /* Every visit here comes from one address: its allowance (lib/ratelimit.js) starts afresh each run. */
   await pool.query('delete from rate_hits');
   const phone = width < 500;
-  const ctx = await browser.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone || touch, locale: 'en-GB', timezoneId: 'Europe/London' });
+  const ctx = await browser.newContext({ viewport: { width, height }, ...mobile(phone), hasTouch: phone || touch, locale: 'en-GB', timezoneId: 'Europe/London' });
   /* Nothing leaves the test machine: the form's backup email went to FormSubmit from 127.0.0.1 (the owner, 18 Dec 2026). */
   await ctx.route(/^https?:\/\/(?!127\.0\.0\.1[:/])/, (r) => r.abort());
   const p = await ctx.newPage(); const errors = [];
@@ -89,6 +93,7 @@ async function run(path, width, height, label, touch = false) {
   assert.ok(room.tile >= 140, `${label}: each tile has room (${room.tile}px)`);
 
   /* Real taps: Playwright refuses if anything is over the button. */
+  if (process.env.SHOT_DIR) await p.screenshot({ path: `${process.env.SHOT_DIR}/${label.replace(/\W+/g, '-')}.png` });
   for (const issue of ['Damp', 'Mould']) {
     const t = p.locator(`.ht-tile[data-issue="${issue}"]`);
     await t.click();
@@ -127,7 +132,7 @@ for (const [name, path, width] of WIDE) {
 }
 
 test('the whole address typed into the town box is taken as the first line', { skip: !chromium && 'no browser' }, async () => {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, ...mobile(true), hasTouch: true });
   /* Nothing leaves the test machine: the form's backup email went to FormSubmit from 127.0.0.1 (the owner, 18 Dec 2026). */
   await ctx.route(/^https?:\/\/(?!127\.0\.0\.1[:/])/, (r) => r.abort());
   const p = await ctx.newPage();
