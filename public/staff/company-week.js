@@ -68,6 +68,11 @@
     list.appendChild(row(d.toBook.n + ' customer' + (d.toBook.n === 1 ? '' : 's') + ' to book', d.toBook.held ? d.toBook.held + ' holding a time' : null, null, to('/staff/schedule.html?area=damp')));
     var ads = d.ads;
     list.appendChild(row('Google Ads this month', ads.spend ? money(ads.spend) + ' spent, ' + ads.booked + ' booked' + (ads.perBooked !== null ? ', ' + money(ads.perBooked) + ' each' : '') : 'Spend not logged yet', ads.money ? money(ads.money) : null, tab('growth')));
+    if (d.ai && d.ai.visits) {
+      var tools = d.ai.tools.map(function (t) { return t.name + ' ' + t.n; }).join(', ');
+      var said = d.ai.enquiries + (d.ai.enquiries === 1 ? ' enquiry, ' : ' enquiries, ') + d.ai.booked + ' booked';
+      list.appendChild(row('AI assistants last week', tools + '. ' + said, d.ai.visits + ' visit' + (d.ai.visits === 1 ? '' : 's'), tab('growth')));
+    }
     more.appendChild(list);
   }
 })(window);

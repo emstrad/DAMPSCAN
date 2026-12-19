@@ -588,7 +588,11 @@ checks the mechanical ones.
   click id): enquiries, booked, money paid, cost per enquiry and per booking,
   and the return per pound; then month by month (visitors, enquiries, booked
   with its rate, paid, money) and every source over the company year, best
-  money first, phone callers apart; a form sent twice counts once; and the
+  money first, phone callers apart; a form sent twice counts once; AI assistants are their own source
+  ("AI assistant", events.channel 'ai', `aiToolFor` in lib/attribution.js, the owner, 19 Dec 2026: ChatGPT,
+  Gemini, Perplexity, Copilot, Claude and the like by utm_source or referrer, and Google's AI answers by the
+  googsrc=ai on the link; an ad stays Google Ads), with last week's visits by tool, enquiries and booked on
+  Week and in the Monday briefing (`lib/ai-visits.js`); and the
   booking form step by step over 30 days (who reached each step, how many left
   there, form_step and form_submit events). "Problems on the website" (`lib/site-errors.js`,
   the owner, 17 Nov 2026: the Vercel logs sit on another account and keep an

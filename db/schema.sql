@@ -2282,3 +2282,19 @@ do $$ begin
     insert into cron_beats (name) values ('postponed_column_2026_12_18');
   end if;
 end $$;
+
+-- AI assistants as their own channel (the owner, 19 Dec 2026, lib/attribution.js): past visits from
+-- ChatGPT and the like read as "Another website", Gemini as Google search. Read once more; a click id
+-- (an ad) or an email link stays as it was.
+do $$
+begin
+  if not exists (select 1 from cron_beats where name = 'ai_channel_2026_12_19') then
+    update events set channel = 'ai'
+     where channel in ('referral', 'organic', 'social', 'direct')
+       and (coalesce(utm->>'utm_source', '') ~* '(^|[./])(chatgpt|openai|perplexity|claude|deepseek|grok|phind|copilot)([./]|$)|gemini\.google|bard\.google|meta\.ai|mistral\.ai'
+         or regexp_replace(lower(split_part(split_part(coalesce(referrer, ''), '//', 2), '/', 1)), '^www\.', '')
+              ~ '(^|\.)(chatgpt|openai|perplexity|claude|deepseek|grok|phind|copilot)(\.|$)|(^|\.)(gemini|bard)\.google\.|(^|\.)meta\.ai$|(^|\.)mistral\.ai$'
+         or coalesce(landing_page, '') ~* '[?&]googsrc=ai');
+    insert into cron_beats (name) values ('ai_channel_2026_12_19');
+  end if;
+end $$;
