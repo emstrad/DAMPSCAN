@@ -92,6 +92,7 @@ export default async function handler(req, res) {
 
     const utm = sanitiseUtm(body.utm);
     const referrer = str(body.referrer, 500);
+    const landingPage = str(body.landingPage, 300);
 
     await query(INSERT, [
       sessionId,
@@ -99,9 +100,9 @@ export default async function handler(req, res) {
       JSON.stringify(sanitiseDetail(body.detail)),
       str(body.path, 300),
       referrer,
-      channelFor({ utm, referrer }),
+      channelFor({ utm, referrer, landingPage }),
       JSON.stringify(utm),
-      str(body.landingPage, 300),
+      landingPage,
       deviceFor(req.headers['user-agent']),
       hash,
       siteFor(req)
