@@ -62,7 +62,7 @@
   function render(d) {
     renderTiles(d);
     /* Only the quoted trades send these, so the damp area has no use for it. */
-    el('p-messages').hidden = !d.messages.length && !(global.DSAREA && global.DSAREA.area !== 'damp');
+    el('p-messages').hidden = !d.messages.length && !(global.DSAREA && !(global.DSSURVEY && global.DSSURVEY.is(global.DSAREA.area)));
     U.table(el('messages'), [
       { label: 'Message', get: function (r) { return global.DSMSG.label(r.message); } },
       { label: 'Brand', get: brand },

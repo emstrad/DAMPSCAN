@@ -47,7 +47,7 @@
     var now = d.attention.slice();
     if (now.length || d.reportsLate || d.problems) {
       var a = sec('Needs you now'), rows = node('div', 'c-rows ov-rows');
-      if (d.reportsLate) rows.appendChild(row(d.reportsLate + ' report' + (d.reportsLate === 1 ? '' : 's') + ' late', null, null, to('/staff/reports.html?area=damp'), 'is-bad'));
+      if (d.reportsLate) rows.appendChild(row(d.reportsLate + ' report' + (d.reportsLate === 1 ? '' : 's') + ' late', null, null, to('/staff/reports.html?area=' + (global.DSSURVEY ? global.DSSURVEY.here() : 'damp')), 'is-bad'));
       if (d.problems) rows.appendChild(row(d.problems + ' website problem' + (d.problems === 1 ? '' : 's') + ' last week', 'Form refused, page or server errors', null, tab('growth'), 'is-bad'));
       now.forEach(function (x) { rows.appendChild(row(x.label || x.text, x.sub, x.figure, x.href ? to(x.href) : tab(x.tab, x.who), x.bad ? 'is-bad' : '')); });
       a.appendChild(rows);
@@ -58,14 +58,14 @@
     d.ahead.days.forEach(function (x) {
       if (x.past && !x.total) return;
       var who = x.by.map(function (b) { return b.who + ' ' + b.n; }).join(', ');
-      var b = row(day(x.day, { weekday: 'short' }), who || null, x.total ? x.total + ' survey' + (x.total === 1 ? '' : 's') : null, to('/staff/schedule.html?area=damp&day=' + x.day), x.past ? 'is-zero' : '');
+      var b = row(day(x.day, { weekday: 'short' }), who || null, x.total ? x.total + ' survey' + (x.total === 1 ? '' : 's') : null, to('/staff/schedule.html?area=' + (global.DSSURVEY ? global.DSSURVEY.here() : 'damp') + '&day=' + x.day), x.past ? 'is-zero' : '');
       if (!x.total) b.querySelector('.c-r').insertBefore(node('span', 'c-tag is-good', 'Free'), b.querySelector('.c-chev'));
       days.appendChild(b);
     });
     w.appendChild(days);
 
     var more = sec('Work coming in'), list = node('div', 'c-rows');
-    list.appendChild(row(d.toBook.n + ' customer' + (d.toBook.n === 1 ? '' : 's') + ' to book', d.toBook.held ? d.toBook.held + ' holding a time' : null, null, to('/staff/schedule.html?area=damp')));
+    list.appendChild(row(d.toBook.n + ' customer' + (d.toBook.n === 1 ? '' : 's') + ' to book', d.toBook.held ? d.toBook.held + ' holding a time' : null, null, to('/staff/schedule.html?area=' + (global.DSSURVEY ? global.DSSURVEY.here() : 'damp'))));
     var ads = d.ads;
     list.appendChild(row('Google Ads this month', ads.spend ? money(ads.spend) + ' spent, ' + ads.booked + ' booked' + (ads.perBooked !== null ? ', ' + money(ads.perBooked) + ' each' : '') : 'Spend not logged yet', ads.money ? money(ads.money) : null, tab('growth')));
     if (d.ai && d.ai.visits) {

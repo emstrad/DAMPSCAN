@@ -8,7 +8,7 @@
 (function (global) {
   'use strict';
   var U = global.DSUI;
-  var DAMP = ['dampscan', 'ati-london'];
+  var DAMP = ['dampscan', 'ati-london', 'bh'];
 
   async function fill(j, list) {
     list.textContent = '';

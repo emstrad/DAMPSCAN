@@ -14,7 +14,7 @@
 
   /* Paid customers sent back to Google Ads (lib/ads-conversions.js): when Google last came for each
      brand's file, how many are in it, and the address to give it once. Owners only, like the page. */
-  var BRAND = { 'ati-london': 'ATi', dampscan: 'DampScan' };
+  var BRAND = { 'ati-london': 'ATi', dampscan: 'DampScan', bh: 'BH' };
   function feedFold(feeds) {
     var d = document.createElement('details'); d.className = 'pay-surveys';
     var seen = feeds.filter(function (f) { return f.lastFetched; });
@@ -54,7 +54,7 @@
       var when = new Date(e.at).toLocaleString('en-GB', { timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
       var row = node('div', 'pr-row');
       row.appendChild(node('b', null, e.name + (e.step ? ', step ' + e.step : '') + (e.field ? ': ' + e.field : '')));
-      row.appendChild(node('small', 'c-sub', [when, e.site === 'ati-london' ? 'ATi' : e.site === 'dampscan' ? 'DampScan' : null, e.device, e.path].filter(Boolean).join(' · ')));
+      row.appendChild(node('small', 'c-sub', [when, BRAND[e.site] || null, e.device, e.path].filter(Boolean).join(' · ')));
       if (e.message) row.appendChild(node('small', 'c-sub', e.message));
       list.appendChild(row);
     });
@@ -72,25 +72,27 @@
     if (global.DSPLAN) global.DSPLAN(box, d.plan);
     var tile = function (into, label, value, sub, cls) { var t = node('div', 'mn-tile' + (cls ? ' ' + cls : '')); t.appendChild(node('small', null, label)); t.appendChild(node('b', null, value)); if (sub) t.appendChild(node('span', null, sub)); into.appendChild(t); };
 
-    /* Google Ads, with the period picked by pill: this month, last month, the year. */
-    var ads = sec('Google Ads');
-    var pills = node('div', 'c-seg'), body = node('div');
-    ads.appendChild(pills); ads.appendChild(body);
-    var show = function (key) {
-      pills.querySelectorAll('button').forEach(function (p) { p.setAttribute('aria-pressed', String(p.dataset.k === key)); });
-      var a = d.googleAds[key], t = node('div', 'mn-tiles'); body.textContent = '';
-      tile(t, 'Spent', money(a.spend));
-      tile(t, 'Enquiries', String(a.enquiries), a.perEnquiry !== null ? money(a.perEnquiry) + ' each' : '');
-      tile(t, 'Booked', String(a.booked), a.perBooked !== null ? money(a.perBooked) + ' each' : '');
-      tile(t, 'Paid', money(a.money), a.back !== null ? '£' + a.back.toFixed(2) + ' back per £1' : '', a.back !== null && a.back < 1 ? 'is-bad' : '');
-      body.appendChild(t);
-      if (!a.spend) body.appendChild(node('p', 'mn-say', 'Log the spend on Money (Add cost, Google Ads) to see the cost per booking.'));
-    };
-    [['month', 'This month'], ['last', 'Last month'], ['year', 'This year']].forEach(function (k) {
-      var b = node('button', null, k[1]); b.type = 'button'; b.dataset.k = k[0]; b.addEventListener('click', function () { show(k[0]); }); pills.appendChild(b);
-    });
-    show('last');
-    ads.appendChild(feedFold(d.adsFeed || []));
+    /* Google Ads, with the period picked by pill: this month, last month, the year. BH runs no Ads (yet). */
+    if (!(global.DSAREA && global.DSAREA.area === 'bh')) {
+      var ads = sec('Google Ads');
+      var pills = node('div', 'c-seg'), body = node('div');
+      ads.appendChild(pills); ads.appendChild(body);
+      var show = function (key) {
+        pills.querySelectorAll('button').forEach(function (p) { p.setAttribute('aria-pressed', String(p.dataset.k === key)); });
+        var a = d.googleAds[key], t = node('div', 'mn-tiles'); body.textContent = '';
+        tile(t, 'Spent', money(a.spend));
+        tile(t, 'Enquiries', String(a.enquiries), a.perEnquiry !== null ? money(a.perEnquiry) + ' each' : '');
+        tile(t, 'Booked', String(a.booked), a.perBooked !== null ? money(a.perBooked) + ' each' : '');
+        tile(t, 'Paid', money(a.money), a.back !== null ? '£' + a.back.toFixed(2) + ' back per £1' : '', a.back !== null && a.back < 1 ? 'is-bad' : '');
+        body.appendChild(t);
+        if (!a.spend) body.appendChild(node('p', 'mn-say', 'Log the spend on Money (Add cost, Google Ads) to see the cost per booking.'));
+      };
+      [['month', 'This month'], ['last', 'Last month'], ['year', 'This year']].forEach(function (k) {
+        var b = node('button', null, k[1]); b.type = 'button'; b.dataset.k = k[0]; b.addEventListener('click', function () { show(k[0]); }); pills.appendChild(b);
+      });
+      show('last');
+      ads.appendChild(feedFold(d.adsFeed || []));
+    }
 
     /* Estate agents, one brand at a time (company-agents.js). */
     if (global.DSAGENTS) global.DSAGENTS.mount(box);

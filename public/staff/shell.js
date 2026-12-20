@@ -17,8 +17,11 @@
   var A = global.DSAREA;
   if (!U || !A) return;
   var header = document.querySelector('header.top');
-  var AREA_OF = { dampscan: 'damp', 'ati-london': 'damp', roofing: 'roofing', ac: 'ac' };
-  var SHORT = { dampscan: 'DampScan', 'ati-london': 'ATi', roofing: 'Verge', ac: 'CoolRight' };
+  var AREA_OF = { dampscan: 'damp', 'ati-london': 'damp', bh: 'bh', roofing: 'roofing', ac: 'ac' };
+  var SURVEY = function (a) { return a === 'damp' || a === 'bh'; };
+  /* The survey business this page is in, else ATi and DampScan: where New survey, Texts and Scheduling go. */
+  var HERE = A.area === 'bh' ? 'bh' : 'damp';
+  var SHORT = { dampscan: 'DampScan', 'ati-london': 'ATi', bh: 'BH', roofing: 'Verge', ac: 'CoolRight' };
 
   /* ---------- the page-view count ---------- */
   (function beacon() {
@@ -40,7 +43,7 @@
 
   function jobLink(j, cost) {
     var area = AREA_OF[j.site];
-    if (area === 'damp' && !cost) return '/staff/surveys.html?area=damp#job-' + j.id;
+    if (SURVEY(area) && !cost) return '/staff/surveys.html?area=' + area + '#job-' + j.id;
     return '/staff/quoted.html?area=' + area + '#job-' + j.id + (cost ? '-cost' : '');
   }
 
@@ -66,7 +69,7 @@
     if (sub) box.appendChild(U.node('p', 'gs-sub', sub));
     if (A.rights && A.rights.worker && global.DSWORKER) return global.DSWORKER.hit(c, box);
     var links = U.node('div', 'gs-links');
-    c.jobs.filter(function (j) { return !mode.cost || AREA_OF[j.site] !== 'damp'; }).forEach(function (j) {
+    c.jobs.filter(function (j) { return !mode.cost || !SURVEY(AREA_OF[j.site]); }).forEach(function (j) {
       var on = j.date /* "ATi: booked, Fri 20 Nov", never the raw date */ ? new Date(String(j.date).slice(0, 10) + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }) : '';
       var a = U.node('a', 'pill', SHORT[j.site] + ': ' + j.status + (on ? ', ' + on : ''));
       a.href = jobLink(j, mode.cost);
@@ -74,7 +77,7 @@
     });
     if (!mode.cost) c.enquiries.forEach(function (e) {
       var a = U.node('a', 'pill', SHORT[e.site] + (e.closed ? ': closed enquiry' : ': enquiry'));
-      a.href = AREA_OF[e.site] === 'damp' && !e.closed ? '/staff/schedule.html?area=damp#lead-' + e.id : '/staff/dashboard.html?area=' + AREA_OF[e.site];
+      a.href = SURVEY(AREA_OF[e.site]) && !e.closed ? '/staff/schedule.html?area=' + AREA_OF[e.site] + '#lead-' + e.id : '/staff/dashboard.html?area=' + AREA_OF[e.site];
       links.appendChild(a);
     });
     if (global.DSWORKER) global.DSWORKER.chips(c, links);
@@ -139,7 +142,7 @@
     b.addEventListener('click', function () { closeSheet(); onClick(); });
     sheet.appendChild(b);
   }
-  function newWork(a) { return a === 'damp' ? '/staff/surveys.html?area=damp#new' : '/staff/quoted.html?area=' + a + '#new'; }
+  function newWork(a) { return SURVEY(a) ? '/staff/surveys.html?area=' + a + '#new' : '/staff/quoted.html?area=' + a + '#new'; }
   function showSheet(anchor, fill) {
     if (!sheet.hidden && sheet.dataset.for === anchor.dataset.shell) { closeSheet(); return; }
     sheet.textContent = '';
@@ -174,10 +177,10 @@
     /* A surveyor's + is only notifications, Refresh and Sign out (worker.js). */
     if (!(A.rights && A.rights.worker)) {
       /* Trimmed (the owner's ask, 13 Nov 2026): a new damp survey only, no new to-do (the list has its own add) and no add a cost. */
-      if ((A.held || []).indexOf('damp') !== -1) item('New survey or enquiry', function () { go(newWork('damp')); });
+      if ((A.held || []).indexOf(HERE) !== -1) item('New survey or enquiry', function () { go(newWork(HERE)); });
       item('What\'s next', function () { openTodo(false); });
       /* Texts and Settings in reach on every page (the owner's ask, 13 Nov 2026), not only in the Companies sheet. */
-      if ((A.held || []).indexOf('damp') !== -1) item('Texts', function () { go('/staff/texts.html?area=damp'); });
+      if ((A.held || []).indexOf(HERE) !== -1) item('Texts', function () { go('/staff/texts.html?area=' + HERE); });
       item('Settings', function () { go('/staff/settings.html'); });
     }
     /* What used to crowd the header: alerts on this phone, a fresh look, sign out. */
@@ -198,7 +201,7 @@
       sheet.appendChild(link);
     });
     /* Texts (the damp customers' texts) and Settings live here on a phone: the cog at the end of the company row runs off the screen. */
-    [['Texts', '/staff/texts.html?area=damp', (A.held || []).indexOf('damp') !== -1], ['Settings', '/staff/settings.html', true]].forEach(function (x) {
+    [['Texts', '/staff/texts.html?area=' + HERE, (A.held || []).indexOf(HERE) !== -1], ['Settings', '/staff/settings.html', true]].forEach(function (x) {
       if (!(A.rights && A.rights.settings && x[2])) return;
       var a = U.node('a', 'shell-item', x[0]); a.href = x[1]; a.setAttribute('role', 'menuitem'); sheet.appendChild(a);
     });
@@ -244,7 +247,7 @@
   var todayPages = ['calendar.html', 'due.html', 'todo.html'];
   barLink('Today', '/staff/calendar.html', todayPages.indexOf(A.page) !== -1);
   /* The owners' bar: Scheduling where Search was, Search where Money was. */
-  barLink('Scheduling', '/staff/schedule.html?area=damp', A.page === 'schedule.html');
+  barLink('Scheduling', '/staff/schedule.html?area=' + HERE, A.page === 'schedule.html');
   var bPlus = button('', 'plus-bar', 'bb-item bb-plus', 'Add new');
   bPlus.innerHTML = PLUS_SVG; bPlus.setAttribute('aria-expanded', 'false'); bPlus.setAttribute('data-plus', '');
   bPlus.addEventListener('click', function () { showSheet(bPlus, plusMenu); });

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="BH Damp Survey">
+  <!-- BH Damp Survey's mark: a roof over a rising tide line, in sand on deep sea teal. -->
+  <rect width="64" height="64" rx="14" fill="#0e2a2e"/>
+  <path d="M14 33 L32 18 L50 33" fill="none" stroke="#e8b85c" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M19 31 V47 H45 V31" fill="none" stroke="#f3efe6" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M15 42 C20 38.5 24 38.5 28.5 42 S37 45.5 41.5 42 S48 38.5 51 41" fill="none" stroke="#5cc8c0" stroke-width="3.2" stroke-linecap="round"/>
+</svg>

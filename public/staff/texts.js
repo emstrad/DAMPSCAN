@@ -120,7 +120,8 @@
   /* Any text not waiting, tapped (the owner, 18 Dec 2026): what went, or what would have gone,
      with Send again (two minutes on Waiting to change or stop it) and their card. */
   function cardHref(t) {
-    return t.jobId ? '/staff/surveys.html?area=damp#job-' + t.jobId : t.leadId ? '/staff/schedule.html#lead-' + t.leadId : null;
+    var sa = (window.DSSURVEY ? window.DSSURVEY.here() : 'damp');
+    return t.jobId ? '/staff/surveys.html?area=' + sa + '#job-' + t.jobId : t.leadId ? '/staff/schedule.html?area=' + sa + '#lead-' + t.leadId : null;
   }
   function showDetail(t) {
     openSheet(function (title, body) {

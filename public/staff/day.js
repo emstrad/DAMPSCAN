@@ -82,7 +82,7 @@
     if (s.address || s.postcode) bar.appendChild(S.link('Navigate', S.maps(s.address || s.postcode), 'act-main'));
     if (s.phone) bar.appendChild(S.link('Call ' + (s.firstName || 'customer'), S.tel(s.phone)));
     if (s.agent && s.agent.phone) bar.appendChild(S.link('Call agent (' + s.agent.name + ')', S.tel(s.agent.phone)));
-    if (!worker()) bar.appendChild(S.link('Open on board', '/staff/surveys.html?area=damp#job-' + s.id));
+    if (!worker()) bar.appendChild(S.link('Open on board', '/staff/surveys.html?area=' + (global.DSSURVEY ? global.DSSURVEY.of(s.site) || 'damp' : 'damp') + '#job-' + s.id));
     li.appendChild(bar);
     li.appendChild(photos(s));
     return li;

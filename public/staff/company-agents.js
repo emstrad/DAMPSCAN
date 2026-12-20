@@ -8,7 +8,7 @@
 (function (global) {
   'use strict';
   var U = global.DSUI, node = U.node;
-  var BRAND = { 'ati-london': 'ATi Damp Survey', dampscan: 'DampScan' };
+  var BRAND = { 'ati-london': 'ATi Damp Survey', dampscan: 'DampScan', bh: 'BH Damp Survey' };
   var money = function (p) { return '£' + Math.round((Number(p) || 0) / 100).toLocaleString('en-GB'); };
   var nice = function (d, o) { return new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', Object.assign({ weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }, o || {})); };
   var ymOf = function (back) { var d = new Date(); d.setUTCDate(15); d.setUTCMonth(d.getUTCMonth() - back); return d.toISOString().slice(0, 7); };
@@ -183,12 +183,13 @@
       (d.agents || []).forEach(function (a) { rows.appendChild(agentRow(a, site)); });
       if (!(d.agents || []).length) list.appendChild(node('p', 'mn-say', 'No agents yet.'));
       else list.appendChild(rows);
-      var to = node('a', 'c-row ag-to'); to.href = '/staff/agents.html?area=damp';
+      var to = node('a', 'c-row ag-to'); to.href = '/staff/agents.html?area=' + (global.DSSURVEY ? global.DSSURVEY.here() : 'damp');
       to.innerHTML = '<span class="c-l"><b>Their pages, links and Add an agent</b><small>On the Agents tab</small></span><span class="c-r"><span class="c-chev">›</span></span>';
       list.appendChild(to);
     };
-    [['ati-london', 'ATi'], ['dampscan', 'DampScan']].forEach(function (b) { var x = node('button', null, b[1]); x.type = 'button'; x.dataset.site = b[0]; x.addEventListener('click', function () { show(b[0]); }); seg.appendChild(x); });
-    show('ati-london');
+    var mine = [['ati-london', 'ATi'], ['dampscan', 'DampScan'], ['bh', 'BH']].filter(function (b) { var own = global.DSAREA && global.DSAREA.sites; return own && own.length ? own.indexOf(b[0]) !== -1 : b[0] !== 'bh'; });
+    mine.forEach(function (b) { var x = node('button', null, b[1]); x.type = 'button'; x.dataset.site = b[0]; x.addEventListener('click', function () { show(b[0]); }); seg.appendChild(x); });
+    show(mine[0][0]);
   }
 
   global.DSAGENTS = { mount: mount, statement: statement, links: links, addForm: addForm };

@@ -5,7 +5,8 @@
   'use strict';
   var loaders = global.DSCOTABS = global.DSCOTABS || {};
   var buttons = document.querySelectorAll('.co-tabs [data-tab]');
-  var FIRST = 'overview';
+  /* The first tab on the row: Overview, or Growth on BH's, which has no Overview. */
+  var FIRST = buttons.length ? buttons[0].dataset.tab : 'overview';
   function show(tab) {
     buttons.forEach(function (b) {
       var on = b.dataset.tab === tab, panel = document.getElementById('tab-' + b.dataset.tab);
