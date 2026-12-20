@@ -53,3 +53,12 @@ test('moved on with a reason for Not going ahead, and notes, each in its history
   assert.equal(r.closedReason, 'Took a job elsewhere');
   assert.deepEqual(r.history.map((h) => h.note), ['Applied on the jobs site.', 'Moved to Interview.', 'Has a van, can start in January.', 'Moved to Not going ahead: Took a job elsewhere.']);
 });
+
+test('where interest is coming from: areas with no site first, closed ones left out', async () => {
+  const { areasOf } = await import('../lib/recruits.js');
+  const r = (district, stage = 'new', region = null) => ({ district, stage, region });
+  const out = areasOf([r('BH8', 'hired'), r('EX4', 'new', 'South West'), r('EX2'), r('TQ1', 'closed'), r('ME19')]);
+  assert.deepEqual(out.map((a) => [a.area, a.count, a.covered]), [['EX', 2, false], ['BH', 1, true], ['ME', 1, true]]);
+  assert.equal(out[0].region, 'South West');
+  assert.equal(out[1].hired, 1);
+});

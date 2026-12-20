@@ -15,12 +15,13 @@ mock.module('../lib/db.js', { namedExports: { sql: () => { throw new Error('not 
 mock.module('../lib/notify.js', { namedExports: { notify: async (a) => { alerts.push(a); } } });
 process.env.STRIPE_SECRET_KEY = 'sk_test_x';
 process.env.BH_PAYOUTS = 'on';
-/* BH itself pays into its own bank account (the owner, 20 Dec 2026); the mechanism is tested on it as if it paid out. */
-(await import('../lib/survey-brands.js')).SURVEY_BUSINESSES.bh.payouts = true;
+/* BH pays its surveyors only (the owner, 20 Dec 2026); paying everyone is tested on it too, switched per test. */
+const BIZ = (await import('../lib/survey-brands.js')).SURVEY_BUSINESSES;
 const P = await import('../lib/payouts.js');
+const V = await import('../lib/payouts-view.js');
 
 before(async () => { await pool.query(await readFile(new URL('../db/schema.sql', import.meta.url), 'utf8')); });
-beforeEach(async () => { await pool.query('truncate jobs, job_payments, payout_accounts, payout_transfers restart identity cascade'); alerts.length = 0; });
+beforeEach(async () => { BIZ.bh.payouts = true; await pool.query('truncate jobs, job_payments, payout_accounts, payout_transfers restart identity cascade'); alerts.length = 0; });
 after(async () => { await pool.end(); });
 
 /* A pretend Stripe: payment intents point at their charge; every transfer is kept. */
@@ -84,4 +85,38 @@ test('never anything but BH, and nothing until paid in full', async () => {
   assert.equal((await P.payOut(id, { api: fakeStripe().api })).skipped, 'not_paid');
   await pool.query(`update jobs set paid_at = now(), site = 'ati-london' where id = $1`, [id]);
   assert.equal((await P.payOut(id, { api: fakeStripe().api })).skipped, 'not_paid');
+});
+
+test('BH pays its surveyors only: the fee goes by Stripe, Scott and Tom\'s halves stay in its account', async () => {
+  BIZ.bh.payouts = 'surveyor';
+  await ready('jake');
+  const id = await bhSurvey({ card: [14750, 14750] });
+  const s = fakeStripe();
+  const out = await P.payOut(id, { api: s.api });
+  assert.deepEqual(s.transfers.map((t) => [t.destination, t.amount]), [['acct_jake', 13000]]);
+  assert.deepEqual(out.byHand, []);
+  const v = await V.payoutsView('bh');
+  assert.equal(v.owed, 0);
+  assert.equal(v.people[0].lines[0].state, 'paid');
+  assert.equal(v.people[0].lines[0].how, 'Stripe');
+});
+
+test('the Payouts tab: owed, coming and paid by hand, marked paid once', async () => {
+  BIZ.bh.payouts = 'surveyor';
+  const paid = await bhSurvey({ card: [], bank: 29500 });
+  const s = fakeStripe();
+  await P.payOut(paid, { api: s.api });
+  const coming = await bhSurvey({ surveyor: 'ronnie' });
+  await pool.query('update jobs set paid_at = null where id = $1', [coming]);
+  let v = await V.payoutsView('bh');
+  assert.equal(v.owed, 13000);
+  assert.equal(v.coming, 13000);
+  const jake = v.people.find((p) => p.person === 'jake');
+  assert.equal(jake.lines[0].why, 'No Stripe account set up');
+  assert.ok((await V.markPaid({ jobId: paid, person: 'jake' }, 'bh', 'Scott')).ok);
+  assert.equal((await V.markPaid({ jobId: paid, person: 'jake' }, 'bh', 'Scott')).error, 'Already paid.');
+  assert.equal((await V.markPaid({ jobId: coming, person: 'ronnie' }, 'bh', 'Scott')).error, 'The customer has not paid in full yet.');
+  v = await V.payoutsView('bh');
+  assert.equal(v.owed, 0);
+  assert.equal(v.people.find((p) => p.person === 'jake').lines[0].how, 'By hand');
 });
