@@ -110,7 +110,7 @@ function issueBoxes(site) {
 
 export function bookForm(site) {
   /* ATi and DampScan have the new form (bf.js); the quoted trades keep this one (book.js). */
-  if (site === 'dampscan' || site === 'ati') return dampForm(site);
+  if (site === 'dampscan' || site === 'ati' || site === 'bh') return dampForm(site);
   const brand = site === 'ati' ? ' is-brand' : '';
   /* Each site's example landline is its own area's: London's on ATi. */
   const landline = site === 'ati' ? '020 7946 0123' : '01732 123456';

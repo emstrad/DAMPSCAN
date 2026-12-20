@@ -306,3 +306,26 @@ test('a customer\'s short link from a text opens their page on either host', () 
   assert.equal(rewrittenTo(call(LONDON, '/m/' + t)), '/my.html');
   assert.notEqual(rewrittenTo(call(KENT, '/m/short')), '/my.html', 'not a token');
 });
+
+/* BH Damp Survey (the owner, 20 Dec 2026): its own home, prices, robots, sitemap and llms files and
+   pages, and no damp site reaches another's raw files, BH's included. */
+test('the BH host gets its own pages, and no damp site reaches another\'s files', () => {
+  const BH = 'bhdampsurvey.co.uk';
+  assert.equal(rewrittenTo(call(BH, '/')), '/bh.html');
+  assert.equal(rewrittenTo(call(`www.${BH}`, '/')), '/bh.html');
+  assert.equal(rewrittenTo(call(BH, '/robots.txt')), '/robots-bh.txt');
+  assert.equal(rewrittenTo(call(BH, '/sitemap.xml')), '/sitemap-bh.xml');
+  assert.equal(rewrittenTo(call(BH, '/llms.txt')), '/llms-bh.txt');
+  assert.equal(rewrittenTo(call(BH, '/pricing')), '/pricing/bh.html');
+  assert.equal(rewrittenTo(call(BH, '/services/rising-damp')), '/service-pages/bh/rising-damp.html');
+  assert.equal(rewrittenTo(call(BH, '/our-independence')), '/hubs/bh/independence.html');
+  assert.equal(rewrittenTo(call(BH, '/damp-survey/poole')), '/api/gallery');
+  for (const path of ['/london.html', '/pricing/dampscan.html', '/pricing/ati.html', '/areas/dampscan/maidstone.html', '/hubs/ati/services.html', '/robots-london.txt']) {
+    assert.equal(call(BH, path).status, 404, `${path} on BH`);
+  }
+  for (const path of ['/bh.html', '/pricing/bh.html', '/areas/bh/poole.html', '/robots-bh.txt', '/llms-bh.txt']) {
+    assert.equal(call(KENT, path).status === 404 || (redirect(call(KENT, path)).status === 301), true, `${path} on DampScan`);
+    assert.equal(call(LONDON, path).status === 404 || (redirect(call(LONDON, path)).status === 301), true, `${path} on ATi`);
+  }
+  assert.notEqual(call(BH, '/areas/bh/poole.html').status, 404, 'its own raw files still serve');
+});

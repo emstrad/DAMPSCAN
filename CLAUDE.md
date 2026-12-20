@@ -29,6 +29,13 @@ enforces the mechanical ones in CI.
   its own business (DSSURVEY in area.js); its Company is Growth and Week only (`company-bh.js`), as the
   company's money, tax and bank check are Damp Surveying Limited's, on ATi and DampScan's Company. Its
   patch is every BH postcode (lib/patches.js), which nobody covers until a Bournemouth surveyor has hours.
+  Its website (bhdampsurvey.co.uk, page code s3, deep sea teal and sand): DampScan's template and booking
+  form (public/bh.html, scripts/sites.js bh), its own words on every page (18 area pages for the BH
+  towns, 11 services, 4 guides, prices in content/pricing-bh.js, a seasonal page, Our independence),
+  robots-bh.txt, llms-bh.txt and sitemap-bh.xml; middleware.js keeps each damp site's files off the
+  others' hosts. CoolRight's number moved to it (CoolRight has no number until it gets another). No
+  reviews and no "Your survey page" tour until BH has its own (never another brand's). Its backup
+  enquiry email goes where DampScan's does until BH has its own address.
 - **Verge Roofing** (vergeroofing.com) and **CoolRight** (coolright.co.uk):
   quoted trades, their own pipelines. Each business keeps its own workflow;
   never merge pipelines.

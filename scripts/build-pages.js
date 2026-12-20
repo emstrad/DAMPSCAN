@@ -56,7 +56,7 @@ const GUIDES_OUT = join(ROOT, 'public', 'guide-pages');
 
 /* The two hand written home pages. Generated blocks are written into them
    between markers: see home-links.js for why the area links matter. */
-const HOME = { dampscan: 'public/index.html', ati: 'public/london.html' };
+const HOME = { dampscan: 'public/index.html', ati: 'public/london.html', bh: 'public/bh.html' };
 
 /* The booking form on the two home pages. It lived there as hand written markup
    and every other page generated its own from scripts/book-form.js, which is two

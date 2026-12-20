@@ -35,7 +35,7 @@ window.DS_CONFIG = {
 };
 </scr` + `ipt>
 <scr` + `ipt src="/assets/visit.js"></scr` + `ipt>
-<scr` + `ipt src="/assets/partial.js"></scr` + `ipt>` + (site.key === 'dampscan' || site.key === 'ati'
+<scr` + `ipt src="/assets/partial.js"></scr` + `ipt>` + (site.key === 'dampscan' || site.key === 'ati' || site.key === 'bh'
     /* The damp sites' booking form (public/assets/bf.js); the quoted trades keep book.js. */
     ? `
 <link rel="stylesheet" href="/assets/bf.css" />

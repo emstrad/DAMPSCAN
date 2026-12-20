@@ -16,7 +16,7 @@ import { join } from 'node:path';
 export const PATH = '/our-independence';
 
 /* What each brand covers, said in its own words. */
-const WHERE = { dampscan: 'Kent and the South East', ati: 'London' };
+const WHERE = { dampscan: 'Kent and the South East', ati: 'London', bh: 'Bournemouth and Poole' };
 
 /* The promises. Each one is true of both practices today; the page is only
    worth having if every line can be held to. */
@@ -121,7 +121,7 @@ export function renderIndependence(site) {
 
 /** Both damp sites' pages, each under its own hubs folder. */
 export async function writeIndependencePages(root) {
-  for (const key of ['dampscan', 'ati']) {
+  for (const key of ['dampscan', 'ati', 'bh']) {
     const dir = join(root, 'public', 'hubs', key);
     await mkdir(dir, { recursive: true });
     await writeFile(join(dir, 'independence.html'), renderIndependence(SITES[key]), 'utf8');

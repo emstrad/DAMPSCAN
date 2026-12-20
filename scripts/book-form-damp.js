@@ -5,7 +5,7 @@
  * public/assets/bf.js. The ids are load bearing: bf.js reads them.
  */
 const ARROW = '<svg class="arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>';
-const HEAD = { dampscan: ['Book your survey', 'Takes about 30 seconds.'], ati: ['Request your survey', ''] };
+const HEAD = { dampscan: ['Book your survey', 'Takes about 30 seconds.'], ati: ['Request your survey', ''], bh: ['Book your survey', 'Takes about 30 seconds.'] };
 
 /* The damp sites' booking form (the owner's brief, 15 Nov 2026): step 1 in the
    usual card and classes; the steps after it grow across the hero
