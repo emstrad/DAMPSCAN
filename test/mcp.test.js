@@ -181,7 +181,7 @@ test('every read works for the owners\' code, which sees all four businesses', a
     const expectedMissing = ['get_job', 'job_photos', 'get_message', 'get_google_post', 'get_invoice_link', 'get_report_draft', 'draft_message', 'links_for', 'get_report_file', 'customer_page', 'survey_split', 'agent_portal_link', 'agent_quick_book_link', 'customer_report_pages', 'free_slots', 'read_report'].includes(x.name);
     assert.equal(r.isError, expectedMissing, `${x.name}: ${r.content[0].text.slice(0, 160)}`);
   }
-  assert.deepEqual((await tool(t.access_token, 'whoami')).structuredContent.businesses.map((b) => b.slug).sort(), ['ac', 'ati-london', 'dampscan', 'roofing']);
+  assert.deepEqual((await tool(t.access_token, 'whoami')).structuredContent.businesses.map((b) => b.slug).sort(), ['ac', 'ati-london', 'bh', 'dampscan', 'roofing']);
 });
 
 test('the well-known addresses answer through the admin function, as Vercel delivers them', async () => {

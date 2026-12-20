@@ -339,6 +339,11 @@ insert into businesses (slug, name, payout_model, tax_reserve_bp) values
   ('ac',         'CoolRight',       'ac',      2000)
 on conflict (slug) do nothing;
 
+-- BH Damp Survey, Bournemouth (the owner, 20 Dec 2026): a third survey brand on the damp systems,
+-- run as its own business with its own books (lib/survey-brands.js).
+insert into businesses (slug, name, payout_model, tax_reserve_bp) values ('bh', 'BH Damp Survey', 'damp', 2000)
+on conflict (slug) do nothing;
+
 -- One passcode per person and the passcode is the identity: there is no
 -- username. Passcodes are unique across people, enforced when one is set, so
 -- two people can never be the same login.
@@ -473,6 +478,8 @@ alter table jobs alter column surveyor drop not null;
 drop index if exists jobs_lead_unique_idx;
 create unique index if not exists jobs_lead_unique_idx
   on jobs (lead_id) where lead_id is not null and site in ('dampscan','ati-london');
+create unique index if not exists jobs_lead_unique_bh_idx
+  on jobs (lead_id) where lead_id is not null and site = 'bh';
 
 -- Payments on quoted work are a list, not two tick boxes. A roofing job takes
 -- a deposit, sometimes a stage payment, then a balance, and the amounts are
@@ -2296,5 +2303,31 @@ begin
               ~ '(^|\.)(chatgpt|openai|perplexity|claude|deepseek|grok|phind|copilot)(\.|$)|(^|\.)(gemini|bard)\.google\.|(^|\.)meta\.ai$|(^|\.)mistral\.ai$'
          or coalesce(landing_page, '') ~* '[?&]googsrc=ai');
     insert into cron_beats (name) values ('ai_channel_2026_12_19');
+  end if;
+end $$;
+
+-- BH Damp Survey's split (the owner, 20 Dec 2026): Scott and Tom, half each, after 20% tax and the
+-- surveyor's fee; Ben is not in it. Set on every BH survey however it is made, as SURVEY_BUSINESSES.bh
+-- says in lib/survey-brands.js.
+create or replace function jobs_bh_split() returns trigger language plpgsql as $$
+begin
+  if new.site = 'bh' then
+    new.shares := '{"scott": 5000, "tom": 5000}'::jsonb;
+    new.tax_bp := 2000;
+    new.lead_bp := 0;
+  end if;
+  return new;
+end $$;
+drop trigger if exists jobs_bh_split on jobs;
+create trigger jobs_bh_split before insert on jobs for each row execute function jobs_bh_split();
+
+-- Whoever manages ATi manages BH too (Tom; the owners' code sees everything), once, so taking it away sticks.
+do $$
+begin
+  if not exists (select 1 from cron_beats where name = 'bh_grants_2026_12_20') then
+    insert into grants (person_id, business_slug, level)
+      select person_id, 'bh', 'manage' from grants where business_slug = 'ati-london' and level = 'manage'
+    on conflict do nothing;
+    insert into cron_beats (name) values ('bh_grants_2026_12_20');
   end if;
 end $$;

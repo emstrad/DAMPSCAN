@@ -118,7 +118,7 @@ test('the shared code still signs in, as the owners\' admin over every active bu
   const who = (await call(me, { method: 'GET', url: '/api/admin/me', headers: { cookie } })).json();
   assert.equal(who.legacy, true);
   assert.equal(who.isAdmin, true);
-  assert.deepEqual(who.businesses.map((b) => b.slug), ['ac', 'ati-london', 'dampscan', 'roofing']);
+  assert.deepEqual(who.businesses.map((b) => b.slug), ['ac', 'ati-london', 'bh', 'dampscan', 'roofing']);
 
   const leads = (await call(leadsRoute, { method: 'GET', url: '/api/admin/leads?range=all', headers: { cookie } })).json();
   assert.deepEqual(leads.leads.map((l) => l.site).sort(), ['ati-london', 'dampscan', 'roofing']);

@@ -17,6 +17,13 @@ enforces the mechanical ones in CI.
   link to the form, and its backup email goes from the server only), page
   roots carry a code (data-site s1, s2) so the shared files name neither
   brand, and on each host the other's raw files are not found (middleware.js).
+- **BH Damp Survey** (bhdampsurvey.co.uk, Bournemouth; the owner, 20 Dec 2026): a third survey brand
+  on the same systems, owned by Damp Surveying Limited and run as its own business with its own staff
+  area and books, like Verge and CoolRight; split Scott and Tom, half each, after 20% tax and the
+  surveyor's fee (a trigger on jobs), Ben not in it. Every survey brand is in `lib/survey-brands.js`:
+  survey-wide code reads SURVEY_SITES, a business's figures read sitesOf(business) (DAMP_GROUP is ATi
+  and DampScan), and a screen reads one business (`surveySites` in lib/access.js: ?area=bh, else ATi
+  and DampScan). Never a list of brand names in a file (test/survey-brands.test.js).
 - **Verge Roofing** (vergeroofing.com) and **CoolRight** (coolright.co.uk):
   quoted trades, their own pipelines. Each business keeps its own workflow;
   never merge pipelines.
