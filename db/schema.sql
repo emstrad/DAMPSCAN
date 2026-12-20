@@ -2386,5 +2386,8 @@ create table if not exists payout_transfers (
   status      text not null check (status in ('sent', 'by_hand', 'failed')),
   why         text
 );
+-- A fee Stripe could not send, paid by hand and marked so on the Payouts tab (lib/payouts-view.js).
+alter table payout_transfers add column if not exists paid_at timestamptz;
+alter table payout_transfers add column if not exists paid_by text;
 create unique index if not exists payout_transfers_sent_uq on payout_transfers (job_id, person, coalesce(source, '')) where status = 'sent';
 create index if not exists payout_transfers_job_idx on payout_transfers (job_id);

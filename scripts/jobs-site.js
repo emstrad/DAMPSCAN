@@ -1,6 +1,7 @@
 /**
  * Damp Surveyor Jobs (dampsurveyorjobs.co.uk, the owner, 20 Dec 2026): recruiting self-employed damp
- * surveyors, Bournemouth first. Its own look (public/assets/jobs.css), naming none of the survey
+ * surveyors, Bournemouth first and anywhere a surveyor registers interest (it takes one to open an area).
+ * No rate is published: pay is agreed on a call first (the owner, 20 Dec 2026). Its own look (public/assets/jobs.css), naming none of the survey
  * brands; only the privacy page names Damp Surveying Limited, as the law asks. Each town page carries
  * JobPosting markup so it can show in Google's job listings. Served by middleware.js on its host.
  */
@@ -10,7 +11,8 @@ import { join } from 'node:path';
 export const ORIGIN = 'https://dampsurveyorjobs.co.uk';
 const POSTED = '2026-12-20';
 const VALID = '2027-06-30';
-const RATE = 'from £100 a survey';
+/* Pay is talked through on a call before anyone starts (the owner, 20 Dec 2026), never a figure on the site. */
+const PAY = 'a set fee for every survey, agreed on a call before you start';
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /* The towns hiring now. Each page in its own words: the work there and who books it. */
@@ -41,7 +43,8 @@ export const TOWNS = [
 const FAQ = [
   ['Can I do this alongside my own work?', 'Yes. Most surveyors only turn on their quiet days. Your own customers come first.'],
   ['Do I have to sell remedial work?', 'No. We only do independent surveys and reports. No treatment, no targets.'],
-  ['How much will I earn?', `A set fee per survey, ${RATE}. The more days you turn on, the more you earn.`],
+  ['How much will I earn?', 'A set fee for every survey. We go through it on a call before you start, with how the bookings and reports work. The more days you turn on, the more you earn.'],
+  ['I am not near Bournemouth. Can I still apply?', 'Yes. Register your interest wherever you are. We open in a new area as soon as we have a surveyor there, so you could be the first.'],
   ['Is there a minimum?', 'No. One day a month is fine, and you can switch off for as long as you need.'],
   ['Where does the work come from?', 'Homeowners, buyers, landlords and estate agents who book with us. We do all the marketing.']
 ];
@@ -65,7 +68,7 @@ function shell({ title, description, path, body, schema = '' }) {
 ${schema}</head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
-<div class="topbar"><div class="wrap"><span>Now taking on surveyors around Bournemouth, Poole and Christchurch</span><span>We reply within 2 working days</span></div></div>
+<div class="topbar"><div class="wrap"><span>Hiring around Bournemouth now, and anywhere a surveyor registers interest</span><span>We reply within 2 working days</span></div></div>
 <header class="nav"><div class="wrap">
 <a class="brand" href="/"><i aria-hidden="true"></i>Damp Surveyor <span>Jobs</span></a>
 <nav class="links" aria-label="Main"><a href="/#how">How it works</a><a href="/#pay">Pay</a><a href="/#requirements">Requirements</a><a href="/#faq">FAQ</a><a class="btn" href="/#apply">Apply now</a></nav>
@@ -85,15 +88,15 @@ const DAYS = [['Monday', '9:30 · 2-bed flat, BH8', false], ['Tuesday', '10:00 �
 
 function applyForm() {
   return `<section class="apply" id="apply"><div class="wrap">
-<h2 style="text-align:center">Apply to join</h2>
-<p style="text-align:center;color:var(--ink-2);margin:10px 0 0">Takes two minutes. We'll call you within two working days.</p>
+<h2 style="text-align:center">Apply or register your interest</h2>
+<p style="text-align:center;color:var(--ink-2);margin:10px 0 0">Wherever you are. Takes two minutes, and we'll call you within two working days to talk it through.</p>
 <div class="formbox">
 <form class="form" id="apply-form" novalidate>
 <label>Full name<input type="text" name="name" autocomplete="name" required /><span class="err" data-err="name"></span></label>
 <label>Mobile<input type="tel" name="phone" autocomplete="tel" inputmode="tel" required /><span class="err" data-err="phone"></span></label>
 <label class="full">Email<input type="email" name="email" autocomplete="email" required /><span class="err" data-err="email"></span></label>
 <label>Postcode district<input type="text" name="district" placeholder="e.g. BH8" autocapitalize="characters" required /><span class="err" data-err="district"></span></label>
-<label>Region<select name="region">${REGIONS.map((r) => `<option>${r}</option>`).join('')}</select></label>
+<label>Region<select name="region"><option value="">Choose your region</option>${REGIONS.map((r) => `<option>${r}</option>`).join('')}</select></label>
 <fieldset class="full"><legend>Qualifications</legend><div class="opts">
 <label><input type="checkbox" name="quals" value="CSRT" />PCA CSRT</label><label><input type="checkbox" name="quals" value="CSSW" />PCA CSSW</label><label><input type="checkbox" name="quals" value="FODCS" />FODCS</label><label><input type="checkbox" name="quals" value="Other" />Other</label>
 </div></fieldset>
@@ -105,7 +108,7 @@ function applyForm() {
 <button class="btn full" type="submit" style="width:100%">Send application</button>
 <p class="err full" id="apply-error" role="alert"></p>
 </form>
-<div class="form-done" id="apply-done" hidden><p class="done-h">Thanks, we've got it.</p><p>We'll call you within two working days.</p></div>
+<div class="form-done" id="apply-done" hidden><p class="done-h">Thanks, we've got it.</p><p>We'll call you within two working days to talk through the work and the pay.</p></div>
 </div></div></section>`;
 }
 
@@ -131,7 +134,7 @@ ${diary}
 <div class="step"><h3>Set your days</h3><p>Turn on the days you want work. One spare day, or the whole week. Change it whenever you like.</p></div>
 <div class="step"><h3>Get booked surveys</h3><p>Customers book and pay a deposit with us. The job lands in your diary with the address and access sorted.</p></div>
 <div class="step"><h3>Survey and report</h3><p>Do the inspection and write an honest report. No remedial quotes, no upselling.</p></div>
-<div class="step" id="pay"><h3>Get paid</h3><p>A set fee for every survey, ${RATE}. Paid straight to your account once the customer has paid.</p></div>
+<div class="step" id="pay"><h3>Get paid</h3><p>${PAY.charAt(0).toUpperCase() + PAY.slice(1)}. Paid straight to your account the moment the customer has paid.</p></div>
 </div></div></section>
 <section class="band"><div class="wrap">
 <h2>You survey. We handle everything else.</h2>
@@ -149,20 +152,21 @@ ${diary}
 </div>
 <h2 style="margin-top:36px;font-size:24px">Where we're hiring</h2>
 <ul class="towns">${TOWNS.map((t) => `<li><a href="/damp-surveyor-jobs/${t.slug}">Damp surveyor jobs in ${t.name}</a></li>`).join('')}</ul>
+<p class="intro" style="margin-top:20px">Somewhere else? <a href="#apply">Register your interest</a>. It only takes one surveyor for us to open in a new area.</p>
 </div></section>
 <section id="faq"><div class="wrap" style="max-width:860px">
 <h2>Common questions</h2>
 <div style="margin-top:24px">${FAQ.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>
 </div></section>
 ${applyForm()}`;
-  return shell({ title: 'Damp Surveyor Jobs | Work the days you choose', description: 'Paid damp and timber surveys near you, around Bournemouth, Poole and Christchurch. Pick your days, we fill them. Surveys only, no remedials.', path: '/', body });
+  return shell({ title: 'Damp Surveyor Jobs | Work the days you choose', description: 'Paid damp and timber surveys near you: hiring around Bournemouth now, and anywhere a surveyor registers interest. Pick your days, we fill them.', path: '/', body });
 }
 
 function jobSchema(t) {
   const posting = {
     '@context': 'https://schema.org', '@type': 'JobPosting',
     title: `Self-employed damp surveyor, ${t.name}`,
-    description: `<p>${t.lede}</p>${t.paras.map((p) => `<p>${p}</p>`).join('')}<p>A set fee for every survey, ${RATE}. You need a PCA CSRT, CSSW or FODCS qualification, professional indemnity and public liability insurance, and your own tools.</p>`,
+    description: `<p>${t.lede}</p>${t.paras.map((p) => `<p>${p}</p>`).join('')}<p>Pay is ${PAY}. You need a PCA CSRT, CSSW or FODCS qualification, professional indemnity and public liability insurance, and your own tools.</p>`,
     datePosted: POSTED, validThrough: VALID, employmentType: ['CONTRACTOR', 'PART_TIME'], directApply: true,
     hiringOrganization: { '@type': 'Organization', name: 'Damp Surveying Limited', sameAs: ORIGIN },
     jobLocation: { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: t.name, addressRegion: t.region, postalCode: t.postcode, addressCountry: 'GB' } },
@@ -178,7 +182,7 @@ function townPage(t) {
 <h1>Damp surveyor jobs in ${t.name}</h1>
 <p class="lede">${t.lede}</p>
 ${t.paras.map((p) => `<p>${p}</p>`).join('\n')}
-<p><strong>Pay:</strong> a set fee for every survey, ${RATE}, paid straight to your account once the customer has paid.</p>
+<p><strong>Pay:</strong> ${PAY}, paid straight to your account the moment the customer has paid.</p>
 <p><strong>You need:</strong> a PCA CSRT, CSSW or FODCS qualification, professional indemnity and public liability insurance, and your own tools.</p>
 <div class="ctas" style="margin-top:20px"><a class="btn" href="#apply">Apply now</a><a class="btn alt" href="/#how">How it works</a></div>
 </div>
@@ -214,6 +218,6 @@ export async function writeJobsSite(root) {
   const urls = ['/', ...TOWNS.map((t) => `/damp-surveyor-jobs/${t.slug}`), '/privacy'];
   await writeFile(join(dir, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${ORIGIN}${u === '/' ? '/' : u}</loc></url>`).join('\n')}\n</urlset>\n`, 'utf8');
   await writeFile(join(dir, 'robots.txt'), `# dampsurveyorjobs.co.uk\nUser-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /jobs/\n\nSitemap: ${ORIGIN}/sitemap.xml\n`, 'utf8');
-  await writeFile(join(dir, 'llms.txt'), `# Damp Surveyor Jobs\n\n> Self-employed damp and timber surveyor work around Bournemouth, Poole and Christchurch, paid per survey (${RATE}). Pick your days; customers are booked and paid for; surveys and reports only, no remedial work or selling.\n\n## Links\n\n- [Apply](${ORIGIN}/#apply)\n${TOWNS.map((t) => `- [Damp surveyor jobs in ${t.name}](${ORIGIN}/damp-surveyor-jobs/${t.slug})`).join('\n')}\n- [Privacy](${ORIGIN}/privacy)\n`, 'utf8');
+  await writeFile(join(dir, 'llms.txt'), `# Damp Surveyor Jobs\n\n> Self-employed damp and timber surveyor work, hiring around Bournemouth, Poole and Christchurch now and opening anywhere a surveyor registers interest. Paid per survey, agreed on a call first. Pick your days; customers are booked and paid for; surveys and reports only, no remedial work or selling.\n\n## Links\n\n- [Apply](${ORIGIN}/#apply)\n${TOWNS.map((t) => `- [Damp surveyor jobs in ${t.name}](${ORIGIN}/damp-surveyor-jobs/${t.slug})`).join('\n')}\n- [Privacy](${ORIGIN}/privacy)\n`, 'utf8');
   return 3 + TOWNS.length;
 }

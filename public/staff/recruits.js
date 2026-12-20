@@ -13,7 +13,7 @@
   async function save(body, box) {
     var out = await U.send('/api/admin/recruits', body);
     if (!out.ok) { box.textContent = (out.data && out.data.error) || 'That did not save. Try again.'; return; }
-    data.recruits = out.data.recruits; draw();
+    data.recruits = out.data.recruits; data.areas = out.data.areas; draw();
   }
 
   function card(r) {
@@ -61,10 +61,31 @@
       b.addEventListener('click', function () { show = s[0]; draw(); });
       seg.appendChild(b);
     });
+    areas();
     var list = el('rc-list'); list.textContent = '';
     var shown = data.recruits.filter(function (r) { return show === 'open' ? r.stage !== 'hired' && r.stage !== 'closed' : r.stage === show; });
     if (!shown.length) list.appendChild(node('p', 'mn-say', show === 'open' ? 'No applications waiting.' : 'None.'));
     shown.forEach(function (r) { list.appendChild(card(r)); });
+  }
+
+  /* Where interest is coming from: an area with no site yet and someone in it is a place to open. */
+  function areas() {
+    var box = el('rc-areas'); box.textContent = '';
+    var list = data.areas || [];
+    if (!list.length) { box.hidden = true; return; }
+    box.hidden = false;
+    var fold = node('details', 'pay-old'); fold.open = list.some(function (a) { return !a.covered; });
+    var waiting = list.filter(function (a) { return !a.covered; }).length;
+    fold.appendChild(node('summary', null, 'Where they are' + (waiting ? ': ' + waiting + ' area' + (waiting === 1 ? '' : 's') + ' with no site yet' : '')));
+    var rows = node('div', 'c-rows');
+    list.forEach(function (a) {
+      var r = node('div', 'c-row');
+      var l = node('span', 'c-l'); l.appendChild(node('b', null, a.area + (a.region ? ', ' + a.region : '')));
+      l.appendChild(node('small', null, a.count + (a.count === 1 ? ' surveyor' : ' surveyors') + (a.hired ? ', ' + a.hired + ' hired' : '')));
+      var right = node('span', 'c-r'); right.appendChild(node('span', 'c-tag' + (a.covered ? ' is-good' : ' is-warn'), a.covered ? 'Site open' : 'No site yet'));
+      r.appendChild(l); r.appendChild(right); rows.appendChild(r);
+    });
+    fold.appendChild(rows); box.appendChild(fold);
   }
 
   (async function load() {

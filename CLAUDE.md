@@ -47,12 +47,19 @@ enforces the mechanical ones in CI.
   others' hosts. CoolRight's number moved to it (CoolRight has no number until it gets another). No
   reviews and no "Your survey page" tour until BH has its own (never another brand's). Its backup
   enquiry email goes where DampScan's does until BH has its own address.
-  BH's money (the owner, 20 Dec 2026): kept apart, paid into its own bank account and split between Scott
-  and Tom by hand; no Stripe Connect payouts (its business has payouts off). `lib/payouts.js` stays for a
-  company that wants them (payouts on in lib/survey-brands.js, <KEY>_PAYOUTS=on, Connect enabled): the
-  surveyor's fee then the owners' shares, each transfer funded from the customer's own card payment.
+  BH's money (the owner, 20 Dec 2026): a separate, referral fee business. Scott's and Tom's halves stay in its
+  own account, split by hand; its surveyors are paid their fee through Stripe Connect (Express) the moment
+  the customer has paid in full (`payouts: 'surveyor'` in lib/survey-brands.js, `lib/payouts.js`, from the
+  card payment itself and the hourly run), each transfer funded from the customer's own card payment.
+  Its Company's Payouts tab (`lib/payouts-view.js`, `company-payouts.js`, like Pay): owed to surveyors,
+  coming once paid and paid this month, one row per surveyor opening their statement (each fee paid by
+  Stripe or by hand and when, or owed with why and Mark paid), Stripe accounts folded beneath. Off until
+  BH_PAYOUTS=on and Connect is enabled. What is left to set up (its own Stripe account and bank details,
+  the owners' accounts) is in docs/bh-todo.md.
 - **Damp Surveyor Jobs** (dampsurveyorjobs.co.uk, the owner, 20 Dec 2026): recruiting self-employed
-  damp surveyors, Bournemouth first, in its own look (public/assets/jobs.css: paper, ink and plum),
+  damp surveyors, Bournemouth first and anywhere a surveyor registers interest (it takes one to open an
+  area; Recruits shows each postcode area with interest and whether a site covers it), no rate published
+  (pay is agreed on a call first), in its own look (public/assets/jobs.css: paper, ink and plum),
   naming none of the survey brands; only its privacy page names Damp Surveying Limited, as the law
   asks. Built by `scripts/jobs-site.js` (home, privacy, a page per hiring town with JobPosting markup,
   robots, sitemap, llms) into public/jobs, served on its own host by middleware.js, which shows it
