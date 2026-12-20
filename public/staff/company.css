@@ -203,3 +203,12 @@ a.pill{display:inline-flex;align-items:center;text-decoration:none}
 .pl-name{font-size:14px;color:var(--muted)}.pl-num{font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
 .pl-load .ps-bar{height:14px}
 .ps-seg.is-over{background:var(--warn)}
+
+/* BH's Recruits page (recruits.js): one outlined card per application. */
+.rc-card{display:flex;flex-direction:column;gap:10px;padding:16px;margin:8px 0;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.rc-card .c-l{display:flex;flex-direction:column;gap:4px}
+.rc-card .c-tag{align-self:flex-start}
+.rc-move,.rc-note{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rc-move select,.rc-move input,.rc-note input{font-size:16px;min-height:44px;flex:1 1 160px}
+.rc-card .btn--sm{min-height:44px}
+#rc-show{margin:8px 0 16px}

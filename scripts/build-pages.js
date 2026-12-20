@@ -47,6 +47,7 @@ import { writeTownPages, checkTowns } from './town-pages.js';
 import { writeProofingPages } from './proofing-pages.js';
 import { towns } from '../content/kent-towns.js';
 import { townDescription } from './seo-meta.js';
+import { writeJobsSite } from './jobs-site.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'public', 'areas');
@@ -246,6 +247,7 @@ async function main() {
   await writeAgentsPage(ROOT);
   await writeIndependencePages(ROOT);
   /* The booking trial copies the finished home pages, so it runs after them and before stamping. */
+  await writeJobsSite(ROOT);
   await writeTrialHomes(ROOT, HOME);
   const stamps = await stampAllPages();
   /* Each area and Kent town page's districts for the server (lib/area-findings.js), which cannot read content/areas at run time. */

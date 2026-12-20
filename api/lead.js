@@ -27,6 +27,7 @@ import { londonToday } from '../lib/pipeline.js';
 import { labFlag } from '../lib/availability.js';
 import { queuePartial } from '../lib/text-nudges.js';
 import { priceList } from '../content/prices.js';
+import { apply as applyRecruit } from '../lib/recruits.js';
 
 export const config = { runtime: 'nodejs' };
 
@@ -90,6 +91,14 @@ export default async function handler(req, res) {
      (lib/web-booking.js). Here rather than a new file: the plan allows twelve. */
   /* The booking form's survey step (public/assets/bf-need.js): the one price list, before any enquiry exists. */
   if (body.op === 'prices') { json(res, 200, { ok: true, prices: priceList() }); return; }
+  /* A surveyor's application from dampsurveyorjobs.co.uk (lib/recruits.js): its own table, never an enquiry. */
+  if (body.op === 'apply') {
+    try {
+      const out = await applyRecruit(body, hash);
+      json(res, out.errors ? 400 : 200, out.errors ? { ok: false, errors: out.errors } : { ok: true });
+    } catch (err) { console.error('application failed:', err.message); json(res, 500, { ok: false }); }
+    return;
+  }
   /* Where the booking form ended (lib/form-outcome.js): "Call me to arrange" tapped, told to the team at once. */
   if (body.op === 'outcome') {
     const what = body.what === 'call' ? 'call' : null;

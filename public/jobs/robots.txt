@@ -1,0 +1,7 @@
+# dampsurveyorjobs.co.uk
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /jobs/
+
+Sitemap: https://dampsurveyorjobs.co.uk/sitemap.xml

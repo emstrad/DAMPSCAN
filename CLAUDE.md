@@ -36,6 +36,14 @@ enforces the mechanical ones in CI.
   others' hosts. CoolRight's number moved to it (CoolRight has no number until it gets another). No
   reviews and no "Your survey page" tour until BH has its own (never another brand's). Its backup
   enquiry email goes where DampScan's does until BH has its own address.
+- **Damp Surveyor Jobs** (dampsurveyorjobs.co.uk, the owner, 20 Dec 2026): recruiting self-employed
+  damp surveyors, Bournemouth first, in its own look (public/assets/jobs.css: paper, ink and plum),
+  naming none of the survey brands; only its privacy page names Damp Surveying Limited, as the law
+  asks. Built by `scripts/jobs-site.js` (home, privacy, a page per hiring town with JobPosting markup,
+  robots, sitemap, llms) into public/jobs, served on its own host by middleware.js, which shows it
+  nothing of ours (and keeps the staff area off BH's host). Applications go through /api/lead op
+  apply into recruits (`lib/recruits.js`), one owners' alert (first name and district only), and are
+  worked on BH's Recruits tab (New, Contacted, Interview, Trial, Hired, Not going ahead with a reason).
 - **Verge Roofing** (vergeroofing.com) and **CoolRight** (coolright.co.uk):
   quoted trades, their own pipelines. Each business keeps its own workflow;
   never merge pipelines.
