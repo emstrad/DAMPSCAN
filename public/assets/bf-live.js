@@ -38,7 +38,7 @@
   var send = function (type, detail) { if (typeof track === 'function') track(type, detail); };
   var endpoint = typeof NOTIFY_ENDPOINT !== 'undefined' ? NOTIFY_ENDPOINT : '';
   var cfg = typeof DS_CFG !== 'undefined' ? DS_CFG : {};
-  var leadId = null, partial = null, converted = false, surveyed = null;
+  var leadId = null, partial = null, converted = false, surveyed = null, pending = null;
 
   /* Damp sites: the estate agent arranges access, so their details ride in the notes (Scheduling's agent line reads them). */
   function notes(d) {
@@ -105,7 +105,8 @@
     prices: function () { return post({ op: 'prices' }).then(function (x) { if (!x.prices) throw new Error('no prices'); return x.prices; }); },
     /* The enquiry, once they have said what is going on and which survey: alerts, email, the customer's thanks and the ads count. */
     submit: function (d) {
-      return post(payload(d, 'complete')).then(function (x) {
+      /* Kept, so the times, a pick, a call and the extras wait for the enquiry while the customer moves on. */
+      pending = post(payload(d, 'complete')).then(function (x) {
         if (x.status === 400) return { ok: false, errors: x.errors || {} };
         if (!x.ok || !x.id) return { ok: false };
         /* Back from the time step and Continue again updates the same enquiry: the backup email and the counts go once. */
@@ -116,30 +117,35 @@
         surveyed = post({ op: 'survey', leadId: leadId, sessionId: V.id, choice: { service: c.service, size: c.size, extras: c.extras } }).catch(function () {});
         return { ok: true };
       }, function () { if (partial) partial.rearm(); return { ok: false }; });
+      return pending;
     },
     /* days: two weeks first, so the earliest shows in a moment, then the full eight weeks behind it. */
     times: function (d, days) {
-      return Promise.resolve(surveyed).then(function () { return post({ op: 'times', leadId: leadId || d.leadId, sessionId: V.id, days: days || 56 }); }).then(function (x) {
+      return Promise.resolve(pending).then(function () { return surveyed; }).then(function () { return post({ op: 'times', leadId: leadId || d.leadId, sessionId: V.id, days: days || 56 }); }).then(function (x) {
         var slots = []; (x.days || []).forEach(function (dd) { (dd.times || []).forEach(function (t) { slots.push({ date: dd.date, time: t.time, ticket: t.ticket }); }); });
         return { slots: slots, instant: Boolean(x.instant), off: Boolean(x.off || x.held) };
       });
     },
     /* "Call me to arrange": the team told at once, with what they chose (lib/form-outcome.js). */
     call: function (d) {
+      return Promise.resolve(pending).then(function () { return live.callNow(d); });
+    },
+    callNow: function (d) {
       send('form_step', { step: 4 });
       email(d, 'UPDATE, wants a call to arrange a time', {});
       return post({ op: 'outcome', what: 'call', leadId: leadId || d.leadId, sessionId: V.id }).catch(function () {});
     },
     pick: function (d, s) {
-      return post({ op: 'pick', leadId: leadId || d.leadId, sessionId: V.id, date: s.date, time: s.time, ticket: s.ticket }).then(function (x) {
+      return Promise.resolve(pending).then(function () { return post({ op: 'pick', leadId: leadId || d.leadId, sessionId: V.id, date: s.date, time: s.time, ticket: s.ticket }).then(function (x) {
         if (!x.ok) return { ok: false, error: x.error || 'failed', said: x.said || null, page: x.page || null };
         send('form_step', { step: 4 });
         email(d, 'UPDATE, ' + (x.booked ? 'booked' : 'time asked for'), { Time: x.said || s.date + ' ' + s.time });
         return { ok: true, booked: Boolean(x.booked), page: x.page || null };
-      });
+      }); });
     },
     /* After the booking, all optional: photos, a note and a previous survey on the same enquiry (no second alert). */
-    extras: function (d) {
+    extras: function (d) { return Promise.resolve(pending).then(function () { return live.extrasNow(d); }); },
+    extrasNow: function (d) {
       var files = Array.prototype.slice.call(d.fileObjs || [], 0, 10), failed = [];
       return files.reduce(function (ch, f) { return ch.then(function () { return upload(f).then(function (p) { (d.uploaded = d.uploaded || []).push(p); }, function (e) {
         failed.push({ name: f.name, why: e && e.message || 'it did not finish sending' });

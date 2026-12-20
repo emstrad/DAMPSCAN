@@ -13,6 +13,8 @@
   var d = { issues: [], where: [], why: '', scope: '', beds: '', agent: null, pick: null, when: null, previous: false, notes: '', files: [] };
   var prices = null, stage = null, body = null, step = 1, backBtn = null;
   var card = $('book');
+  /* The price list comes with the page (scripts/book-form-damp.js), so step 2 never waits for it. */
+  try { prices = JSON.parse(card.getAttribute('data-prices') || 'null'); } catch (e) { prices = null; }
   var me = document.currentScript || {}, mode = (me.dataset && me.dataset.mode) || 'live';
   var api = global.BFAPI[mode === 'trial' ? 'trial' : 'live'];
   if (!card || !$('ht-next')) return;
@@ -187,21 +189,27 @@
     jump(); setTimeout(jump, 350);
   }
 
-  /* The enquiry goes the moment they choose a time (or, for an agent or outside our area, straight to done). */
+  /* The enquiry goes the moment they choose a time (or, for an agent or outside our area, straight to done).
+     The next step opens at once (the owner, 20 Dec 2026: "it can be instant"): the enquiry, its alerts and
+     its email finish behind it, and the times wait for it, never the customer. Refused, they are brought
+     back here with why. */
   var sending = false;
-  function submit(btn) {
-    if (sending) return; sending = true; var said = btn ? btn.textContent : ''; if (btn) { btn.disabled = true; btn.textContent = 'One moment...'; }
-    api.submit(d).then(function (r) {
+  function submit() {
+    if (sending) return; sending = true;
+    /* Not sure of the survey still goes on to the times (the owner, 21 Nov 2026); only an agent's buyer or outside our area skips them. */
+    var next = d.agent || d.outside ? 4 : 3;
+    var sent = api.submit(d);
+    go(next);
+    sent.then(function (r) {
       sending = false;
-      /* Not sure of the survey still goes on to the times (the owner, 21 Nov 2026); only an agent's buyer or outside our area skips them. */
-      if (r.ok) { go(d.agent || d.outside ? 4 : 3); return; }
-      if (btn) { btn.disabled = false; btn.textContent = said; }
+      if (r.ok) return;
+      if (step !== 2) go(2);
       /* Only a detail the first card shows sends them back there, marked; anything else is said here,
          so nobody is sent round in a loop with nothing to fix (17 Nov 2026). */
       var f = { firstName: 'f-name', email: 'f-email', postcode: 'f-postcode', phone: 'f-phone' }, keys = Object.keys(r.errors || {});
       if (keys.length && keys.every(function (k) { return f[k]; })) { close(); keys.forEach(function (k) { mark($(f[k]), true); }); return; }
       var say = keys.length ? r.errors[keys[0]] : 'That didn\'t send. Please try again, or call us.';
-      if (btn && btn.parentNode) { var old = btn.parentNode.querySelector('.ht-senderr'); if (old) old.remove(); var p = el('p', 'ht-sub ht-senderr', say); p.setAttribute('role', 'alert'); btn.parentNode.insertBefore(p, btn.nextSibling); }
+      if (body) { var old = body.querySelector('.ht-senderr'); if (old) old.remove(); var p = el('p', 'ht-sub ht-senderr', say); p.setAttribute('role', 'alert'); body.insertBefore(p, body.firstChild); }
       else global.alert(say);
     });
   }

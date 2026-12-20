@@ -5,6 +5,10 @@
  * public/assets/bf.js. The ids are load bearing: bf.js reads them.
  */
 import { SURVEY_BRANDS, SURVEY_SITES } from '../lib/survey-brands.js';
+import { priceList } from '../content/prices.js';
+/* The price list in the page itself, so step 2 draws the moment the card grows (the owner, 20 Dec 2026:
+   it waited on a server call for a list that only changes with a build). */
+const PRICES = JSON.stringify(priceList()).replace(/&/g, '&amp;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const ARROW = '<svg class="arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>';
 const HEAD = Object.fromEntries(SURVEY_SITES.map((s) => [SURVEY_BRANDS[s].build, SURVEY_BRANDS[s].form]));
 
@@ -14,7 +18,7 @@ const HEAD = Object.fromEntries(SURVEY_SITES.map((s) => [SURVEY_BRANDS[s].build,
 export function dampForm(site) {
   const [h, sub] = HEAD[site] || HEAD.dampscan;
   const brand = site === 'ati' ? ' is-brand' : '';
-  return `    <div class="book-card${brand}" id="book">
+  return `    <div class="book-card${brand}" id="book" data-prices='${PRICES}'>
       <div class="book-body">
       <div class="book-head">
           <h2>${h}</h2>

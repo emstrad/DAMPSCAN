@@ -76,3 +76,13 @@ test('a Maidstone customer is offered Kent surveyors; a London one gets Tom firs
   log('Lee picked Monday 3pm: held for', held.s, held.d, held.t, '(a request for the team to confirm)');
   assert.deepEqual(held, { d: MON, t: '15:00', s: 'tom' });
 });
+
+test('a survey company\'s own customers only get its own surveyors\' times (a BH enquiry was offered Kent\'s)', async () => {
+  const { patchesOnly, mayGo } = await import('../lib/patches.js');
+  assert.deepEqual([...patchesOnly('BH8 8AA', ['bh'])], ['bournemouth']);
+  assert.ok(!mayGo('ben', 'BH8 8AA', ['bh']) && !mayGo('tom', 'BH8 8AA', ['bh']));
+  assert.ok(!mayGo('ben', 'ME19 4AA', ['bh']), 'its own site, whatever the postcode');
+  assert.ok(!mayGo('ronnie', 'BH8 8AA', ['dampscan', 'ati-london']), 'its patch, whichever site');
+  assert.equal(patchesOnly('ME19 4AA', ['dampscan', 'ati-london']), null);
+  assert.ok(mayGo('tom', 'ME19 4AA', ['dampscan']), 'ATi and DampScan keep anyone, patch first');
+});
