@@ -36,6 +36,14 @@ enforces the mechanical ones in CI.
   others' hosts. CoolRight's number moved to it (CoolRight has no number until it gets another). No
   reviews and no "Your survey page" tour until BH has its own (never another brand's). Its backup
   enquiry email goes where DampScan's does until BH has its own address.
+  BH's payouts (`lib/payouts.js`, the owner, 20 Dec 2026, his Option B: straight to the people): once a
+  BH customer has paid in full, the hourly run sends the surveyor's fee (self-employed), then Scott's
+  and Tom's halves of what is left after card fees and the 20% tax pot, each to their own Stripe account
+  (Stripe Connect, Express), every transfer funded from the customer's own card payment so nothing is
+  sent before it came in; money paid by bank and anyone not set up is recorded to pay by hand with why,
+  one alert; each survey paid out once (payout_transfers), a line in its history. People set up their
+  account from a link the owners send from BH's Company, Payouts tab. Off until BH_PAYOUTS=on and
+  Connect is enabled on the Stripe account. The tax pot stays in the company.
 - **Damp Surveyor Jobs** (dampsurveyorjobs.co.uk, the owner, 20 Dec 2026): recruiting self-employed
   damp surveyors, Bournemouth first, in its own look (public/assets/jobs.css: paper, ink and plum),
   naming none of the survey brands; only its privacy page names Damp Surveying Limited, as the law
