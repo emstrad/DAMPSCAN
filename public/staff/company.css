@@ -212,3 +212,5 @@ a.pill{display:inline-flex;align-items:center;text-decoration:none}
 .rc-move select,.rc-move input,.rc-note input{font-size:16px;min-height:44px;flex:1 1 160px}
 .rc-card .btn--sm{min-height:44px}
 #rc-show{margin:8px 0 16px}
+/* Fields on the Recruits and Payouts forms, dark like every staff field. */
+.rc-move select,.rc-move input,.rc-note input{box-sizing:border-box;padding:0 12px;border-radius:12px;border:1px solid var(--line-strong);background:var(--navy-2);color:var(--text);font:inherit;font-size:16px;color-scheme:dark}

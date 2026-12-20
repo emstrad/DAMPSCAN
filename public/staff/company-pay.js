@@ -27,6 +27,8 @@
   var via = function (v, long) { return node('span', 'pay-via is-' + String(v || '').toLowerCase(), long ? LONG[v] || v : v); };
 
   async function load() {
+    /* BH's Company has no Pay tab (company-bh.js takes it off): nothing to load into. */
+    if (!el('state')) return;
     var r = RANGES.filter(function (x) { return x[0] === state.range; })[0][2]();
     var q = [r[0] ? 'from=' + r[0] : '', r[1] ? 'to=' + r[1] : '', state.book === 'old' ? 'book=old' : ''].filter(Boolean).join('&');
     try { state.data = await U.get('/api/admin/pay' + (q ? '?' + q : '')); }

@@ -2351,3 +2351,26 @@ create table if not exists recruits (
   ip_hash       text
 );
 create index if not exists recruits_stage_idx on recruits (stage, created_at desc);
+
+-- BH Damp Survey's payouts through Stripe Connect (the owner, 20 Dec 2026, lib/payouts.js): each
+-- person's own Stripe account (surveyors, Scott and Tom), and every amount sent on a BH survey once it
+-- is paid in full, or left to pay by hand with why. Never edited: a failed send is a new row.
+create table if not exists payout_accounts (
+  person         text primary key,
+  stripe_account text not null,
+  ready          boolean not null default false,
+  updated_at     timestamptz not null default now()
+);
+create table if not exists payout_transfers (
+  id          bigserial primary key,
+  created_at  timestamptz not null default now(),
+  job_id      bigint not null references jobs (id) on delete cascade,
+  person      text not null,
+  pence       integer not null check (pence > 0),
+  source      text,
+  transfer_id text,
+  status      text not null check (status in ('sent', 'by_hand', 'failed')),
+  why         text
+);
+create unique index if not exists payout_transfers_sent_uq on payout_transfers (job_id, person, coalesce(source, '')) where status = 'sent';
+create index if not exists payout_transfers_job_idx on payout_transfers (job_id);
