@@ -31,11 +31,11 @@ test('a problem page carries FAQ and breadcrumb schema and links to services and
 test('every page is in its brand\'s sitemap, and no damp problem duplicates a service page', async () => {
   for (const [path, list] of [['problems', problems], ['seasonal', seasonal]]) {
     for (const p of list) {
-      const file = { dampscan: 'sitemap.xml', ati: 'sitemap-london.xml', roofing: 'sitemap-roofing.xml', ac: 'sitemap-ac.xml' }[p.site];
+      const file = { dampscan: 'sitemap.xml', ati: 'sitemap-london.xml', bh: 'sitemap-bh.xml', roofing: 'sitemap-roofing.xml', ac: 'sitemap-ac.xml' }[p.site];
       assert.match(await read(file), new RegExp(`/${path}/${p.slug}</loc>`));
     }
   }
-  assert.equal(problems.filter((p) => p.site === 'dampscan' || p.site === 'ati').length, 0);
+  assert.equal(problems.filter((p) => p.site === 'dampscan' || p.site === 'ati' || p.site === 'bh').length, 0);
 });
 
 test('the feature follows the month, and every month a brand features points somewhere real', async () => {

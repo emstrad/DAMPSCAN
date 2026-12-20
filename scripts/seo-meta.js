@@ -44,6 +44,11 @@ const TITLES = {
     `Damp Survey in ${n} | Independent, Next-Day Report | ATi Damp Survey`,
     `Independent Damp Survey in ${n} | ATi Damp Survey`,
     `Damp Survey in ${n} | ATi Damp Survey`
+  ],
+  bh: (n) => [
+    `Damp Surveys in ${n}, Dorset | Independent | BH Damp Survey`,
+    `Damp Surveys in ${n} | Independent | BH Damp Survey`,
+    `Damp Surveys in ${n} | BH Damp Survey`
   ]
 };
 
@@ -59,7 +64,8 @@ export function areaTitle(area) {
 
 const LEADS = {
   dampscan: (n) => `Damp and mould surveys across ${n} by an independent Kent surveyor. No treatment sold, report the next day.`,
-  ati: (n) => `Independent damp and mould survey in ${n}. We sell no treatment, so no hard sell. Next-day written report.`
+  ati: (n) => `Independent damp and mould survey in ${n}. We sell no treatment, so no hard sell. Next-day written report.`,
+  bh: (n) => `Independent damp and mould surveys in ${n}. Survey and report only, no treatment sold, so nothing to push.`
 };
 
 /**

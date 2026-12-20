@@ -26,7 +26,7 @@ import { rewrite, next } from '@vercel/edge';
 
 export const config = {
   matcher: [
-    '/', '/index.html', '/london.html', '/roofing.html', '/ac.html',
+    '/', '/index.html', '/london.html', '/roofing.html', '/ac.html', '/bh.html',
     '/robots.txt', '/sitemap.xml', '/llms.txt',
     '/damp-survey', '/damp-survey/', '/damp-survey/:slug',
     '/damp-proofing', '/damp-proofing/', '/damp-proofing/:slug',
@@ -43,24 +43,31 @@ export const config = {
     '/areas/:path*', '/hubs/:path*', '/service-pages/:path*', '/guide-pages/:path*',
     '/proofing-pages/:path*', '/seasonal-pages/:path*', '/pricing/:path*',
     '/robots-london.txt', '/sitemap-london.xml', '/llms-london.txt',
+    '/robots-bh.txt', '/sitemap-bh.xml', '/llms-bh.txt',
     '/m/:token', '/a/:token', '/t/:token'
   ]
 };
 
-/* The two damp brands never lead to each other (the owner's choice, 6 Nov
-   2026): on either host, the other's raw files are simply not there, rather
-   than redirected across, which would itself show the link. */
-const OTHER_DAMP = { dampscan: 'ati', ati: 'dampscan' };
-const ROOT_FILES = { ati: ['/london.html', '/robots-london.txt', '/sitemap-london.xml', '/llms-london.txt'], dampscan: [] };
+/* The damp brands never lead to each other (the owner's choice, 6 Nov 2026;
+   BH Damp Survey the third, 20 Dec 2026): on each host, the others' raw files
+   are simply not there, rather than redirected across, which would itself
+   show the link. */
+const DAMP_KEYS = ['dampscan', 'ati', 'bh'];
+const OTHER_DAMP = Object.fromEntries(DAMP_KEYS.map((k) => [k, DAMP_KEYS.filter((o) => o !== k)]));
+const ROOT_FILES = {
+  ati: ['/london.html', '/robots-london.txt', '/sitemap-london.xml', '/llms-london.txt'],
+  bh: ['/bh.html', '/robots-bh.txt', '/sitemap-bh.xml', '/llms-bh.txt'],
+  dampscan: []
+};
 function otherBrandsFile(key, path) {
-  const other = OTHER_DAMP[key];
-  if (!other) return false;
-  if (ROOT_FILES[other].includes(path)) return true;
-  if (path === `/pricing/${other}.html`) return true;
-  return new RegExp(`^/(areas|hubs|service-pages|guide-pages|proofing-pages|seasonal-pages)/${other}(/|$)`).test(path);
+  const others = OTHER_DAMP[key];
+  if (!others) return false;
+  return others.some((other) => ROOT_FILES[other].includes(path) || path === `/pricing/${other}.html`
+    || new RegExp(`^/(areas|hubs|service-pages|guide-pages|proofing-pages|seasonal-pages)/${other}(/|$)`).test(path));
 }
 
 const LONDON_HOST = /^(www\.)?atidampsurvey\.co\.uk$/i;
+const BH_HOST = /^(www\.)?bhdampsurvey\.co\.uk$/i;
 const KENT_HOST = /^(www\.)?dampscan\.co\.uk$/i;
 
 /**
@@ -90,6 +97,16 @@ const SITES = {
       '/robots.txt': '/robots-london.txt',
       '/sitemap.xml': '/sitemap-london.xml',
       '/llms.txt': '/llms-london.txt'
+    }
+  },
+  bh: {
+    origin: 'https://bhdampsurvey.co.uk',
+    areas: '/damp-survey',
+    files: {
+      '/': '/bh.html',
+      '/robots.txt': '/robots-bh.txt',
+      '/sitemap.xml': '/sitemap-bh.xml',
+      '/llms.txt': '/llms-bh.txt'
     }
   },
   /* `home` is load bearing rather than documentation: public/index.html is
@@ -126,6 +143,7 @@ const SITES = {
 const HOSTS = [
   [LONDON_HOST, 'ati'],
   [KENT_HOST, 'dampscan'],
+  [BH_HOST, 'bh'],
   [/^(www\.)?vergeroofing\.com$/i, 'roofing'],
   [/^(www\.)?coolright\.co\.uk$/i, 'ac']
 ];
@@ -137,6 +155,7 @@ const HOSTS = [
    domain and a roofing visitor can be handed the ATi one. */
 const HOME_FILES = {
   '/london.html': 'ati',
+  '/bh.html': 'bh',
   '/roofing.html': 'roofing',
   '/ac.html': 'ac'
 };
@@ -217,7 +236,7 @@ export default function middleware(request) {
     /* A brand that quotes every job has no pricing page. Falling through is
        right: nothing serves it and the 404 is honest. */
     if (key === 'roofing') return next();
-    return rewrite(new URL(london ? '/pricing/ati.html' : '/pricing/dampscan.html', request.url));
+    return rewrite(new URL(`/pricing/${OTHER_DAMP[key] ? key : 'dampscan'}.html`, request.url));
   }
 
   /* ATi's page for estate agents (scripts/agents-page.js); DampScan has none yet, so its 404 is honest. */

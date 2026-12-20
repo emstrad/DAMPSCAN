@@ -54,7 +54,8 @@ after(async () => { if (browser) await browser.close(); if (server) server.close
 
 /* Each kind of page the form is on, for both brands (the home page grows across its hero; the rest from the side column). */
 const PAGES = [['ATi home', '/london.html'], ['ATi prices', '/pricing/ati.html'], ['ATi service', '/service-pages/ati/damp-surveys.html'], ['ATi area', '/areas/ati/woolwich.html'],
-  ['DampScan home', '/index.html'], ['DampScan prices', '/pricing/dampscan.html'], ['DampScan service', '/service-pages/dampscan/damp-surveys.html'], ['DampScan area', '/areas/dampscan/aylesford.html']];
+  ['DampScan home', '/index.html'], ['DampScan prices', '/pricing/dampscan.html'], ['DampScan service', '/service-pages/dampscan/damp-surveys.html'], ['DampScan area', '/areas/dampscan/aylesford.html'],
+  ['BH home', '/bh.html'], ['BH prices', '/pricing/bh.html'], ['BH area', '/areas/bh/poole.html']];
 const SIZES = [['desktop', 1280, 800], ['phone', 390, 844]];
 /* The widths the customer reported, on the page he used. */
 const WIDE = [['ATi prices', '/pricing/ati.html', 1440], ['ATi service', '/service-pages/ati/damp-surveys.html', 1920]];

@@ -1,0 +1,19 @@
+# bhdampsurvey.co.uk
+#
+# One group only, deliberately: a named group makes that crawler ignore this
+# one. The AI crawlers are allowed on purpose, being readable by them is the
+# point. Served at /robots.txt on the BH host by middleware.js.
+
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /staff
+Disallow: /staff/
+# Pages are served at their tidy paths; the folders the files sit in are not.
+Disallow: /areas/
+Disallow: /service-pages/
+Disallow: /guide-pages/
+Disallow: /problem-pages/
+Disallow: /seasonal-pages/
+
+Sitemap: https://bhdampsurvey.co.uk/sitemap.xml

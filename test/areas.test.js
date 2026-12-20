@@ -176,15 +176,19 @@ test('the two sites never say the same thing about the same service', async () =
     // A subject only one site sells cannot duplicate anything. It is the shared
     // subjects that have to be two genuinely different documents.
     if (pair.length === 1) continue;
-    assert.equal(pair.length, 2, `${slug} appears more than twice`);
-    const [a, b] = pair;
-    assert.notEqual(a.intro, b.intro, `${slug}: the two intros are identical`);
-    assert.notEqual(a.h1, b.h1, `${slug}: the two headings are identical`);
-
+    /* Once a site each (BH Damp Survey the third damp brand, 20 Dec 2026), and every pair different. */
+    assert.equal(new Set(pair.map((s) => s.site)).size, pair.length, `${slug} appears twice on one site`);
     const sentences = (s) => s.sections.flatMap((sec) => sec.paras).join(' ')
       .split(/(?<=\.)\s+/).map((t) => t.trim()).filter((t) => t.split(/\s+/).length > 8);
-    const shared = sentences(a).filter((t) => sentences(b).includes(t));
-    assert.deepEqual(shared, [], `${slug}: shared sentences between the two sites`);
+    for (let i = 0; i < pair.length; i += 1) {
+      for (let j = i + 1; j < pair.length; j += 1) {
+        const [a, b] = [pair[i], pair[j]];
+        assert.notEqual(a.intro, b.intro, `${slug}: the intros on ${a.site} and ${b.site} are identical`);
+        assert.notEqual(a.h1, b.h1, `${slug}: the headings on ${a.site} and ${b.site} are identical`);
+        const shared = sentences(a).filter((t) => sentences(b).includes(t));
+        assert.deepEqual(shared, [], `${slug}: shared sentences between ${a.site} and ${b.site}`);
+      }
+    }
   }
 });
 

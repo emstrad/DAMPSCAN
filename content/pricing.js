@@ -14,6 +14,7 @@
  * exist to argue against.
  */
 import { SIZES, pounds } from './prices.js';
+import { bh } from './pricing-bh.js';
 
 /* The figures come from the one price list (content/prices.js). */
 const at = (key) => SIZES.find((x) => x.key === key);
@@ -227,4 +228,4 @@ const dampscan = {
   ]
 };
 
-export const pricing = { ati, dampscan };
+export const pricing = { ati, dampscan, bh };

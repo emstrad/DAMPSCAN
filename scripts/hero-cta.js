@@ -4,7 +4,7 @@
  * the price list as that changes. The quoted trades get the button only.
  */
 export function heroCta(site) {
-  const damp = site === 'dampscan' || site === 'ati';
+  const damp = site === 'dampscan' || site === 'ati' || site === 'bh';
   const label = site === 'ati' ? 'Request a survey' : damp ? 'Book a survey' : 'Get a free quote';
   return `<p class="hero-cta"><a class="btn btn--primary" href="#book">${label}</a>${damp ? '\n      <span class="hero-price">Fixed-price surveys from £215, report included</span>' : ''}</p>`;
 }
