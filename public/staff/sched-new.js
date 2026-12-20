@@ -11,7 +11,7 @@
   function iso(n) { var d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString('en-CA', { timeZone: 'Europe/London' }); }
 
   var same = null;
-  el('newc-open').addEventListener('click', function () { el('newc-form').reset(); el('newc-note').textContent = ''; el('newc-open-same').hidden = true; same = null; force = false; if (global.DSAREA && global.DSAREA.area === 'bh') el('nc-site').value = 'bh'; dlg.showModal(); el('nc-name').focus(); });
+  el('newc-open').addEventListener('click', function () { el('newc-form').reset(); el('newc-note').textContent = ''; el('newc-open-same').hidden = true; same = null; force = false; if (global.DSAREA && global.DSSURVEY.own(global.DSAREA.area)) el('nc-site').value = global.DSSURVEY.sites(global.DSAREA.area)[0]; dlg.showModal(); el('nc-name').focus(); });
   /* Phone boxes take only digits, spaces and a leading +. */
   el('nc-phone').addEventListener('input', function () { var v = this.value.replace(/[^\d\s+]/g, ''); this.value = v.charAt(0) + v.slice(1).replace(/\+/g, ''); });
   /* Already on the board: their own card, rather than a second one. */

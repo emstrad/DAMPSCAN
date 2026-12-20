@@ -17,11 +17,11 @@
   var A = global.DSAREA;
   if (!U || !A) return;
   var header = document.querySelector('header.top');
-  var AREA_OF = { dampscan: 'damp', 'ati-london': 'damp', bh: 'bh', roofing: 'roofing', ac: 'ac' };
-  var SURVEY = function (a) { return a === 'damp' || a === 'bh'; };
+  var AREA_OF = global.DSSURVEY.map('business', { roofing: 'roofing', ac: 'ac' });
+  var SURVEY = global.DSSURVEY.is;
   /* The survey business this page is in, else ATi and DampScan: where New survey, Texts and Scheduling go. */
-  var HERE = A.area === 'bh' ? 'bh' : 'damp';
-  var SHORT = { dampscan: 'DampScan', 'ati-london': 'ATi', bh: 'BH', roofing: 'Verge', ac: 'CoolRight' };
+  var HERE = global.DSSURVEY.here();
+  var SHORT = global.DSSURVEY.map('short', { roofing: 'Verge', ac: 'CoolRight' });
 
   /* ---------- the page-view count ---------- */
   (function beacon() {

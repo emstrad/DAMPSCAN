@@ -6,6 +6,8 @@
  */
 import { formSubmitUrl, leadEmailFor } from '../lib/lead-email.js';
 import { BRANDS } from '../lib/brands.js';
+import { KIT_SITES, SURVEY_BRANDS } from '../lib/survey-brands.js';
+import { kitSite } from './kit-site.js';
 
 export const SITES = {
   dampscan: {
@@ -121,62 +123,9 @@ export const SITES = {
       dataLayerEvent: 'ati-damp'
     }
   },
-  /* BH Damp Survey, Bournemouth (the owner, 20 Dec 2026): DampScan's template in its own colours and
-     mark, never naming or linking either other damp brand. CoolRight's number moved here (the owner). */
-  bh: {
-    key: 'bh',
-    code: 's3',
-    brand: 'BH Damp Survey',
-    origin: 'https://bhdampsurvey.co.uk',
-    logo: '/assets/bh-logo.svg',
-    phone: '+442034324559',
-    phoneLabel: '020 3432 4559',
-    /* No email yet (the owner: it will get sorted). Contact opens the form. */
-    email: null,
-    schemaType: 'LocalBusiness',
-    served: 'Bournemouth, Poole and Dorset',
-    areasServed: ['Bournemouth', 'Poole', 'Christchurch', 'Dorset', 'New Forest'],
-    strap: 'Independent damp, mould and timber surveys across Bournemouth, Poole and Dorset',
-    locality: 'Bournemouth, Dorset',
-    legal: 'BH Damp Survey is a trading name of Damp Surveying Limited. Registered in England and Wales, company number 17574155.',
-    surveyMateSlug: null,
-    barLabel: 'Book a survey',
-    areasPath: '/damp-survey',
-    sitemapFile: 'sitemap-bh.xml',
-    ctaLabel: 'Book a Survey',
-    headBg: 'rgba(11,33,37,.88)',
-    headSolid: '#0b2125',
-    lockup: '<span class="logo"><img src="/assets/bh-logo.svg" alt="" width="34" height="34" /><span class="logo-type"><span class="logo-word"><span class="scan">BH</span> Damp Survey</span><span class="logo-tag">Bournemouth, Poole &amp; Dorset</span></span></span>',
-    nav: [
-      { label: 'Services', href: '/services' },
-      { label: 'Prices', href: '/pricing' },
-      { label: 'Areas', href: '/damp-survey' },
-      { label: 'Guides', href: '/guides' },
-      { label: 'FAQs', href: 'FAQ' },
-      { label: 'How It Works', href: '/#how', extra: true },
-      { label: 'What you get', href: '/#reviews', extra: true },
-      { label: 'Landlords', href: '/#landlords', extra: true }
-    ],
-    footerLinks: [
-      { href: '/services', label: 'Services' },
-      { href: '/damp-survey', label: 'Areas' },
-      { href: '/guides', label: 'Guides' },
-      { href: '/pricing', label: 'Prices' },
-      { href: '/seasonal', label: 'Seasonal advice' },
-      { href: '/our-independence', label: 'Our independence' }
-    ],
-    /* The Business Profile share link, once it is issued. */
-    profileUrl: null,
-    og: null,
-    book: {
-      sessionKey: 'bh-damp-session',
-      attrKey: 'bh-damp-attr',
-      /* The server sends the backup email (lib/lead-email.js): no address in the page. */
-      notify: '',
-      subjectPrefix: leadEmailFor('bh').subjectPrefix,
-      dataLayerEvent: 'bh-damp'
-    }
-  },
+  /* Every survey company after ATi and DampScan (BH Damp Survey first, the owner, 20 Dec 2026), from
+     lib/survey-brands.js: DampScan's template in its own colours and mark (kitSite below). */
+  ...Object.fromEntries(KIT_SITES.map((k) => [SURVEY_BRANDS[k].build, kitSite(k)])),
   /* Verge Roofing. A different business from the two damp brands, sharing this
      repo for the generators and nothing else: its own domain, its own Business
      Profile, its own Ads account, and no link to or from either damp site.

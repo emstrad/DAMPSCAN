@@ -14,7 +14,7 @@
 
   /* Paid customers sent back to Google Ads (lib/ads-conversions.js): when Google last came for each
      brand's file, how many are in it, and the address to give it once. Owners only, like the page. */
-  var BRAND = { 'ati-london': 'ATi', dampscan: 'DampScan', bh: 'BH' };
+  var BRAND = global.DSSURVEY.map('short');
   function feedFold(feeds) {
     var d = document.createElement('details'); d.className = 'pay-surveys';
     var seen = feeds.filter(function (f) { return f.lastFetched; });
@@ -73,7 +73,7 @@
     var tile = function (into, label, value, sub, cls) { var t = node('div', 'mn-tile' + (cls ? ' ' + cls : '')); t.appendChild(node('small', null, label)); t.appendChild(node('b', null, value)); if (sub) t.appendChild(node('span', null, sub)); into.appendChild(t); };
 
     /* Google Ads, with the period picked by pill: this month, last month, the year. BH runs no Ads (yet). */
-    if (!(global.DSAREA && global.DSAREA.area === 'bh')) {
+    if (!(global.DSAREA && global.DSSURVEY.own(global.DSAREA.area))) {
       var ads = sec('Google Ads');
       var pills = node('div', 'c-seg'), body = node('div');
       ads.appendChild(pills); ads.appendChild(body);

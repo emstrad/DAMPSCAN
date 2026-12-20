@@ -10,6 +10,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
+import { SURVEY_BRANDS, SURVEY_SITES } from '../lib/survey-brands.js';
 
 /* /assets is cached for a year and the site's own stamps cover only scripts and
    styles, so each screen carries its own content hash: a new screen is seen at
@@ -27,7 +28,7 @@ const SUBS = ['Tap Pay with Apple Pay. You\'re booked.', 'Plans changed? Pick a 
   'On the day, see when your surveyor is on the way.', 'Paid in full? Your report opens right here.', 'Got a quote for the work? Send it. We\'ll check it, free.'];
 /* The top of an iPhone above each screen, in the page's own colour (ATi light, DampScan dark):
    the time, the Dynamic Island, signal, wifi and battery. */
-const BAR = { ati: '#f5f5f3;--yp-ink:#11213c', dampscan: '#0c1a2b;--yp-ink:#f5f8fc', bh: '#0b2125;--yp-ink:#f3efe6' };
+const BAR = Object.fromEntries(SURVEY_SITES.map((s) => [SURVEY_BRANDS[s].build, SURVEY_BRANDS[s].tourBar]));
 const STATUS = '<div class="yp-status"><b>9:41</b><i class="yp-island"></i><span class="yp-icons">'
   + '<svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>'
   + '<svg viewBox="0 0 16 12"><path d="M8 2.6c2.3 0 4.4.9 6 2.4l1.2-1.3A10.5 10.5 0 0 0 8 .8C5.2.8 2.7 1.9.8 3.7L2 5c1.6-1.5 3.7-2.4 6-2.4zm0 3.6c1.3 0 2.5.5 3.4 1.3l1.2-1.3A6.6 6.6 0 0 0 8 4.4c-1.8 0-3.4.7-4.6 1.8l1.2 1.3c.9-.8 2.1-1.3 3.4-1.3zM8 9.8l2.1-2.2A3 3 0 0 0 8 6.8a3 3 0 0 0-2.1.8z"/></svg>'

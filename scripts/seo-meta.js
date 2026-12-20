@@ -16,6 +16,7 @@
  */
 import { reviews } from '../content/reviews/index.js';
 import { MIN_REVIEWS } from '../lib/google-reviews.js';
+import { SURVEY_BRANDS, KIT_SITES } from '../lib/survey-brands.js';
 
 export const TITLE_MAX = 60;
 export const DESC_MAX = 155;
@@ -45,11 +46,12 @@ const TITLES = {
     `Independent Damp Survey in ${n} | ATi Damp Survey`,
     `Damp Survey in ${n} | ATi Damp Survey`
   ],
-  bh: (n) => [
-    `Damp Surveys in ${n}, Dorset | Independent | BH Damp Survey`,
-    `Damp Surveys in ${n} | Independent | BH Damp Survey`,
-    `Damp Surveys in ${n} | BH Damp Survey`
-  ]
+  /* Every survey company after ATi and DampScan, from its registry entry (seo.region). */
+  ...Object.fromEntries(KIT_SITES.map((s) => { const b = SURVEY_BRANDS[s]; return [b.build, (n) => [
+    `Damp Surveys in ${n}, ${b.seo.region} | Independent | ${b.name}`,
+    `Damp Surveys in ${n} | Independent | ${b.name}`,
+    `Damp Surveys in ${n} | ${b.name}`
+  ]]; }))
 };
 
 /* First candidate that fits wins. Neither brand sells damp proofing, so a
@@ -65,7 +67,7 @@ export function areaTitle(area) {
 const LEADS = {
   dampscan: (n) => `Damp and mould surveys across ${n} by an independent Kent surveyor. No treatment sold, report the next day.`,
   ati: (n) => `Independent damp and mould survey in ${n}. We sell no treatment, so no hard sell. Next-day written report.`,
-  bh: (n) => `Independent damp and mould surveys in ${n}. Survey and report only, no treatment sold, so nothing to push.`
+  ...Object.fromEntries(KIT_SITES.map((s) => [SURVEY_BRANDS[s].build, (n) => `Independent damp and mould surveys in ${n}. ${SURVEY_BRANDS[s].seo.lead}`]))
 };
 
 /**

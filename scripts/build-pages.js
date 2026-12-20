@@ -48,6 +48,8 @@ import { writeProofingPages } from './proofing-pages.js';
 import { towns } from '../content/kent-towns.js';
 import { townDescription } from './seo-meta.js';
 import { writeJobsSite } from './jobs-site.js';
+import { writeBrandKit } from './brand-kit.js';
+import { SURVEY_BRANDS, SURVEY_SITES } from '../lib/survey-brands.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'public', 'areas');
@@ -57,7 +59,8 @@ const GUIDES_OUT = join(ROOT, 'public', 'guide-pages');
 
 /* The two hand written home pages. Generated blocks are written into them
    between markers: see home-links.js for why the area links matter. */
-const HOME = { dampscan: 'public/index.html', ati: 'public/london.html', bh: 'public/bh.html' };
+/* Each brand's home page, from lib/survey-brands.js (files.home). */
+const HOME = Object.fromEntries(SURVEY_SITES.map((s) => [SURVEY_BRANDS[s].build, `public${SURVEY_BRANDS[s].files.home}`]));
 
 /* The booking form on the two home pages. It lived there as hand written markup
    and every other page generated its own from scripts/book-form.js, which is two
@@ -137,6 +140,8 @@ async function stampAllPages() {
 }
 
 async function main() {
+  /* Each company's colours and staff menu first, so the asset stamps see them. */
+  await writeBrandKit(ROOT);
   const seen = new Set();
   const failures = [];
 

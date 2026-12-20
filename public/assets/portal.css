@@ -161,12 +161,14 @@ a { color:var(--link); }
 /* The online pay button: black like Apple's own, white on the dark brand. */
 .pt-btn.pay { background:#000; color:#fff; }
 :root[data-site="s1"] .pt-btn.pay { background:#fff; color:#0c1a2b; }
-/* BH Damp Survey: deep sea teal with sand (20 Dec 2026). */
+/* brand-kit:start (scripts/brand-kit.js writes this from lib/survey-brands.js) */
+/* BH Damp Survey. */
 :root[data-site="s3"] { --bg:#0b2125; --bg-2:#081a1d; --card:#11303a; --card-2:#0e2a30; --line:rgba(255,255,255,.08); --line-strong:rgba(255,255,255,.16);
   --accent:#e8b85c; --accent-hi:#f2cd85; --accent-soft:rgba(232,184,92,.14); --text:#f3efe6; --muted:#b4c7c4; --muted-2:#86a3a0; --on-accent:#0e2a2e;
   --good:#52d39a; --good-soft:rgba(82,211,154,.13); --warn:#f0b867; --warn-soft:rgba(240,184,103,.12); --bad:#f0a08b; --bad-soft:rgba(240,160,139,.12);
   --link:var(--accent-hi); --shadow:0 1px 0 rgba(255,255,255,.04) inset,0 12px 30px -16px rgba(0,0,0,.8); color-scheme:dark; }
 :root[data-site="s3"] .pt-btn.pay { background:#fff; color:#0b2125; }
+/* brand-kit:end */
 .pt-secure { display:flex; align-items:center; justify-content:center; gap:6px; font-size:.72rem; color:var(--muted-2); text-align:center; }
 .pt-ring { width:64px; height:64px; border-radius:50%; border:4px solid var(--line-strong); border-top-color:var(--accent); animation:pt-spin .9s linear infinite; }
 .pt-cross { width:64px; height:64px; border-radius:50%; background:var(--bad-soft); color:var(--bad); display:grid; place-items:center; font-size:1.6rem; font-weight:800; animation:pt-pop var(--slow) var(--spring); }

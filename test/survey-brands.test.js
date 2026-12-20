@@ -34,9 +34,26 @@ test('no file lists the damp brands itself: it reads lib/survey-brands.js', asyn
   assert.deepEqual(bad, []);
 });
 
+test('no code names a survey company after ATi and DampScan itself: it reads the registry', async () => {
+  const { KIT_SITES, SURVEY_BRANDS } = await import('../lib/survey-brands.js');
+  const keys = [...new Set(KIT_SITES.flatMap((k) => [k, SURVEY_BRANDS[k].build]))];
+  const hosts = KIT_SITES.map((k) => SURVEY_BRANDS[k].host);
+  const bad = [];
+  const skip = (f) => f === 'lib/survey-brands.js' || f.startsWith('lib/generated/') || f === 'scripts/new-company.js';
+  for (const f of [...await files('lib'), ...await files('api'), ...await files('scripts'), ...await files('public/staff'), 'middleware.js']) {
+    if (skip(f)) continue;
+    /* The registry block brand-kit.js writes into area.js is the registry itself. */
+    const s = (await readFile(new URL(`../${f}`, import.meta.url), 'utf8')).replace(/brand-kit:start[\s\S]*?brand-kit:end/g, '');
+    for (const k of keys) if (new RegExp(`'${k}'|"${k}"|[{,]\\s*${k}:\\s`).test(s)) bad.push(`${f}: ${k}`);
+    for (const h of hosts) if (s.includes(h)) bad.push(`${f}: ${h}`);
+  }
+  assert.deepEqual(bad, []);
+});
+
 test('the brands and businesses', () => {
-  assert.deepEqual(SURVEY_SITES, ['dampscan', 'ati-london', 'bh']);
-  assert.equal(SURVEY_IN, "('dampscan', 'ati-london', 'bh')");
+  /* ATi and DampScan first, then BH Damp Survey, then any company added after it. */
+  assert.deepEqual(SURVEY_SITES.slice(0, 3), ['dampscan', 'ati-london', 'bh']);
+  assert.equal(SURVEY_IN, `(${SURVEY_SITES.map((s) => `'${s}'`).join(', ')})`);
   assert.deepEqual(DAMP_GROUP, ['dampscan', 'ati-london']);
   assert.deepEqual(sitesOf('bh'), ['bh']);
   assert.deepEqual(siblingsOf('ati-london'), ['dampscan', 'ati-london']);
@@ -69,4 +86,23 @@ test('every BH survey is split Scott and Tom, half each, after 20% tax, whatever
     values ('ati-london', 'booked', 'Kim Lee', 'full-house', 29500, 'tom', 13000, true, current_date + 3, 2000, 0, 'scott', 'tom', 'ben', '{"scott": 4000, "tom": 4000, "ben": 2000}') returning shares`)).rows[0];
   assert.deepEqual(d.shares, { scott: 4000, tom: 4000, ben: 2000 }, 'ATi keeps its own split');
   assert.equal((await pool.query("select name, payout_model from businesses where slug = 'bh'")).rows[0].payout_model, 'damp');
+});
+
+test('each company with its own split in lib/survey-brands.js has the same split, its business row and its own text sender in the database', async () => {
+  const { OWN_BUSINESSES, SURVEY_BUSINESSES, SURVEY_BRANDS } = await import('../lib/survey-brands.js');
+  for (const b of OWN_BUSINESSES) {
+    const biz = SURVEY_BUSINESSES[b];
+    for (const site of biz.sites) {
+      const row = (await pool.query('select shares, tax_bp, lead_bp from company_splits where site = $1', [site])).rows[0];
+      assert.ok(row, `company_splits has no row for ${site}: run npm run new-company or add it to db/schema.sql`);
+      assert.deepEqual(row, { shares: biz.shares, tax_bp: biz.taxBp, lead_bp: 0 });
+      assert.ok((await pool.query('select 1 from businesses where slug = $1', [site])).rows.length, `businesses has no row for ${site}`);
+      assert.match(SURVEY_BRANDS[site].textFrom, /^TWILIO_FROM_[A-Z]+$/);
+    }
+  }
+});
+
+test('the staff screens, the colours and the host routing are in step with the registry', async () => {
+  const { writeBrandKit } = await import('../scripts/brand-kit.js');
+  assert.deepEqual(await writeBrandKit(undefined, { check: true }), [], 'run node scripts/brand-kit.js (npm run build:pages does)');
 });

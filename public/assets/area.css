@@ -59,7 +59,8 @@
   --head-bg:rgba(15,23,42,.88);--head-solid:#0f172a;
 }
 
-/* BH Damp Survey (20 Dec 2026): deep sea teal with sand, its own mark. */
+/* brand-kit:start (scripts/brand-kit.js writes this from lib/survey-brands.js) */
+/* BH Damp Survey: its own colours. */
 :root[data-site="s3"]{
   --bg:#0b2125;--bg-2:#081a1d;--card:#11303a;
   --line:rgba(255,255,255,.08);--line-strong:rgba(255,255,255,.15);
@@ -69,6 +70,7 @@
   --warn:#f0a08b;--warn-soft:rgba(232,131,107,.06);
   --head-bg:rgba(11,33,37,.88);--head-solid:#0b2125;
 }
+/* brand-kit:end */
 
 :root[data-site="s2"]{
   --bg:#f5f5f3;--bg-2:#ebebe8;--card:#ffffff;

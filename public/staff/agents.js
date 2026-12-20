@@ -13,7 +13,7 @@
   var data = null;
   var pages = {};
   /* The brands of the business this page is open in. */
-  var BRANDS = [['ati-london', 'ATi'], ['dampscan', 'DampScan'], ['bh', 'BH']].filter(function (b) { var own = global.DSAREA && global.DSAREA.sites; return own && own.length ? own.indexOf(b[0]) !== -1 : b[0] !== 'bh'; });
+  var BRANDS = global.DSSURVEY.picker().sort(function (a, b) { return a[0] === 'ati-london' ? -1 : b[0] === 'ati-london' ? 1 : 0; });
 
   function chase(id, slot) {
     return S.button('Chase for a time', async function () {

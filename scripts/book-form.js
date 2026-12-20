@@ -13,6 +13,7 @@
 
 import { enquiryFor } from '../lib/enquiry.js';
 import { dampForm } from './book-form-damp.js';
+import { BUILD_KEYS } from '../lib/survey-brands.js';
 
 export { dampForm };
 
@@ -110,7 +111,7 @@ function issueBoxes(site) {
 
 export function bookForm(site) {
   /* ATi and DampScan have the new form (bf.js); the quoted trades keep this one (book.js). */
-  if (site === 'dampscan' || site === 'ati' || site === 'bh') return dampForm(site);
+  if (BUILD_KEYS.includes(site)) return dampForm(site);
   const brand = site === 'ati' ? ' is-brand' : '';
   /* Each site's example landline is its own area's: London's on ATi. */
   const landline = site === 'ati' ? '020 7946 0123' : '01732 123456';

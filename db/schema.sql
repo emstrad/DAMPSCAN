@@ -2306,20 +2306,34 @@ begin
   end if;
 end $$;
 
--- BH Damp Survey's split (the owner, 20 Dec 2026): Scott and Tom, half each, after 20% tax and the
--- surveyor's fee; Ben is not in it. Set on every BH survey however it is made, as SURVEY_BUSINESSES.bh
--- says in lib/survey-brands.js.
-create or replace function jobs_bh_split() returns trigger language plpgsql as $$
+-- Each survey company's own split (the owner, 20 Dec 2026: BH Damp Survey, Scott and Tom, half each, after
+-- 20% tax and the surveyor's fee; Ben is not in it). Set on every one of its surveys however it is made, from
+-- this table, which holds what SURVEY_BUSINESSES says in lib/survey-brands.js (test/survey-brands.test.js
+-- checks they agree). A new company is a row here (npm run new-company writes it).
+create table if not exists company_splits (
+  site     text primary key,
+  shares   jsonb not null,
+  tax_bp   integer not null,
+  lead_bp  integer not null default 0
+);
+insert into company_splits (site, shares, tax_bp, lead_bp) values ('bh', '{"scott": 5000, "tom": 5000}', 2000, 0)
+on conflict (site) do nothing;
+create or replace function jobs_company_split() returns trigger language plpgsql as $$
+declare
+  c company_splits%rowtype;
 begin
-  if new.site = 'bh' then
-    new.shares := '{"scott": 5000, "tom": 5000}'::jsonb;
-    new.tax_bp := 2000;
-    new.lead_bp := 0;
+  select * into c from company_splits where site = new.site;
+  if found then
+    new.shares := c.shares;
+    new.tax_bp := c.tax_bp;
+    new.lead_bp := c.lead_bp;
   end if;
   return new;
 end $$;
 drop trigger if exists jobs_bh_split on jobs;
-create trigger jobs_bh_split before insert on jobs for each row execute function jobs_bh_split();
+drop function if exists jobs_bh_split();
+drop trigger if exists jobs_company_split on jobs;
+create trigger jobs_company_split before insert on jobs for each row execute function jobs_company_split();
 
 -- Whoever manages ATi manages BH too (Tom; the owners' code sees everything), once, so taking it away sticks.
 do $$

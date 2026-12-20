@@ -13,7 +13,7 @@
   var money = function (p) { var n = Number(p) || 0; return (n < 0 ? '−' : '') + '£' + (Math.abs(n) / 100).toLocaleString('en-GB', { minimumFractionDigits: Math.abs(n) % 100 ? 2 : 0, maximumFractionDigits: 2 }); };
   var day = function (d) { return d ? new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : ''; };
   var today = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
-  var BRAND = { dampscan: 'DampScan', 'ati-london': 'ATi', bh: 'BH' };
+  var BRAND = global.DSSURVEY.map('short');
   /* The company year runs to 30 November. */
   /* The company year: its first from incorporation (10 Nov 2026) to 30 Nov 2027, then December to November. */
   var yearStart = function () { if (today <= '2027-11-30') return '2026-11-10'; var y = Number(today.slice(0, 4)), m = Number(today.slice(5, 7)); return (m === 12 ? y : y - 1) + '-12-01'; };
@@ -27,7 +27,7 @@
   var via = function (v, long) { return node('span', 'pay-via is-' + String(v || '').toLowerCase(), long ? LONG[v] || v : v); };
 
   async function load() {
-    /* BH's Company has no Pay tab (company-bh.js takes it off): nothing to load into. */
+    /* A survey company's own Company has no Pay tab (company-own.js takes it off): nothing to load into. */
     if (!el('state')) return;
     var r = RANGES.filter(function (x) { return x[0] === state.range; })[0][2]();
     var q = [r[0] ? 'from=' + r[0] : '', r[1] ? 'to=' + r[1] : '', state.book === 'old' ? 'book=old' : ''].filter(Boolean).join('&');

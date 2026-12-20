@@ -17,6 +17,7 @@ import { problems } from '../content/problems/index.js';
 import { seasonal } from '../content/seasonal/index.js';
 import { towns } from '../content/kent-towns.js';
 import { proofingPages } from './proofing-pages.js';
+import { BUILD_KEYS } from '../lib/survey-brands.js';
 
 export function sitemapFor(site, today) {
   const brand = SITES[site];
@@ -29,7 +30,7 @@ export function sitemapFor(site, today) {
     ...(brand.areasPath ? [{ loc: `${origin}${brand.areasPath}`, priority: '0.9', changefreq: 'monthly' }] : []),
     ...(pricing[site] ? [{ loc: `${origin}/pricing`, priority: '0.9', changefreq: 'monthly' }] : []),
     ...(brand.galleryPath ? [{ loc: `${origin}${brand.galleryPath}`, priority: '0.7', changefreq: 'weekly' }] : []),
-    ...(site === 'ati' || site === 'dampscan' || site === 'bh' ? [{ loc: `${origin}/our-independence`, priority: '0.7', changefreq: 'yearly' }] : []),
+    ...(BUILD_KEYS.includes(site) ? [{ loc: `${origin}/our-independence`, priority: '0.7', changefreq: 'yearly' }] : []),
     ...(site === 'ati' ? [{ loc: `${origin}/estate-agents`, priority: '0.6', changefreq: 'monthly' }] : []),
     { loc: `${origin}/guides`, priority: '0.8', changefreq: 'monthly' },
     ...guides

@@ -19,6 +19,12 @@
 (function (global) {
   'use strict';
 
+  /* Every survey brand and business (lib/survey-brands.js): a company added there gets its staff area here. */
+  /* brand-kit:start (scripts/brand-kit.js writes this from lib/survey-brands.js) */
+  var REGISTRY = {"brands":{"dampscan":{"name":"DampScan","short":"DampScan","label":"Kent","business":"damp"},"ati-london":{"name":"ATi Damp Survey","short":"ATi","label":"London","business":"damp"},"bh":{"name":"BH Damp Survey","short":"BH","label":"Bournemouth","business":"bh"}},"businesses":{"damp":{"name":"ATi & DampScan","sites":["dampscan","ati-london"],"main":true,"origin":"https://dampscan.co.uk","logo":null,"recruits":false,"payouts":false},"bh":{"name":"BH Damp Survey","sites":["bh"],"main":false,"origin":"https://bhdampsurvey.co.uk","logo":{"img":"/assets/bh-logo.svg","word":["BH"," Damp"]},"recruits":true,"payouts":true}}};
+/* brand-kit:end */
+  var BRANDS = REGISTRY.brands, BUSINESSES = REGISTRY.businesses;
+  var OWN = Object.keys(BUSINESSES).filter(function (k) { return !BUSINESSES[k].main; });
   var AREAS = {
     damp: {
       name: 'ATi & DampScan', sites: ['dampscan', 'ati-london'], books: 'damp',
@@ -32,20 +38,35 @@
       name: 'CoolRight', sites: ['ac'], books: 'ac',
       tabs: [['Installs', 'coolright.html'], ['Services', 'service.html'], ['Leads', 'dashboard.html'], ['Quotes and jobs', 'quoted.html'], ['Insights', 'insights.html']]
     },
-    /* BH Damp Survey (the owner, 20 Dec 2026): the same survey screens as ATi and DampScan, its own business. */
-    bh: {
-      name: 'BH Damp Survey', sites: ['bh'], books: 'bh',
-      tabs: [['Surveys', 'surveys.html'], ['Scheduling', 'schedule.html'], ['Reports', 'reports.html'], ['Day sheet', 'day.html'], ['Agents', 'agents.html'], ['Recruits', 'recruits.html'], ['Company', 'company.html'], ['Money and rates', 'jobs.html'], ['Customers', 'clients.html'], ['My hours', 'hours.html']]
-    }
   };
-  var ORDER = ['damp', 'bh', 'roofing', 'ac'];
+  /* Each survey company with its own books (BH Damp Survey first, the owner, 20 Dec 2026): the same survey
+     screens as ATi and DampScan (no Lab), Recruits where it hires, its own business and books. */
+  OWN.forEach(function (k) {
+    var tabs = AREAS.damp.tabs.filter(function (t) { return t[1] !== 'lab.html'; });
+    if (BUSINESSES[k].recruits) tabs.splice(5, 0, ['Recruits', 'recruits.html']);
+    AREAS[k] = { name: BUSINESSES[k].name, sites: BUSINESSES[k].sites.slice(), books: k, tabs: tabs };
+  });
+  var ORDER = ['damp'].concat(OWN, ['roofing', 'ac']);
   /* Which survey business a brand is in, and the one this page is open in (ATi and DampScan when none):
      every link to a survey, an enquiry or Scheduling goes to its own business. */
-  var SURVEY_OF = { dampscan: 'damp', 'ati-london': 'damp', bh: 'bh' };
   global.DSSURVEY = {
-    of: function (site) { return SURVEY_OF[site] || null; },
-    here: function () { var a = global.DSAREA && global.DSAREA.area; return a === 'bh' ? 'bh' : 'damp'; },
-    is: function (area) { return area === 'damp' || area === 'bh'; }
+    of: function (site) { return BRANDS[site] ? BRANDS[site].business : null; },
+    here: function () { var a = global.DSAREA && global.DSAREA.area; return OWN.indexOf(a) !== -1 ? a : 'damp'; },
+    is: function (area) { return area === 'damp' || OWN.indexOf(area) !== -1; },
+    /* A business with its own books beside the main one. */
+    own: function (area) { return OWN.indexOf(area) !== -1; },
+    sites: function (business) { return BUSINESSES[business] ? BUSINESSES[business].sites.slice() : []; },
+    all: function () { return Object.keys(BRANDS); },
+    name: function (site) { return BRANDS[site] ? BRANDS[site].name : ''; },
+    short: function (site) { return BRANDS[site] ? BRANDS[site].short : ''; },
+    label: function (site) { return BRANDS[site] ? BRANDS[site].label : ''; },
+    businessName: function (business) { return BUSINESSES[business] ? BUSINESSES[business].name : ''; },
+    /* { site: its short name } and the like, with the trades' own added where a page lists them too. */
+    map: function (field, extra) { var o = {}; Object.keys(BRANDS).forEach(function (s) { o[s] = BRANDS[s][field]; }); Object.keys(extra || {}).forEach(function (k) { o[k] = extra[k]; }); return o; },
+    /* [site, short] for the brands of the business this page is open in, for a brand picker. */
+    picker: function () { return this.sites(this.here()).map(function (s) { return [s, BRANDS[s].short]; }); },
+    brands: BRANDS,
+    businesses: BUSINESSES
   };
   var KEY = 'ds_staff_area';
   var CALENDAR = 'calendar.html';
@@ -61,7 +82,8 @@
      the damp customers' Texts page, reached from the + menu and the Companies sheet;
      and for ATi and DampScan the Leads, Insights and Records pages, now under
      Company's tab row (company-hub.js). */
-  var ALSO = { damp: ['texts.html', 'dashboard.html', 'insights.html', 'records.html'], bh: ['texts.html', 'dashboard.html', 'insights.html', 'records.html'], roofing: ['pipeline.html'], ac: ['pipeline.html'] };
+  var ALSO = { damp: ['texts.html', 'dashboard.html', 'insights.html', 'records.html'], roofing: ['pipeline.html'], ac: ['pipeline.html'] };
+  OWN.forEach(function (k) { ALSO[k] = ALSO.damp.slice(); });
 
   function stored() { try { return global.localStorage.getItem(KEY); } catch (e) { return null; } }
   function remember(a) { try { global.localStorage.setItem(KEY, a); } catch (e) {} }
@@ -146,7 +168,7 @@
      the hostname's DampScan or ATi mark; the other two wear their own. */
   function drawLogo() {
     if (area === 'damp') return;
-    if (area === 'bh') { bhLogo(); return; }
+    if (OWN.indexOf(area) !== -1) { ownLogo(area); return; }
     var logos = document.querySelectorAll('header.top > a.logo');
     if (!logos.length) return;
     var a = document.createElement('a');
@@ -172,25 +194,29 @@
     document.title = document.title.replace(/DampScan|ATi Damp Survey/, AREAS[area].name);
   }
 
-  function bhLogo() {
+  /* A survey company's own lockup, from its registry logo: its mark, then its word with the first part lit. */
+  function ownLogo(k) {
     var logos = document.querySelectorAll('header.top > a.logo');
+    var b = BUSINESSES[k], logo = b.logo || { word: [b.name, ''] };
     if (!logos.length) return;
     var a = document.createElement('a');
-    a.href = 'https://bhdampsurvey.co.uk/';
-    a.className = 'logo logo--bh';
-    a.setAttribute('aria-label', 'BH Damp Survey website');
-    var img = document.createElement('img');
-    img.src = '/assets/bh-logo.svg'; img.alt = ''; img.width = 32; img.height = 32;
-    a.appendChild(img);
+    a.href = b.origin + '/';
+    a.className = 'logo logo--' + k;
+    a.setAttribute('aria-label', b.name + ' website');
+    if (logo.img) {
+      var img = document.createElement('img');
+      img.src = logo.img; img.alt = ''; img.width = 32; img.height = 32;
+      a.appendChild(img);
+    }
     var word = document.createElement('span');
     word.className = 'logo-word';
-    var bh = document.createElement('span'); bh.className = 'scan'; bh.textContent = 'BH';
-    word.appendChild(bh);
-    word.appendChild(document.createTextNode(' Damp'));
+    var lit = document.createElement('span'); lit.className = 'scan'; lit.textContent = logo.word[0];
+    word.appendChild(lit);
+    word.appendChild(document.createTextNode(logo.word[1] || ''));
     a.appendChild(word);
     logos[0].parentNode.insertBefore(a, logos[0]);
     logos.forEach(function (l) { l.remove(); });
-    document.title = document.title.replace(/DampScan|ATi Damp Survey/, 'BH Damp Survey');
+    document.title = document.title.replace(/DampScan|ATi Damp Survey/, b.name);
   }
 
   /* Brand pills outside the area come off the page. An area of one brand has
@@ -254,10 +280,10 @@
     books: overall ? null : AREAS[area].books,
     page: page,
     held: ORDER.slice(),
-    names: { damp: AREAS.damp.name, bh: AREAS.bh.name, roofing: AREAS.roofing.name, ac: AREAS.ac.name },
+    names: ORDER.reduce(function (o, k) { o[k] = AREAS[k].name; return o; }, {}),
     first: first,
     /* The routes that narrow by company. The calendar asks for every company
        the person holds, so nothing is added to its requests. */
-    scoped: overall ? /(?!)/ : /^\/api\/admin\/(leads|summary|due|clients|jobs|quoted|contracts|calendar|insights|surveys|roofing|coolright|scheduling|texts|hours|pay|company)\b/
+    scoped: overall ? /(?!)/ : /^\/api\/admin\/(leads|summary|due|clients|jobs|quoted|contracts|calendar|insights|surveys|roofing|coolright|scheduling|texts|hours|pay|payouts|company)\b/
   };
 })(window);

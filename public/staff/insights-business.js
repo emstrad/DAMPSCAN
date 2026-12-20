@@ -63,7 +63,7 @@
      row('Address', address, 'b-addr-' + key), row('How customers pay', pay, 'b-pay-' + key)].forEach(function (r) { grid.appendChild(r); });
     /* The damp brands only: the Revolut details a balance chase sends for a survey still on the old money (lib/balance-chase.js). */
     var oldPay = null;
-    if (key === 'dampscan' || key === 'ati-london' || key === 'bh') {
+    if (global.DSSURVEY.of(key)) {
       oldPay = input('textarea', b.oldPaymentDetails, { rows: 2, placeholder: 'e.g. Damp Surveying Limited, sort code 00-00-00, account 00000000' });
       grid.appendChild(row('Revolut, for the old money', oldPay, 'b-old-' + key));
     }

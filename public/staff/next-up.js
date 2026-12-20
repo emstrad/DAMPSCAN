@@ -9,7 +9,7 @@
   'use strict';
   var U = global.DSUI;
   var el = function (id) { return document.getElementById(id); };
-  var NAME = { dampscan: 'DampScan', 'ati-london': 'ATi', bh: 'BH', roofing: 'Verge', ac: 'CoolRight' };
+  var NAME = global.DSSURVEY.map('short', { roofing: 'Verge', ac: 'CoolRight' });
   var LANES = { us: ['now', 'us'], them: ['them'], agent: ['agent'], booked: ['booked'] };
   var state = { lane: 'us', data: null, q: '' };
   var pounds = function (p) { return '£' + (p / 100).toFixed(p % 100 ? 2 : 0); };

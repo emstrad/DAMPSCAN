@@ -10,7 +10,7 @@
   var U = global.DSUI;
   var el = function (id) { return document.getElementById(id); };
 
-  var SITE = { 'ati-london': 'London', dampscan: 'Kent', bh: 'Bournemouth', roofing: 'Roofing', ac: 'CoolRight' };
+  var SITE = global.DSSURVEY.map('label', { roofing: 'Roofing', ac: 'CoolRight' });
 
   function addressLines(c) {
     return [c.address.line1, c.address.line2, c.address.town, c.address.postcode].filter(Boolean);
@@ -137,7 +137,7 @@
       files.appendChild(rli);
     }
     var row = el('c-report-row');
-    row.hidden = !(c.site === 'dampscan' || c.site === 'ati-london' || c.site === 'bh');
+    row.hidden = !global.DSSURVEY.of(c.site);
     row.querySelector('label').textContent = c.reportFile ? 'Replace report' : 'Upload report';
     el('c-report').value = '';
     el('c-report-status').textContent = '';

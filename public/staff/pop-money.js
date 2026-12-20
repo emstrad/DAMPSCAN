@@ -6,7 +6,7 @@
 (function (global) {
   'use strict';
   var U = global.DSUI;
-  var DAMP = ['dampscan', 'ati-london', 'bh'];
+  var DAMP = global.DSSURVEY.all();
   var pounds = function (p) { return '£' + (p / 100).toFixed(p % 100 ? 2 : 0); };
 
   async function render(box, j, changed) {

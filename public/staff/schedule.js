@@ -50,7 +50,7 @@
     box.appendChild(U.node('p', 'meta', [c.street, c.postcode].filter(Boolean).join(', ') || 'No address yet'));
     if (c.postponed && c.postponed.reason) box.appendChild(U.node('p', 'meta', c.postponed.reason));
     var last = c.log.length ? c.log[c.log.length - 1] : null;
-    var brand = { 'ati-london': 'ATi', dampscan: 'DampScan', bh: 'BH' }[c.site] || 'DampScan';
+    var brand = global.DSSURVEY.short(c.site) || 'DampScan';
     box.appendChild(U.node('p', 'sched-status' + (last ? '' : ' is-cold'), brand + ' · ' + (last
       ? (HOW.find(function (h) { return h[0] === last.how; }) || ['', 'Note'])[1] + ' ' + ago(last.at) + ' by ' + last.by
       : 'nobody in touch yet, ' + ago(c.since).replace(' ago', '') + ' waiting')));

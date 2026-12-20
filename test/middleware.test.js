@@ -347,3 +347,13 @@ test('the jobs host serves only its own pages, and its files stay off every othe
   assert.equal(call('bhdampsurvey.co.uk', '/staff/calendar.html').status, 404, 'no staff area on BH');
   assert.notEqual(call(KENT, '/staff/calendar.html').status, 404, 'the staff area stays on DampScan');
 });
+
+test('every survey brand in lib/survey-brands.js has its own files in the matcher and is served on its host', async () => {
+  const { config } = await import('../middleware.js');
+  const { SURVEY_BRANDS, SURVEY_SITES } = await import('../lib/survey-brands.js');
+  for (const s of SURVEY_SITES) {
+    const b = SURVEY_BRANDS[s];
+    for (const f of Object.values(b.files)) assert.ok(config.matcher.includes(f), `${f} (${b.name}) missing from middleware.js's matcher`);
+    if (s !== 'dampscan') assert.equal(rewrittenTo(call(b.host, '/')), b.files.home, `${b.name} home on ${b.host}`);
+  }
+});
