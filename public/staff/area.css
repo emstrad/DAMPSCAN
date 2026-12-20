@@ -3,8 +3,8 @@
    for the damp area, Verge orange, CoolRight sky blue, and each survey company its own
    (between the brand-kit markers, from lib/survey-brands.js). */
 /* brand-kit:start (scripts/brand-kit.js writes this from lib/survey-brands.js) */
-:root[data-area="bh"]{--accent:#e8b85c;--accent-hi:#f2cd85;--accent-soft:rgba(232,184,92,.13);--accent-ring:rgba(232,184,92,.4)}
-:root[data-area="bh"] .btn--primary{color:#0e2a2e;box-shadow:0 6px 22px -8px rgba(232,184,92,.7)}
+:root[data-area="bh"]{--accent:#4cc38a;--accent-hi:#7ad6a8;--accent-soft:rgba(76,195,138,.13);--accent-ring:rgba(76,195,138,.4)}
+:root[data-area="bh"] .btn--primary{color:#06180f;box-shadow:0 6px 22px -8px rgba(76,195,138,.7)}
 .logo--bh{gap:8px}
 .logo--bh img{width:30px;height:30px;display:block}
 /* brand-kit:end */

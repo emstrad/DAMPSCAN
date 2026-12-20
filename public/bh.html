@@ -10,7 +10,7 @@
 <meta name="keywords" content="damp survey Bournemouth, damp surveyor Poole, mould survey Christchurch, rising damp survey Dorset, condensation survey, timber survey Bournemouth, damp proofing second opinion, landlord damp inspection" />
 <meta name="geo.region" content="GB-BMH" />
 <meta name="geo.placename" content="Bournemouth" />
-<meta name="theme-color" content="#0b2125" />
+<meta name="theme-color" content="#f4f6f2" />
 <link rel="canonical" href="https://bhdampsurvey.co.uk/" />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://bhdampsurvey.co.uk/" />
@@ -36,14 +36,19 @@
 <script src="/assets/tour.js?v=78fbf5ae" defer></script>
 
 <style>
-:root{--head-bg:rgba(11,33,37,.86);--head-solid:#081a1d}
+/* brand-kit:start (scripts/brand-kit.js writes this from lib/survey-brands.js) */
+:root{--line:rgba(16,38,26,.13);--line-strong:rgba(16,38,26,.24);color-scheme:light;--navy:#f4f6f2;--navy-2:#e8ede5;--slate:#ffffff;--slate-2:#ffffff;
+--accent:#1d5a3a;--accent-hi:#2b7a50;--accent-soft:rgba(29,90,58,.12);--accent-ring:rgba(29,90,58,.38);--accent-rgb:29,90,58;
+--text:#10261a;--muted:#4a5d52;--muted-2:#5b6c62;--on-accent:#ffffff;--head-rgb:244,246,242;
+--head-bg:rgba(244,246,242,.86);--head-solid:#e8ede5}
+/* brand-kit:end */
 
 /* Visible only when focused, so a keyboard user is not made to tab the whole
    header before reaching the content. */
 .skip-link{position:absolute;left:-9999px;top:0;z-index:200;padding:12px 18px;
   font-weight:700;border-radius:0 0 10px 0}
 .skip-link:focus{left:0}
-.skip-link{background:var(--accent);color:#0e2a2e}
+.skip-link{background:var(--accent);color:var(--on-accent)}
 
 @font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:400 800;
   font-display:swap;src:url(/assets/fonts/plus-jakarta-sans-var.woff2) format('woff2');
@@ -51,10 +56,6 @@
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:96px}
 :root{
---navy:#0b2125;--navy-2:#081a1d;--slate:#11303a;--slate-2:#163b44;
---line:rgba(255,255,255,.08);--line-strong:rgba(255,255,255,.15);
---accent:#e8b85c;--accent-hi:#f2cd85;--accent-soft:rgba(232,184,92,.12);--accent-ring:rgba(232,184,92,.38);
---text:#f3efe6;--muted:#b4c7c4;--muted-2:#86a3a0;
 --maxw:1240px;--pad:clamp(20px,4vw,56px);--radius:14px;
 --bar-h:0px;
 }
@@ -80,8 +81,8 @@ section{padding-block:clamp(64px,8vw,116px)}
 
 /* ---------- Buttons ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 26px;border-radius:999px;font-weight:600;font-size:15px;letter-spacing:.01em;transition:background .2s,color .2s,transform .2s,box-shadow .2s,border-color .2s;white-space:nowrap;text-align:center}
-.btn--primary{background:var(--accent);color:#0e2a2e;box-shadow:0 6px 22px -8px rgba(232,184,92,.7)}
-.btn--primary:hover{background:var(--accent-hi);color:#0e2a2e;transform:translateY(-1px)}
+.btn--primary{background:var(--accent);color:var(--on-accent);box-shadow:0 6px 22px -8px rgba(var(--accent-rgb),.7)}
+.btn--primary:hover{background:var(--accent-hi);color:var(--on-accent);transform:translateY(-1px)}
 .btn--ghost{border:1px solid var(--line-strong);color:var(--text);background:transparent}
 .btn--ghost:hover{background:var(--slate);border-color:var(--accent-ring);color:var(--text)}
 .btn--lg{min-height:58px;font-size:16.5px;padding:0 32px}
@@ -97,7 +98,7 @@ section{padding-block:clamp(64px,8vw,116px)}
 /* ---------- Header ---------- */
 
 /* ---------- Hero ---------- */
-.hero{position:relative;padding-block:clamp(104px,13vh,150px) clamp(56px,7vw,92px);background:radial-gradient(120% 80% at 82% 0%,rgba(232,184,92,.14),transparent 62%),var(--navy);overflow:hidden}
+.hero{position:relative;padding-block:clamp(104px,13vh,150px) clamp(56px,7vw,92px);background:radial-gradient(120% 80% at 82% 0%,rgba(var(--accent-rgb),.14),transparent 62%),var(--navy);overflow:hidden}
 .hero::after{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:64px 64px;opacity:.5;mask-image:radial-gradient(ellipse 70% 60% at 20% 30%,#000,transparent 75%);-webkit-mask-image:radial-gradient(ellipse 70% 60% at 20% 30%,#000,transparent 75%);pointer-events:none}
 .hero-grid{position:relative;display:grid;grid-template-columns:1.06fr .94fr;gap:clamp(32px,4.5vw,64px);align-items:start}
 .hero-copy{display:flex;flex-direction:column;align-items:flex-start;gap:22px;padding-top:6px}
@@ -157,7 +158,7 @@ section{padding-block:clamp(64px,8vw,116px)}
 .services-pills{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:44px}
 .pill{appearance:none;border:1px solid var(--line-strong);background:transparent;color:var(--muted);padding:10px 18px;border-radius:999px;font-size:14px;font-weight:500;min-height:44px;transition:color .18s,background .18s,border-color .18s}
 .pill:hover{color:var(--text);border-color:var(--accent-ring)}
-.pill[aria-selected="true"]{background:var(--accent);color:#0e2a2e;border-color:var(--accent);font-weight:600}
+.pill[aria-selected="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:600}
 .service-panel{border-top:1px solid var(--line);padding-top:44px;display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,4.5vw,60px);align-items:start}
 @media (max-width:860px){.service-panel{grid-template-columns:1fr;padding-top:34px}}
 .service-content{display:flex;flex-direction:column;gap:18px;min-height:270px;transition:opacity .24s,transform .24s}
@@ -235,8 +236,8 @@ details.qa[open] .qa-plus{transform:rotate(45deg);background:var(--accent-soft)}
 details.qa p{color:var(--muted);font-size:15.5px;line-height:1.68;padding-bottom:24px;max-width:70ch}
 
 /* ---------- Closing ---------- */
-.closing{background:linear-gradient(180deg,var(--navy),#0a1728);border-top:1px solid var(--line);text-align:center;position:relative;overflow:hidden}
-.closing::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 100% at 50% 0%,rgba(232,184,92,.16),transparent 70%);pointer-events:none}
+.closing{background:linear-gradient(180deg,var(--navy),var(--navy-2));border-top:1px solid var(--line);text-align:center;position:relative;overflow:hidden}
+.closing::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 100% at 50% 0%,rgba(var(--accent-rgb),.16),transparent 70%);pointer-events:none}
 .closing .container{position:relative;display:flex;flex-direction:column;align-items:center;gap:20px;max-width:800px}
 .closing-cta-row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
 .closing h2{font-size:clamp(29px,4.2vw,52px);letter-spacing:-.025em}
@@ -268,7 +269,7 @@ details.qa p{color:var(--muted);font-size:15.5px;line-height:1.68;padding-bottom
 .footer-bar .staff-login::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.7}
 
 /* ---------- Sticky mobile action bar ---------- */
-.action-bar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:70;background:rgba(11,33,37,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line-strong);padding:10px 14px calc(10px + env(safe-area-inset-bottom));gap:10px}
+.action-bar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:70;background:rgba(var(--head-rgb),.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line-strong);padding:10px 14px calc(10px + env(safe-area-inset-bottom));gap:10px}
 .action-bar .btn{flex:1;min-height:52px;font-size:15px;padding:0 14px}
 @media (max-width:820px){
 .action-bar{display:flex}
@@ -294,7 +295,7 @@ html{scroll-padding-top:88px}
 <header class="site-header" id="site-header">
   <div class="container nav">
     <a href="#top" class="brand" aria-label="BH Damp Survey home">
-      <span class="logo"><img src="/assets/bh-logo.svg" alt="" width="34" height="34" style="width:34px;height:34px;border-radius:8px" /><span class="logo-type"><span class="logo-word"><span class="scan">BH</span> Damp Survey</span><span class="logo-tag">Bournemouth, Poole &amp; Dorset</span></span></span>
+      <span class="logo"><span class="logo-type"><span class="logo-word"><span class="scan">BH</span> Damp Survey</span><span class="logo-tag">Bournemouth, Poole &amp; Dorset</span></span></span>
     </a>
     <div class="nav-end">
       <nav aria-label="Primary">
@@ -781,7 +782,7 @@ html{scroll-padding-top:88px}
   <div class="container">
     <div class="footer-grid">
       <div class="footer-brand">
-        <a href="#top" aria-label="BH Damp Survey home"><span class="logo"><img src="/assets/bh-logo.svg" alt="" width="34" height="34" style="width:34px;height:34px;border-radius:8px" /><span class="logo-type"><span class="logo-word"><span class="scan">BH</span> Damp Survey</span><span class="logo-tag">Bournemouth, Poole &amp; Dorset</span></span></span></a>
+        <a href="#top" aria-label="BH Damp Survey home"><span class="logo"><span class="logo-type"><span class="logo-word"><span class="scan">BH</span> Damp Survey</span><span class="logo-tag">Bournemouth, Poole &amp; Dorset</span></span></span></a>
         <p>Independent damp, mould and timber surveys across Bournemouth, Poole and Dorset. Survey and report only: we sell no treatment.</p>
         <div class="socials" aria-label="Social links">
           <a href="#" class="social-link" aria-label="Facebook"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg></a>

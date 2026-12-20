@@ -20,25 +20,34 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const START = '/* brand-kit:start (scripts/brand-kit.js writes this from lib/survey-brands.js) */';
 const END = '/* brand-kit:end */';
 const rgba = (p, a) => `rgba(${p.accentRgb},${a})`;
+/* Lines, shadows and warnings for a light page (ATi's look) or a dark one (DampScan's). */
+const tone = (p) => (p.light
+  ? { line: `rgba(${p.ink},.13)`, strong: `rgba(${p.ink},.24)`, shadow: `rgba(${p.ink},.28)`, warn: '#a3341a', warnSoft: 'rgba(163,52,26,.07)', scheme: 'light' }
+  : { line: 'rgba(255,255,255,.08)', strong: 'rgba(255,255,255,.15)', shadow: 'rgba(0,0,0,.85)', warn: '#f0a08b', warnSoft: 'rgba(232,131,107,.06)', scheme: 'dark' });
 
 /* The website, from DampScan's template: every colour role its pages use. */
 function siteCss(site) {
-  const b = SURVEY_BRANDS[site], p = b.palette;
+  const b = SURVEY_BRANDS[site], p = b.palette, t = tone(p);
   return `/* ${b.name}: its own colours. */
 :root[data-site="${b.code}"]{
   --bg:${p.bg};--bg-2:${p.bg2};--card:${p.card};
-  --line:rgba(255,255,255,.08);--line-strong:rgba(255,255,255,.15);
-  --accent:${p.accent};--accent-hi:${p.accentHi};--accent-soft:${rgba(p, '.12')};
+  --line:${t.line};--line-strong:${t.strong};
+  --accent:${p.accent};--accent-hi:${p.accentHi};--accent-soft:${rgba(p, p.light ? '.08' : '.12')};
   --text:${p.text};--muted:${p.muted};--muted-2:${p.muted2};--on-accent:${p.onAccent};
-  --card-2:${p.card2};--card-shadow:rgba(0,0,0,.85);
-  --warn:#f0a08b;--warn-soft:rgba(232,131,107,.06);
-  --head-bg:rgba(${p.headRgb},.88);--head-solid:${p.bg};
+  --card-2:${p.card2};--card-shadow:${t.shadow};
+  --warn:${t.warn};--warn-soft:${t.warnSoft};
+  --head-bg:rgba(${p.headRgb},${p.light ? '.9' : '.88'});--head-solid:${p.bg};
 }`;
 }
 
 /* The customer's own page. */
 function portalCss(site) {
   const b = SURVEY_BRANDS[site], p = b.palette;
+  /* A light page keeps the customer page's own light colours for good, warn and bad, and its black pay button. */
+  if (p.light) return `/* ${b.name}. */
+:root[data-site="${b.code}"] { --bg:${p.bg}; --bg-2:${p.bg2}; --card:${p.card}; --card-2:${p.card2}; --line:rgba(${p.ink},.12); --line-strong:rgba(${p.ink},.24);
+  --accent:${p.accent}; --accent-hi:${p.accentHi}; --accent-soft:${rgba(p, '.07')}; --text:${p.text}; --muted:${p.muted}; --muted-2:${p.muted2}; --on-accent:${p.onAccent};
+  --link:var(--accent); --shadow:0 1px 2px rgba(${p.ink},.05),0 10px 26px -16px rgba(${p.ink},.3); color-scheme:light; }`;
   return `/* ${b.name}. */
 :root[data-site="${b.code}"] { --bg:${p.bg}; --bg-2:${p.bg2}; --card:${p.card}; --card-2:${p.card2}; --line:rgba(255,255,255,.08); --line-strong:rgba(255,255,255,.16);
   --accent:${p.accent}; --accent-hi:${p.accentHi}; --accent-soft:${rgba(p, '.14')}; --text:${p.text}; --muted:${p.muted}; --muted-2:${p.muted2}; --on-accent:${p.onAccent};
@@ -61,12 +70,23 @@ function headerCss(site) {
 /* The staff area of each company with its own books: its accent, so it is plain which business is on screen. */
 function staffCss(business) {
   const b = SURVEY_BUSINESSES[business];
-  const p = SURVEY_BRANDS[b.sites[0]].palette;
-  if (!p) return '';
+  const pal = SURVEY_BRANDS[b.sites[0]].palette;
+  if (!pal) return '';
+  /* The staff area is dark: a light brand gives it a brighter version of its colour. */
+  const p = pal.staff || pal;
   return `:root[data-area="${business}"]{--accent:${p.accent};--accent-hi:${p.accentHi};--accent-soft:${rgba(p, '.13')};--accent-ring:${rgba(p, '.4')}}
 :root[data-area="${business}"] .btn--primary{color:${p.onAccent};box-shadow:0 6px 22px -8px ${rgba(p, '.7')}}
 .logo--${business}{gap:8px}
 .logo--${business} img{width:30px;height:30px;display:block}`;
+}
+
+/* The home page's own colours (its inline style, DampScan's template): the same palette. */
+function homeCss(site) {
+  const p = SURVEY_BRANDS[site].palette, t = tone(p);
+  return `:root{--line:${t.line};--line-strong:${t.strong};color-scheme:${t.scheme};--navy:${p.bg};--navy-2:${p.bg2};--slate:${p.card};--slate-2:${p.raised || p.card};
+--accent:${p.accent};--accent-hi:${p.accentHi};--accent-soft:${rgba(p, '.12')};--accent-ring:${rgba(p, '.38')};--accent-rgb:${p.accentRgb};
+--text:${p.text};--muted:${p.muted};--muted-2:${p.muted2};--on-accent:${p.onAccent};--head-rgb:${p.headRgb};
+--head-bg:rgba(${p.headRgb},.86);--head-solid:${p.bg2}}`;
 }
 
 const FILES = {
@@ -74,8 +94,11 @@ const FILES = {
   'public/assets/portal.css': () => KIT_SITES.map(portalCss).join('\n'),
   'public/assets/header.css': () => KIT_SITES.map(headerCss).join('\n'),
   'public/staff/area.css': () => OWN_BUSINESSES.map(staffCss).filter(Boolean).join('\n'),
-  'public/staff/area.js': () => `  var REGISTRY = ${JSON.stringify(staffRegistry())};`
+  'public/staff/area.js': () => `  var REGISTRY = ${JSON.stringify(staffRegistry())};`,
+  ...Object.fromEntries(KIT_SITES.map((s) => [`public${SURVEY_BRANDS[s].files.home}`, () => homeCss(s)]))
 };
+/* The phone's address bar colour on a home page. */
+const THEME = Object.fromEntries(KIT_SITES.map((s) => [`public${SURVEY_BRANDS[s].files.home}`, SURVEY_BRANDS[s].palette.bg]));
 
 function place(text, block, file) {
   const from = text.indexOf(START), to = text.indexOf(END);
@@ -89,7 +112,8 @@ export async function writeBrandKit(root = ROOT, { check = false } = {}) {
   for (const [file, make] of Object.entries(FILES)) {
     const path = join(root, file);
     const text = await readFile(path, 'utf8');
-    const next = place(text, make(), file);
+    let next = place(text, make(), file);
+    if (THEME[file]) next = next.replace(/<meta name="theme-color" content="[^"]*" \/>/, `<meta name="theme-color" content="${THEME[file]}" />`);
     if (next === text) continue;
     if (check) stale.push(file); else await writeFile(path, next, 'utf8');
   }

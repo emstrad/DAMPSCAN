@@ -17,7 +17,7 @@ export function kitSite(site) {
     legal: `${b.name} is a trading name of Damp Surveying Limited. Registered in England and Wales, company number 17574155.`,
     surveyMateSlug: null, barLabel: 'Book a survey', areasPath: '/damp-survey', sitemapFile: b.files.sitemap.slice(1),
     ctaLabel: 'Book a Survey', headBg: `rgba(${b.palette.headRgb},.88)`, headSolid: b.palette.bg,
-    lockup: `<span class="logo"><img src="${w.img}" alt="" width="34" height="34" /><span class="logo-type"><span class="logo-word"><span class="scan">${esc(w.word[0])}</span>${esc(w.word[1])}</span><span class="logo-tag">${esc(w.tag)}</span></span></span>`,
+    lockup: `<span class="logo">${w.noMark ? '' : `<img src="${w.img}" alt="" width="34" height="34" />`}<span class="logo-type"><span class="logo-word"><span class="scan">${esc(w.word[0])}</span>${esc(w.word[1])}</span><span class="logo-tag">${esc(w.tag)}</span></span></span>`,
     nav: [
       { label: 'Services', href: '/services' },
       { label: 'Prices', href: '/pricing' },

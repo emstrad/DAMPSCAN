@@ -15,6 +15,8 @@ mock.module('../lib/db.js', { namedExports: { sql: () => { throw new Error('not 
 mock.module('../lib/notify.js', { namedExports: { notify: async (a) => { alerts.push(a); } } });
 process.env.STRIPE_SECRET_KEY = 'sk_test_x';
 process.env.BH_PAYOUTS = 'on';
+/* BH itself pays into its own bank account (the owner, 20 Dec 2026); the mechanism is tested on it as if it paid out. */
+(await import('../lib/survey-brands.js')).SURVEY_BUSINESSES.bh.payouts = true;
 const P = await import('../lib/payouts.js');
 
 before(async () => { await pool.query(await readFile(new URL('../db/schema.sql', import.meta.url), 'utf8')); });
