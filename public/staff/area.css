@@ -1,13 +1,17 @@
-/* The three staff areas. Each wears its business's own accent, so it is
+/* The staff areas (BH Damp Survey's sand on deep sea teal, 20 Dec 2026). Each wears its business's own accent, so it is
    obvious at a glance which business's figures are on screen: DampScan blue
    for the damp area, Verge orange, CoolRight sky blue. */
 :root[data-area="roofing"]{--accent:#f4581c;--accent-hi:#ff7038;--accent-soft:rgba(244,88,28,.13);--accent-ring:rgba(244,88,28,.4)}
 :root[data-area="ac"]{--accent:#38bdf8;--accent-hi:#7dd3fc;--accent-soft:rgba(56,189,248,.12);--accent-ring:rgba(56,189,248,.38)}
+:root[data-area="bh"]{--accent:#e8b85c;--accent-hi:#f2cd85;--accent-soft:rgba(232,184,92,.13);--accent-ring:rgba(232,184,92,.4)}
+:root[data-area="bh"] .btn--primary{color:#0e2a2e;box-shadow:0 6px 22px -8px rgba(232,184,92,.7)}
 :root[data-area="roofing"] .btn--primary{color:#fff;box-shadow:0 6px 22px -8px rgba(244,88,28,.7)}
 :root[data-area="ac"] .btn--primary{box-shadow:0 6px 22px -8px rgba(56,189,248,.7)}
 
 .logo--roofing img{height:32px;width:auto;display:block}
 .logo--ac .logo-word{text-transform:none;letter-spacing:-.02em}
+.logo--bh{gap:8px}
+.logo--bh img{width:30px;height:30px;display:block}
 
 /* The top bar is the companies and the Calendar; the chosen company wears
    its own colour there. Its sections sit in the row underneath. */

@@ -47,7 +47,7 @@
     h.id = 'book-title';
     form.appendChild(h);
     var sites = (global.DSAREA && global.DSAREA.me ? global.DSAREA.me.businesses.map(function (b) { return b.slug; }) : ['dampscan', 'ati-london'])
-      .filter(function (s) { return S.BRAND[s]; });
+      .filter(function (s) { var own = global.DSAREA && global.DSAREA.sites; return S.BRAND[s] && (!own || !own.length || own.indexOf(s) !== -1); });
     var f = {
       site: select(sites.map(function (s) { return [s, S.BRAND[s]]; }), lead && lead.site),
       name: input('text', lead && lead.name), phone: input('tel', lead && lead.phone), email: input('email', lead && lead.email),

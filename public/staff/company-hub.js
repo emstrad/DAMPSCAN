@@ -5,9 +5,10 @@
 (function (global) {
   'use strict';
   var A = global.DSAREA;
-  if (!A || A.area !== 'damp') return;
+  if (!A || (A.area !== 'damp' && A.area !== 'bh')) return;
   var TABS = [['Overview', 'company.html'], ['Pay', 'company.html#pay'], ['Money', 'company.html#money'], ['Bank check', 'company.html#bank'],
     ['Growth', 'company.html#growth'], ['Week', 'company.html#week'], ['Website', 'dashboard.html'], ['Insights', 'insights.html'], ['Records', 'records.html']];
+  if (A.area === 'bh') TABS = TABS.filter(function (t) { return /growth|week|dashboard|insights|records/.test(t[1]); });
   var main = document.querySelector('main');
   if (!main) return;
   var row = document.createElement('nav');
@@ -17,7 +18,7 @@
   TABS.forEach(function (t) {
     var a = document.createElement('a');
     a.className = 'pill';
-    a.href = '/staff/' + t[1].replace(/(\.html)/, '$1?area=damp');
+    a.href = '/staff/' + t[1].replace(/(\.html)/, '$1?area=' + A.area);
     a.textContent = t[0];
     a.style.display = 'inline-flex'; a.style.alignItems = 'center'; a.style.textDecoration = 'none';
     var on = t[1] === A.page;

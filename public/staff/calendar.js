@@ -21,7 +21,7 @@
   var VIEW_KEY = 'ds_cal_view2';
   var stored = function () { try { return global.localStorage.getItem(VIEW_KEY); } catch (e) { return null; } };
   var qs = new URLSearchParams(location.search);
-  var state = { view: stored() === 'month' ? 'month' : 'week', cursor: today, area: ['damp', 'roofing', 'ac'].indexOf(qs.get('area')) !== -1 ? qs.get('area') : '',
+  var state = { view: stored() === 'month' ? 'month' : 'week', cursor: today, area: ['damp', 'bh', 'roofing', 'ac'].indexOf(qs.get('area')) !== -1 ? qs.get('area') : '',
     events: [], unbooked: [], work: null };
   /* The three groups Today lists, each built from the server's groups. */
   var NEEDS = [['deposit', 'Collect deposit', ['deposits']], ['paid', 'Collect paid in full', ['payments', 'invoices']], ['report', 'Send survey report', ['reports']],

@@ -9,12 +9,12 @@
   'use strict';
 
   var U = global.DSUI;
-  var NAME = { dampscan: 'DampScan', 'ati-london': 'ATi', roofing: 'Verge', ac: 'CoolRight' };
-  var AREA_OF = { dampscan: 'damp', 'ati-london': 'damp', roofing: 'roofing', ac: 'ac' };
+  var NAME = { dampscan: 'DampScan', 'ati-london': 'ATi', bh: 'BH', roofing: 'Verge', ac: 'CoolRight' };
+  var AREA_OF = { dampscan: 'damp', 'ati-london': 'damp', bh: 'bh', roofing: 'roofing', ac: 'ac' };
 
   function jobHref(site, id, quoted) {
     if (!id) return null;
-    return quoted || site === 'roofing' || site === 'ac' ? '/staff/quoted.html?area=' + AREA_OF[site] + '#job-' + id : '/staff/surveys.html?area=damp#job-' + id;
+    return quoted || site === 'roofing' || site === 'ac' ? '/staff/quoted.html?area=' + AREA_OF[site] + '#job-' + id : '/staff/surveys.html?area=' + (AREA_OF[site] || 'damp') + '#job-' + id;
   }
 
   function shortDate(iso) {
@@ -109,14 +109,14 @@
     var add = function (n) { if (n) bar.appendChild(n); };
     /* Inside their own card, Open and Call are already at its top. */
     it.actions.filter(function (a) { return !(inCard && (a === 'open' || a === 'call')); }).forEach(function (a) {
-      if (a === 'open') add(it.jobId ? linkBtn('Open', jobHref(it.site, it.jobId, it.quoted)) : it.leadId ? linkBtn('Open', '/staff/schedule.html?area=damp#lead-' + it.leadId) : null);
+      if (a === 'open') add(it.jobId ? linkBtn('Open', jobHref(it.site, it.jobId, it.quoted)) : it.leadId ? linkBtn('Open', '/staff/schedule.html?area=' + (AREA_OF[it.site] || 'damp') + '#lead-' + it.leadId) : null);
       if (a === 'leads') add(linkBtn('Open', '/staff/dashboard.html?area=' + AREA_OF[it.site]));
       if (a === 'call' && it.phone) {
         add(linkBtn('Call', 'tel:' + String(it.phone).replace(/[^\d+]/g, '')));
         if (it.whatsapp) add(linkBtn('WhatsApp', it.whatsapp, 'msg-whatsapp'));
       }
       /* These three text an ATi or DampScan customer, so the toast says so and Undo stops it. */
-      var tx = /^(dampscan|ati-london)$/.test(it.site) ? ' They get a text in 2 minutes: Undo stops it.' : '';
+      var tx = /^(dampscan|ati-london|bh)$/.test(it.site) ? ' They get a text in 2 minutes: Undo stops it.' : '';
       if (a === 'deposit') add(button('Deposit paid', function () { act(row, '/api/admin/clients', { id: it.jobId, depositPaid: true }, onDone, { body: { id: it.jobId, depositPaid: false } }, 'Deposit marked paid.' + tx); }, 'act-main'));
       if (a === 'paid') add(button('Paid in full', function () { act(row, '/api/admin/clients', { id: it.jobId, paid: true }, onDone, { body: { id: it.jobId, paid: false } }, 'Marked paid in full.' + tx); }));
       if (a === 'report') add(button('Report sent', function () { act(row, '/api/admin/clients', { id: it.jobId, surveySent: true }, onDone, { body: { id: it.jobId, surveySent: false } }, 'Report marked sent.' + tx); }, 'act-main'));

@@ -78,7 +78,7 @@
       top.appendChild(U.node('span', 'jobs-price', U.money(j.surveyPricePence) + (j.remedialPence ? ' + ' + U.money(j.remedialPence) : '')));
       li.appendChild(top);
       var day = new Date(String(j.jobDate).slice(0, 10) + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-      li.appendChild(U.node('p', 'jobs-meta', [day, label(j.surveyType), name(j.surveyor), j.site === 'ati-london' ? 'ATi' : 'DampScan'].join(' · ')));
+      li.appendChild(U.node('p', 'jobs-meta', [day, label(j.surveyType), name(j.surveyor), { 'ati-london': 'ATi', dampscan: 'DampScan', bh: 'BH' }[j.site] || 'DampScan'].join(' · ')));
       var foot = U.node('div', 'jobs-foot');
       var tone = j.status === 'cancelled' ? ' tag--muted' : j.status === 'completed' || j.status === 'paid' ? ' tag--good' : '';
       foot.appendChild(U.node('span', 'tag' + tone, j.status));

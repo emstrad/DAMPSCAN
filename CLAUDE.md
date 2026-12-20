@@ -24,6 +24,11 @@ enforces the mechanical ones in CI.
   survey-wide code reads SURVEY_SITES, a business's figures read sitesOf(business) (DAMP_GROUP is ATi
   and DampScan), and a screen reads one business (`surveySites` in lib/access.js: ?area=bh, else ATi
   and DampScan). Never a list of brand names in a file (test/survey-brands.test.js).
+  Its staff area (`public/staff/area.js`, ?area=bh, in BH's sand on deep sea teal with its own mark,
+  public/assets/bh-logo.svg) has the survey tabs (no Lab); every link to a survey or enquiry opens in
+  its own business (DSSURVEY in area.js); its Company is Growth and Week only (`company-bh.js`), as the
+  company's money, tax and bank check are Damp Surveying Limited's, on ATi and DampScan's Company. Its
+  patch is every BH postcode (lib/patches.js), which nobody covers until a Bournemouth surveyor has hours.
 - **Verge Roofing** (vergeroofing.com) and **CoolRight** (coolright.co.uk):
   quoted trades, their own pipelines. Each business keeps its own workflow;
   never merge pipelines.

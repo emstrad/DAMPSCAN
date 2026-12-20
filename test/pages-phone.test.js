@@ -20,8 +20,8 @@ let chromium = null;
 try { ({ chromium } = createRequire(import.meta.url)('playwright')); } catch { /* not installed: CI installs it (ci.yml) */ }
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.json': 'application/json', '.webmanifest': 'application/json' };
-const ME = { ok: true, name: 'Scott', isAdmin: true, businesses: [{ slug: 'dampscan', level: 'manage' }, { slug: 'ati-london', level: 'manage' }], levels: { dampscan: 'manage', 'ati-london': 'manage' },
-  rights: { known: true, money: true, settings: true, manages: { dampscan: true, 'ati-london': true } } };
+const ME = { ok: true, name: 'Scott', isAdmin: true, businesses: [{ slug: 'dampscan', level: 'manage' }, { slug: 'ati-london', level: 'manage' }, { slug: 'bh', level: 'manage' }], levels: { dampscan: 'manage', 'ati-london': 'manage', bh: 'manage' },
+  rights: { known: true, money: true, settings: true, manages: { dampscan: true, 'ati-london': true, bh: true } } };
 /* Pages reached without a tab, or not the dark staff area. */
 const SKIP = /home-trial|^index\.html$|offline|bank\.html|dashboard-old/;
 
@@ -70,14 +70,16 @@ function check() {
 
 test('every staff page keeps the rules at phone size', async (t) => {
   if (!chromium) { assert.ok(!process.env.PAGES_CHECK_REQUIRED, 'CI must run the phone check: install the browser'); t.skip('playwright is not installed here'); return; }
-  const pages = (await readdir(join(root, 'staff'))).filter((f) => f.endsWith('.html') && !SKIP.test(f));
+  /* Every page as ATi and DampScan's, and BH Damp Survey's own screens as BH's (the owner, 20 Dec 2026). */
+  const BH = ['surveys', 'schedule', 'reports', 'day', 'agents', 'company', 'jobs', 'clients', 'hours', 'texts', 'dashboard', 'insights', 'records'].map((p) => `${p}.html?area=bh`);
+  const pages = [...(await readdir(join(root, 'staff'))).filter((f) => f.endsWith('.html') && !SKIP.test(f)).map((f) => `${f}?area=damp`), ...BH];
   const problems = [];
   for (const f of pages) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: 'dark' });
     const page = await ctx.newPage();
     await page.route('**/api/**', (r) => r.fulfill({ json: r.request().url().includes('/api/admin/me') ? ME : { ok: true } }));
     await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
-    await page.goto(`${base}/staff/${f}?area=damp`, { waitUntil: 'load' }).catch(() => {});
+    await page.goto(`${base}/staff/${f}`, { waitUntil: 'load' }).catch(() => {});
     await page.waitForTimeout(400);
     for (const p of await page.evaluate(check).catch((e) => [`could not check: ${e.message}`])) problems.push(`${f}: ${p}`);
     await ctx.close();

@@ -9,7 +9,7 @@
   'use strict';
   var U = global.DSUI;
   var el = function (id) { return document.getElementById(id); };
-  var NAME = { dampscan: 'DampScan', 'ati-london': 'ATi', roofing: 'Verge', ac: 'CoolRight' };
+  var NAME = { dampscan: 'DampScan', 'ati-london': 'ATi', bh: 'BH', roofing: 'Verge', ac: 'CoolRight' };
   var LANES = { us: ['now', 'us'], them: ['them'], agent: ['agent'], booked: ['booked'] };
   var state = { lane: 'us', data: null, q: '' };
   var pounds = function (p) { return '£' + (p / 100).toFixed(p % 100 ? 2 : 0); };
@@ -35,7 +35,7 @@
   function open(r) {
     if (r.jobId && global.DSPOP) { global.DSPOP.open(r.jobId, { onChange: load }); return; }
     if (r.href) { location.href = r.href; return; }
-    if (r.leadId) location.href = '/staff/schedule.html?area=damp#lead-' + r.leadId;
+    if (r.leadId) location.href = '/staff/schedule.html?area=' + (global.DSSURVEY ? global.DSSURVEY.of(r.site) || 'damp' : 'damp') + '#lead-' + r.leadId;
   }
 
   function row(r) {

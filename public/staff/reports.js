@@ -8,7 +8,7 @@
   var U = global.DSUI;
   var el = function (id) { return document.getElementById(id); };
   var site = '', textsOn = false;
-  var BRAND = { dampscan: 'DampScan', 'ati-london': 'ATi' };
+  var BRAND = { dampscan: 'DampScan', 'ati-london': 'ATi', bh: 'BH' };
   var cap = function (w) { return w ? w.charAt(0).toUpperCase() + w.slice(1) : ''; };
   var day = function (d) { return new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }); };
 

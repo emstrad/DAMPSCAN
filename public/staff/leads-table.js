@@ -93,7 +93,7 @@
     });
   }
 
-  var SITE_LABEL = { dampscan: 'Kent', 'ati-london': 'London', roofing: 'Verge', ac: 'CoolRight' };
+  var SITE_LABEL = { dampscan: 'Kent', 'ati-london': 'London', bh: 'Bournemouth', roofing: 'Verge', ac: 'CoolRight' };
   var EMAIL_TAG = { sent: 'tag--good', failed: 'tag--warn', unconfirmed: 'tag--accent', sending: 'tag--muted', unknown: 'tag--muted' };
 
   var LEAD_COLUMNS = [
@@ -111,9 +111,10 @@
       } },
     /* Where the customer is now (lib/journey.js), opening their card. */
     { label: 'Where now', get: function(r){
-        if (r.stage !== 'complete' || !r.journey || !/^(dampscan|ati-london)$/.test(r.site)) return '';
+        if (r.stage !== 'complete' || !r.journey || !/^(dampscan|ati-london|bh)$/.test(r.site)) return '';
         var a = node('a', 'tag ' + (/Paid|Report sent|Booked|Surveyed/.test(r.journey) ? 'tag--good' : /Closed|Cancelled/.test(r.journey) ? 'tag--muted' : 'tag--accent'), r.journey);
-        a.href = r.jobId ? '/staff/surveys.html?area=damp#job-' + r.jobId : '/staff/schedule.html?area=damp#lead-' + r.id;
+        var sa = (window.DSSURVEY ? window.DSSURVEY.of(r.site) || 'damp' : 'damp');
+        a.href = r.jobId ? '/staff/surveys.html?area=' + sa + '#job-' + r.jobId : '/staff/schedule.html?area=' + sa + '#lead-' + r.id;
         return a;
       } },
     /* The status and, for anything short of a confirmed send, why. Next to

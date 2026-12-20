@@ -138,7 +138,7 @@
       if (!j.textsOn && !j.depositPaid) add(m.deposit, 'Deposit request');
       if (j.awaitingAgent) add(m.chase, 'Ask the agent for a time');
       /* DampScan sells survey and report only, so never offers remedial work. */
-      if (j.reportSent && j.site !== 'dampscan') add(m.remedial, 'Offer to quote the remedial work');
+      if (j.reportSent && j.site === 'ati-london') add(m.remedial, 'Offer to quote the remedial work');
       if (!list.children.length) s.remove();
     } catch (e) { s.remove(); }
   }
@@ -224,7 +224,7 @@
 
     /* A damp survey's card is this one (it only opened the same card on Surveys); quoted work keeps its job page. */
     if (j.quoted) foot.appendChild(link('Open job page', W.jobHref(j.site, j.id, j.quoted), 'act-main'));
-    if (!j.quoted && j.money) foot.appendChild(link('Edit details', '/staff/clients.html?area=damp#job-' + j.id, 'pill'));
+    if (!j.quoted && j.money) foot.appendChild(link('Edit details', '/staff/clients.html?area=' + (global.DSSURVEY ? global.DSSURVEY.of(j.site) || 'damp' : 'damp') + '#job-' + j.id, 'pill'));
     /* Deleting cannot be undone, so it asks once, by name, before it goes. A damp
        customer is never deleted while live (the server refuses): only a cancelled mistake. */
     if (!j.quoted && j.status !== 'cancelled') return;

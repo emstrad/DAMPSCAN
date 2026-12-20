@@ -12,7 +12,8 @@
   var el = function (id) { return document.getElementById(id); };
   var data = null;
   var pages = {};
-  var BRANDS = [['ati-london', 'ATi'], ['dampscan', 'DampScan']];
+  /* The brands of the business this page is open in. */
+  var BRANDS = [['ati-london', 'ATi'], ['dampscan', 'DampScan'], ['bh', 'BH']].filter(function (b) { var own = global.DSAREA && global.DSAREA.sites; return own && own.length ? own.indexOf(b[0]) !== -1 : b[0] !== 'bh'; });
 
   function chase(id, slot) {
     return S.button('Chase for a time', async function () {
@@ -51,7 +52,7 @@
         var slot = U.node('div');
         var acts = U.node('div', 'card-actions');
         acts.appendChild(chase(w.id, slot));
-        acts.appendChild(S.link('Open', '/staff/surveys.html?area=damp#job-' + w.id));
+        acts.appendChild(S.link('Open', '/staff/surveys.html?area=' + (global.DSSURVEY ? global.DSSURVEY.of(w.site) || 'damp' : 'damp') + '#job-' + w.id));
         row.appendChild(acts);
         row.appendChild(slot);
         c.appendChild(row);
