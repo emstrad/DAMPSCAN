@@ -44,6 +44,7 @@ export const config = {
     '/proofing-pages/:path*', '/seasonal-pages/:path*', '/pricing/:path*',
     '/robots-london.txt', '/sitemap-london.xml', '/llms-london.txt',
     '/robots-bh.txt', '/sitemap-bh.xml', '/llms-bh.txt',
+    '/privacy', '/damp-surveyor-jobs', '/damp-surveyor-jobs/:slug', '/jobs/:path*', '/staff', '/staff/:path*',
     '/m/:token', '/a/:token', '/t/:token'
   ]
 };
@@ -68,6 +69,23 @@ function otherBrandsFile(key, path) {
 
 const LONDON_HOST = /^(www\.)?atidampsurvey\.co\.uk$/i;
 const BH_HOST = /^(www\.)?bhdampsurvey\.co\.uk$/i;
+/* Damp Surveyor Jobs (scripts/jobs-site.js): its own pages only, and nothing of the survey brands. */
+const JOBS_HOST = /^(www\.)?dampsurveyorjobs\.co\.uk$/i;
+const NOT_FOUND = () => new Response('Not found', { status: 404, headers: { 'content-type': 'text/plain' } });
+
+/** The jobs host: its home, privacy and town pages, robots, sitemap and llms; everything else of ours is not there. */
+function jobsSite(request, path) {
+  const to = (p) => rewrite(new URL(p, request.url));
+  if (path === '/' || path === '/index.html') return to('/jobs/home.html');
+  if (path === '/privacy' || path === '/privacy/') return to('/jobs/privacy.html');
+  if (path === '/robots.txt') return to('/jobs/robots.txt');
+  if (path === '/sitemap.xml') return to('/jobs/sitemap.xml');
+  if (path === '/llms.txt') return to('/jobs/llms.txt');
+  const town = path.match(/^\/damp-surveyor-jobs\/([a-z0-9-]+)$/);
+  if (town) return to(`/jobs/${town[1]}.html`);
+  if (path === '/damp-surveyor-jobs' || path === '/damp-surveyor-jobs/') return Response.redirect(new URL('/', request.url), 301);
+  return NOT_FOUND();
+}
 const KENT_HOST = /^(www\.)?dampscan\.co\.uk$/i;
 
 /**
@@ -189,6 +207,12 @@ export default function middleware(request) {
   /* A tenant's link to pick a time (lib/tenant-link.js), the same way. */
   if (/^\/t\/[A-Za-z0-9_-]{20,40}$/.test(path)) return rewrite(new URL('/tenant.html', request.url));
   const host = (request.headers.get('host') || '').split(':')[0];
+  if (JOBS_HOST.test(host)) return jobsSite(request, path);
+  /* The jobs site's files belong on its own host, and the staff area (which names DampScan) never
+     shows on BH's: elsewhere they are not there. */
+  if (path.startsWith('/jobs/') && knownHost(host)) return NOT_FOUND();
+  if ((path === '/staff' || path.startsWith('/staff/')) && BH_HOST.test(host)) return NOT_FOUND();
+  if (path === '/staff' || path.startsWith('/staff/') || path === '/privacy' || path === '/privacy/' || path.startsWith('/damp-surveyor-jobs')) return next();
   const london = LONDON_HOST.test(host);
   const key = siteFor(host);
   const site = SITES[key];

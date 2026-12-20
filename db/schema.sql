@@ -2331,3 +2331,23 @@ begin
     insert into cron_beats (name) values ('bh_grants_2026_12_20');
   end if;
 end $$;
+
+-- Surveyor applications from dampsurveyorjobs.co.uk (the owner, 20 Dec 2026), worked on BH Damp
+-- Survey's Recruits page: New, Contacted, Interview, Trial, Hired or Not going ahead.
+create table if not exists recruits (
+  id            bigserial primary key,
+  created_at    timestamptz not null default now(),
+  updated_at    timestamptz not null default now(),
+  name          text not null,
+  phone         text not null,
+  email         text not null,
+  district      text,
+  region        text,
+  quals         text[] not null default '{}',
+  capacity      text,
+  stage         text not null default 'new' check (stage in ('new', 'contacted', 'interview', 'trial', 'hired', 'closed')),
+  closed_reason text,
+  history       jsonb not null default '[]'::jsonb,
+  ip_hash       text
+);
+create index if not exists recruits_stage_idx on recruits (stage, created_at desc);

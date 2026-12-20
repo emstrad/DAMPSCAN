@@ -329,3 +329,21 @@ test('the BH host gets its own pages, and no damp site reaches another\'s files'
   }
   assert.notEqual(call(BH, '/areas/bh/poole.html').status, 404, 'its own raw files still serve');
 });
+
+/* Damp Surveyor Jobs (the owner, 20 Dec 2026): its own pages only, none of ours; its files and the
+   staff area are not on BH's host or anyone else's. */
+test('the jobs host serves only its own pages, and its files stay off every other host', () => {
+  const JOBS = 'dampsurveyorjobs.co.uk';
+  assert.equal(rewrittenTo(call(JOBS, '/')), '/jobs/home.html');
+  assert.equal(rewrittenTo(call(`www.${JOBS}`, '/')), '/jobs/home.html');
+  assert.equal(rewrittenTo(call(JOBS, '/privacy')), '/jobs/privacy.html');
+  assert.equal(rewrittenTo(call(JOBS, '/damp-surveyor-jobs/bournemouth')), '/jobs/bournemouth.html');
+  assert.equal(rewrittenTo(call(JOBS, '/robots.txt')), '/jobs/robots.txt');
+  assert.equal(rewrittenTo(call(JOBS, '/sitemap.xml')), '/jobs/sitemap.xml');
+  for (const path of ['/pricing', '/services', '/damp-survey/poole', '/staff', '/staff/calendar.html', '/london.html', '/bh.html', '/our-independence']) {
+    assert.equal(call(JOBS, path).status, 404, `${path} on the jobs site`);
+  }
+  for (const host of [KENT, LONDON, 'bhdampsurvey.co.uk']) assert.equal(call(host, '/jobs/home.html').status, 404, `jobs files on ${host}`);
+  assert.equal(call('bhdampsurvey.co.uk', '/staff/calendar.html').status, 404, 'no staff area on BH');
+  assert.notEqual(call(KENT, '/staff/calendar.html').status, 404, 'the staff area stays on DampScan');
+});

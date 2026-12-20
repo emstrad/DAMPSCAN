@@ -54,10 +54,11 @@ import todos from '../../lib/routes/admin/todos.js';
 import pay from '../../lib/routes/admin/pay.js';
 import texts from '../../lib/routes/admin/texts.js';
 import usage from '../../lib/routes/admin/usage.js';
+import recruits from '../../lib/routes/admin/recruits.js';
 
 export const config = { runtime: 'nodejs' };
 
-const ROUTES = { pay, quick, conversions, hours, scheduling, attachment, bank, business, calendar, clients, contracts, coolright, due, insights, jobs, leads, mcp, me, oauth, people, photos, pricebook, push, quoted, rates, roofing, search, snooze, summary, surveys, texts, todos, usage };
+const ROUTES = { pay, quick, conversions, hours, scheduling, attachment, bank, business, calendar, clients, contracts, coolright, due, insights, jobs, leads, mcp, me, oauth, people, photos, pricebook, push, quoted, rates, roofing, search, snooze, summary, surveys, texts, todos, usage, recruits };
 
 export default async function handler(req, res) {
   if (!requireMethod(req, res, ['GET', 'POST', 'DELETE'])) return;

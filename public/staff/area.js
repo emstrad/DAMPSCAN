@@ -35,7 +35,7 @@
     /* BH Damp Survey (the owner, 20 Dec 2026): the same survey screens as ATi and DampScan, its own business. */
     bh: {
       name: 'BH Damp Survey', sites: ['bh'], books: 'bh',
-      tabs: [['Surveys', 'surveys.html'], ['Scheduling', 'schedule.html'], ['Reports', 'reports.html'], ['Day sheet', 'day.html'], ['Agents', 'agents.html'], ['Company', 'company.html'], ['Money and rates', 'jobs.html'], ['Customers', 'clients.html'], ['My hours', 'hours.html']]
+      tabs: [['Surveys', 'surveys.html'], ['Scheduling', 'schedule.html'], ['Reports', 'reports.html'], ['Day sheet', 'day.html'], ['Agents', 'agents.html'], ['Recruits', 'recruits.html'], ['Company', 'company.html'], ['Money and rates', 'jobs.html'], ['Customers', 'clients.html'], ['My hours', 'hours.html']]
     }
   };
   var ORDER = ['damp', 'bh', 'roofing', 'ac'];
@@ -133,7 +133,7 @@
     /* Jobs (earnings), Lab and Scheduling (enquiry contact details): only for
        whoever manages a damp brand. */
     AREAS[area].tabs.forEach(function (t) {
-      if ((t[1] === 'jobs.html' || t[1] === 'lab.html' || t[1] === 'schedule.html' || t[1] === 'company.html') && rights.known && !AREAS[area].sites.some(function (x) { return rights.manages[x]; })) return;
+      if ((t[1] === 'jobs.html' || t[1] === 'lab.html' || t[1] === 'schedule.html' || t[1] === 'company.html' || t[1] === 'recruits.html') && rights.known && !AREAS[area].sites.some(function (x) { return rights.manages[x]; })) return;
       bar.appendChild(link(t[0], href(area, t[1]), t[1] === page, 'section-tab'));
     });
     header.parentNode.insertBefore(bar, header.nextSibling);
