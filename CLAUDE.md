@@ -33,26 +33,24 @@ enforces the mechanical ones in CI.
   between brand-kit markers on every build (area.js's REGISTRY, so DSSURVEY gives names, labels and each
   business's sites; area.css, portal.css, header.css, staff/area.css). No code names a company after ATi
   and DampScan itself (test/survey-brands.test.js).
-  Its staff area (`public/staff/area.js`, ?area=bh, in BH's sand on deep sea teal with its own mark,
-  public/assets/bh-logo.svg) has the survey tabs (no Lab); every link to a survey or enquiry opens in
-  its own business (DSSURVEY in area.js); its Company is Growth, Week and Payouts only (`company-own.js`), as the
+  Its staff area (`public/staff/area.js`, ?area=bh, in BH's green, its name only, no mark) has the
+  survey tabs (no Lab); every link to a survey or enquiry opens in
+  its own business (DSSURVEY in area.js); its Company is Growth and Week only (`company-own.js`), as the
   company's money, tax and bank check are Damp Surveying Limited's, on ATi and DampScan's Company. Its
   patch is every BH postcode (lib/patches.js), which nobody covers until a Bournemouth surveyor has hours.
-  Its website (bhdampsurvey.co.uk, page code s3, deep sea teal and sand): DampScan's template and booking
+  Its website (bhdampsurvey.co.uk, page code s3; the owner, 20 Dec 2026: white and green, ATi's light look
+  with green where ATi has navy, and the name alone in the header, no mark; `light` in its palette):
+  DampScan's template and booking
   form (public/bh.html, scripts/sites.js bh), its own words on every page (18 area pages for the BH
   towns, 11 services, 4 guides, prices in content/pricing-bh.js, a seasonal page, Our independence),
   robots-bh.txt, llms-bh.txt and sitemap-bh.xml; middleware.js keeps each damp site's files off the
   others' hosts. CoolRight's number moved to it (CoolRight has no number until it gets another). No
   reviews and no "Your survey page" tour until BH has its own (never another brand's). Its backup
   enquiry email goes where DampScan's does until BH has its own address.
-  BH's payouts (`lib/payouts.js`, the owner, 20 Dec 2026, his Option B: straight to the people): once a
-  BH customer has paid in full, the hourly run sends the surveyor's fee (self-employed), then Scott's
-  and Tom's halves of what is left after card fees and the 20% tax pot, each to their own Stripe account
-  (Stripe Connect, Express), every transfer funded from the customer's own card payment so nothing is
-  sent before it came in; money paid by bank and anyone not set up is recorded to pay by hand with why,
-  one alert; each survey paid out once (payout_transfers), a line in its history. People set up their
-  account from a link the owners send from BH's Company, Payouts tab. Off until BH_PAYOUTS=on (<KEY>_PAYOUTS for each company) and
-  Connect is enabled on the Stripe account. The tax pot stays in the company.
+  BH's money (the owner, 20 Dec 2026): kept apart, paid into its own bank account and split between Scott
+  and Tom by hand; no Stripe Connect payouts (its business has payouts off). `lib/payouts.js` stays for a
+  company that wants them (payouts on in lib/survey-brands.js, <KEY>_PAYOUTS=on, Connect enabled): the
+  surveyor's fee then the owners' shares, each transfer funded from the customer's own card payment.
 - **Damp Surveyor Jobs** (dampsurveyorjobs.co.uk, the owner, 20 Dec 2026): recruiting self-employed
   damp surveyors, Bournemouth first, in its own look (public/assets/jobs.css: paper, ink and plum),
   naming none of the survey brands; only its privacy page names Damp Surveying Limited, as the law

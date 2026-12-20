@@ -163,11 +163,9 @@ a { color:var(--link); }
 :root[data-site="s1"] .pt-btn.pay { background:#fff; color:#0c1a2b; }
 /* brand-kit:start (scripts/brand-kit.js writes this from lib/survey-brands.js) */
 /* BH Damp Survey. */
-:root[data-site="s3"] { --bg:#0b2125; --bg-2:#081a1d; --card:#11303a; --card-2:#0e2a30; --line:rgba(255,255,255,.08); --line-strong:rgba(255,255,255,.16);
-  --accent:#e8b85c; --accent-hi:#f2cd85; --accent-soft:rgba(232,184,92,.14); --text:#f3efe6; --muted:#b4c7c4; --muted-2:#86a3a0; --on-accent:#0e2a2e;
-  --good:#52d39a; --good-soft:rgba(82,211,154,.13); --warn:#f0b867; --warn-soft:rgba(240,184,103,.12); --bad:#f0a08b; --bad-soft:rgba(240,160,139,.12);
-  --link:var(--accent-hi); --shadow:0 1px 0 rgba(255,255,255,.04) inset,0 12px 30px -16px rgba(0,0,0,.8); color-scheme:dark; }
-:root[data-site="s3"] .pt-btn.pay { background:#fff; color:#0b2125; }
+:root[data-site="s3"] { --bg:#f4f6f2; --bg-2:#e8ede5; --card:#ffffff; --card-2:#ffffff; --line:rgba(16,38,26,.12); --line-strong:rgba(16,38,26,.24);
+  --accent:#1d5a3a; --accent-hi:#2b7a50; --accent-soft:rgba(29,90,58,.07); --text:#10261a; --muted:#4a5d52; --muted-2:#5b6c62; --on-accent:#ffffff;
+  --link:var(--accent); --shadow:0 1px 2px rgba(16,38,26,.05),0 10px 26px -16px rgba(16,38,26,.3); color-scheme:light; }
 /* brand-kit:end */
 .pt-secure { display:flex; align-items:center; justify-content:center; gap:6px; font-size:.72rem; color:var(--muted-2); text-align:center; }
 .pt-ring { width:64px; height:64px; border-radius:50%; border:4px solid var(--line-strong); border-top-color:var(--accent); animation:pt-spin .9s linear infinite; }

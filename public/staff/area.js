@@ -21,7 +21,7 @@
 
   /* Every survey brand and business (lib/survey-brands.js): a company added there gets its staff area here. */
   /* brand-kit:start (scripts/brand-kit.js writes this from lib/survey-brands.js) */
-  var REGISTRY = {"brands":{"dampscan":{"name":"DampScan","short":"DampScan","label":"Kent","business":"damp"},"ati-london":{"name":"ATi Damp Survey","short":"ATi","label":"London","business":"damp"},"bh":{"name":"BH Damp Survey","short":"BH","label":"Bournemouth","business":"bh"}},"businesses":{"damp":{"name":"ATi & DampScan","sites":["dampscan","ati-london"],"main":true,"origin":"https://dampscan.co.uk","logo":null,"recruits":false,"payouts":false},"bh":{"name":"BH Damp Survey","sites":["bh"],"main":false,"origin":"https://bhdampsurvey.co.uk","logo":{"img":"/assets/bh-logo.svg","word":["BH"," Damp"]},"recruits":true,"payouts":true}}};
+  var REGISTRY = {"brands":{"dampscan":{"name":"DampScan","short":"DampScan","label":"Kent","business":"damp"},"ati-london":{"name":"ATi Damp Survey","short":"ATi","label":"London","business":"damp"},"bh":{"name":"BH Damp Survey","short":"BH","label":"Bournemouth","business":"bh"}},"businesses":{"damp":{"name":"ATi & DampScan","sites":["dampscan","ati-london"],"main":true,"origin":"https://dampscan.co.uk","logo":null,"recruits":false,"payouts":false},"bh":{"name":"BH Damp Survey","sites":["bh"],"main":false,"origin":"https://bhdampsurvey.co.uk","logo":{"word":["BH"," Damp"]},"recruits":true,"payouts":false}}};
 /* brand-kit:end */
   var BRANDS = REGISTRY.brands, BUSINESSES = REGISTRY.businesses;
   var OWN = Object.keys(BUSINESSES).filter(function (k) { return !BUSINESSES[k].main; });

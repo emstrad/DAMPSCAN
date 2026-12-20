@@ -62,13 +62,13 @@
 /* brand-kit:start (scripts/brand-kit.js writes this from lib/survey-brands.js) */
 /* BH Damp Survey: its own colours. */
 :root[data-site="s3"]{
-  --bg:#0b2125;--bg-2:#081a1d;--card:#11303a;
-  --line:rgba(255,255,255,.08);--line-strong:rgba(255,255,255,.15);
-  --accent:#e8b85c;--accent-hi:#f2cd85;--accent-soft:rgba(232,184,92,.12);
-  --text:#f3efe6;--muted:#b4c7c4;--muted-2:#86a3a0;--on-accent:#0e2a2e;
-  --card-2:#0e2a30;--card-shadow:rgba(0,0,0,.85);
-  --warn:#f0a08b;--warn-soft:rgba(232,131,107,.06);
-  --head-bg:rgba(11,33,37,.88);--head-solid:#0b2125;
+  --bg:#f4f6f2;--bg-2:#e8ede5;--card:#ffffff;
+  --line:rgba(16,38,26,.13);--line-strong:rgba(16,38,26,.24);
+  --accent:#1d5a3a;--accent-hi:#2b7a50;--accent-soft:rgba(29,90,58,.08);
+  --text:#10261a;--muted:#4a5d52;--muted-2:#5b6c62;--on-accent:#ffffff;
+  --card-2:#ffffff;--card-shadow:rgba(16,38,26,.28);
+  --warn:#a3341a;--warn-soft:rgba(163,52,26,.07);
+  --head-bg:rgba(244,246,242,.9);--head-solid:#f4f6f2;
 }
 /* brand-kit:end */
 
