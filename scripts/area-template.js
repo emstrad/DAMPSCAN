@@ -17,6 +17,7 @@ import { reviews } from '../content/reviews/index.js';
 import { MIN_REVIEWS } from '../lib/google-reviews.js';
 import { boroughFraming, districtTowns } from './area-sections.js';
 import { towns } from '../content/kent-towns.js';
+import { BUILD_KEYS } from '../lib/survey-brands.js';
 
 /* The booking form needs the same per site values the home pages set inline.
    A static page cannot read environment variables, so they live in SITES.
@@ -35,7 +36,7 @@ window.DS_CONFIG = {
 };
 </scr` + `ipt>
 <scr` + `ipt src="/assets/visit.js"></scr` + `ipt>
-<scr` + `ipt src="/assets/partial.js"></scr` + `ipt>` + (site.key === 'dampscan' || site.key === 'ati' || site.key === 'bh'
+<scr` + `ipt src="/assets/partial.js"></scr` + `ipt>` + (BUILD_KEYS.includes(site.key)
     /* The damp sites' booking form (public/assets/bf.js); the quoted trades keep book.js. */
     ? `
 <link rel="stylesheet" href="/assets/bf.css" />

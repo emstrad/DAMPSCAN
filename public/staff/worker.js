@@ -32,11 +32,11 @@
     var hours = document.createElement('a');
     hours.className = 'bb-item';
     hours.textContent = 'My hours';
-    hours.href = '/staff/hours.html?area=' + (A.area === 'bh' ? 'bh' : 'damp');
+    hours.href = '/staff/hours.html?area=' + global.DSSURVEY.here();
     if (A.page === 'hours.html') hours.setAttribute('aria-current', 'page');
     bar.insertBefore(hours, bar.querySelector('.bb-plus'));
     /* Route, after the +: their day in order with the drives (day.html). */
-    var route = document.createElement('a'); route.className = 'bb-item'; route.textContent = 'Route'; route.href = '/staff/day.html?area=' + (A.area === 'bh' ? 'bh' : 'damp');
+    var route = document.createElement('a'); route.className = 'bb-item'; route.textContent = 'Route'; route.href = '/staff/day.html?area=' + global.DSSURVEY.here();
     if (A.page === 'day.html') route.setAttribute('aria-current', 'page');
     bar.insertBefore(route, bar.querySelector('.bb-plus').nextSibling);
     if (A.page === 'day.html') {

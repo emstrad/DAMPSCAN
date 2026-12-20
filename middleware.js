@@ -23,6 +23,14 @@
  * matched here at all.
  */
 import { rewrite, next } from '@vercel/edge';
+import { SURVEY_BRANDS, SURVEY_SITES, DAMP_GROUP, BUILD_KEYS } from './lib/survey-brands.js';
+
+/* Every survey brand's own files and host, from lib/survey-brands.js. DampScan is the project's default and
+   owns the unprefixed files. The matcher below must still list each brand's files by name (Vercel reads it
+   as written): test/middleware.test.js fails if one is missing. */
+const DEFAULT_KEY = 'dampscan';
+const BRAND_OF = Object.fromEntries(SURVEY_SITES.map((s) => [SURVEY_BRANDS[s].build, SURVEY_BRANDS[s]]));
+const hostRe = (host) => new RegExp(`^(www\\.)?${host.replace(/\./g, '\\.')}$`, 'i');
 
 export const config = {
   matcher: [
@@ -44,22 +52,19 @@ export const config = {
     '/proofing-pages/:path*', '/seasonal-pages/:path*', '/pricing/:path*',
     '/robots-london.txt', '/sitemap-london.xml', '/llms-london.txt',
     '/robots-bh.txt', '/sitemap-bh.xml', '/llms-bh.txt',
+    /* new-company:matcher */
     '/privacy', '/damp-surveyor-jobs', '/damp-surveyor-jobs/:slug', '/jobs/:path*', '/staff', '/staff/:path*',
     '/m/:token', '/a/:token', '/t/:token'
   ]
 };
 
 /* The damp brands never lead to each other (the owner's choice, 6 Nov 2026;
-   BH Damp Survey the third, 20 Dec 2026): on each host, the others' raw files
+   BH Damp Survey the third, 20 Dec 2026, and every company added to lib/survey-brands.js): on each host, the others' raw files
    are simply not there, rather than redirected across, which would itself
    show the link. */
-const DAMP_KEYS = ['dampscan', 'ati', 'bh'];
+const DAMP_KEYS = BUILD_KEYS;
 const OTHER_DAMP = Object.fromEntries(DAMP_KEYS.map((k) => [k, DAMP_KEYS.filter((o) => o !== k)]));
-const ROOT_FILES = {
-  ati: ['/london.html', '/robots-london.txt', '/sitemap-london.xml', '/llms-london.txt'],
-  bh: ['/bh.html', '/robots-bh.txt', '/sitemap-bh.xml', '/llms-bh.txt'],
-  dampscan: []
-};
+const ROOT_FILES = Object.fromEntries(DAMP_KEYS.map((k) => [k, k === DEFAULT_KEY ? [] : Object.values(BRAND_OF[k].files)]));
 function otherBrandsFile(key, path) {
   const others = OTHER_DAMP[key];
   if (!others) return false;
@@ -67,8 +72,9 @@ function otherBrandsFile(key, path) {
     || new RegExp(`^/(areas|hubs|service-pages|guide-pages|proofing-pages|seasonal-pages)/${other}(/|$)`).test(path));
 }
 
-const LONDON_HOST = /^(www\.)?atidampsurvey\.co\.uk$/i;
-const BH_HOST = /^(www\.)?bhdampsurvey\.co\.uk$/i;
+const LONDON_HOST = hostRe(BRAND_OF.ati.host);
+/* The survey companies with their own books (BH Damp Survey and on): the staff area never shows on their hosts. */
+const OWN_HOSTS = SURVEY_SITES.filter((s) => !DAMP_GROUP.includes(s)).map((s) => hostRe(SURVEY_BRANDS[s].host));
 /* Damp Surveyor Jobs (scripts/jobs-site.js): its own pages only, and nothing of the survey brands. */
 const JOBS_HOST = /^(www\.)?dampsurveyorjobs\.co\.uk$/i;
 const NOT_FOUND = () => new Response('Not found', { status: 404, headers: { 'content-type': 'text/plain' } });
@@ -86,7 +92,7 @@ function jobsSite(request, path) {
   if (path === '/damp-surveyor-jobs' || path === '/damp-surveyor-jobs/') return Response.redirect(new URL('/', request.url), 301);
   return NOT_FOUND();
 }
-const KENT_HOST = /^(www\.)?dampscan\.co\.uk$/i;
+const KENT_HOST = hostRe(BRAND_OF.dampscan.host);
 
 /**
  * Which brand a host is, and where that brand's pages live.
@@ -106,27 +112,8 @@ const KENT_HOST = /^(www\.)?dampscan\.co\.uk$/i;
  * and so owns the unprefixed ones; every other brand names its own.
  */
 const SITES = {
-  dampscan: { origin: 'https://dampscan.co.uk', areas: '/damp-survey', files: {} },
-  ati: {
-    origin: 'https://atidampsurvey.co.uk',
-    areas: '/damp-survey',
-    files: {
-      '/': '/london.html',
-      '/robots.txt': '/robots-london.txt',
-      '/sitemap.xml': '/sitemap-london.xml',
-      '/llms.txt': '/llms-london.txt'
-    }
-  },
-  bh: {
-    origin: 'https://bhdampsurvey.co.uk',
-    areas: '/damp-survey',
-    files: {
-      '/': '/bh.html',
-      '/robots.txt': '/robots-bh.txt',
-      '/sitemap.xml': '/sitemap-bh.xml',
-      '/llms.txt': '/llms-bh.txt'
-    }
-  },
+  ...Object.fromEntries(DAMP_KEYS.map((k) => { const f = BRAND_OF[k].files; return [k, { origin: BRAND_OF[k].origin, areas: '/damp-survey',
+    files: k === DEFAULT_KEY ? {} : { '/': f.home, '/robots.txt': f.robots, '/sitemap.xml': f.sitemap, '/llms.txt': f.llms } }]; })),
   /* `home` is load bearing rather than documentation: public/index.html is
      DampScan's, so a brand without its own home file would be served a damp
      home page under its own domain. The regional pages keep the /roofing-in
@@ -159,9 +146,7 @@ const SITES = {
 };
 
 const HOSTS = [
-  [LONDON_HOST, 'ati'],
-  [KENT_HOST, 'dampscan'],
-  [BH_HOST, 'bh'],
+  ...DAMP_KEYS.map((k) => [hostRe(BRAND_OF[k].host), k]),
   [/^(www\.)?vergeroofing\.com$/i, 'roofing'],
   [/^(www\.)?coolright\.co\.uk$/i, 'ac']
 ];
@@ -172,8 +157,7 @@ const HOSTS = [
    or dampscan.co.uk/roofing.html serves a roofing home page under a damp
    domain and a roofing visitor can be handed the ATi one. */
 const HOME_FILES = {
-  '/london.html': 'ati',
-  '/bh.html': 'bh',
+  ...Object.fromEntries(DAMP_KEYS.filter((k) => k !== DEFAULT_KEY).map((k) => [BRAND_OF[k].files.home, k])),
   '/roofing.html': 'roofing',
   '/ac.html': 'ac'
 };
@@ -209,9 +193,9 @@ export default function middleware(request) {
   const host = (request.headers.get('host') || '').split(':')[0];
   if (JOBS_HOST.test(host)) return jobsSite(request, path);
   /* The jobs site's files belong on its own host, and the staff area (which names DampScan) never
-     shows on BH's: elsewhere they are not there. */
+     shows on a survey company's own host: elsewhere they are not there. */
   if (path.startsWith('/jobs/') && knownHost(host)) return NOT_FOUND();
-  if ((path === '/staff' || path.startsWith('/staff/')) && BH_HOST.test(host)) return NOT_FOUND();
+  if ((path === '/staff' || path.startsWith('/staff/')) && OWN_HOSTS.some((h) => h.test(host))) return NOT_FOUND();
   if (path === '/staff' || path.startsWith('/staff/') || path === '/privacy' || path === '/privacy/' || path.startsWith('/damp-surveyor-jobs')) return next();
   const london = LONDON_HOST.test(host);
   const key = siteFor(host);

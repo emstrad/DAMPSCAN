@@ -5,7 +5,7 @@
   'use strict';
 
   var U = global.DSUI;
-  var BRAND = { dampscan: 'DampScan', 'ati-london': 'ATi', bh: 'BH' };
+  var BRAND = global.DSSURVEY.map('short');
 
   function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
   function shortDate(iso) {

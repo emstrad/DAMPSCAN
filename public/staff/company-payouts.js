@@ -1,6 +1,6 @@
-/* BH Damp Survey's Payouts tab (the owner, 20 Dec 2026, lib/payouts.js): each person's own Stripe
+/* A survey company's Payouts tab (the owner, 20 Dec 2026, lib/payouts.js): each person's own Stripe
    account (set up from a link the owners send them), and every amount paid out on a BH survey or
-   still to pay by hand, with why. Only on BH's Company (company-bh.js adds the tab). */
+   still to pay by hand, with why. Only on a survey company's own Company (company-own.js adds the tab). */
 (function (global) {
   'use strict';
   var U = global.DSUI, node = U.node;

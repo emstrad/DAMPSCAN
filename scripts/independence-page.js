@@ -12,11 +12,12 @@ import { bookForm } from './book-form.js';
 import { esc, schemaJson, faqSchema } from './town-template.js';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { SURVEY_BRANDS, SURVEY_SITES, BUILD_KEYS } from '../lib/survey-brands.js';
 
 export const PATH = '/our-independence';
 
 /* What each brand covers, said in its own words. */
-const WHERE = { dampscan: 'Kent and the South East', ati: 'London', bh: 'Bournemouth and Poole' };
+const WHERE = Object.fromEntries(SURVEY_SITES.map((s) => [SURVEY_BRANDS[s].build, SURVEY_BRANDS[s].where]));
 
 /* The promises. Each one is true of both practices today; the page is only
    worth having if every line can be held to. */
@@ -121,7 +122,7 @@ export function renderIndependence(site) {
 
 /** Both damp sites' pages, each under its own hubs folder. */
 export async function writeIndependencePages(root) {
-  for (const key of ['dampscan', 'ati', 'bh']) {
+  for (const key of BUILD_KEYS) {
     const dir = join(root, 'public', 'hubs', key);
     await mkdir(dir, { recursive: true });
     await writeFile(join(dir, 'independence.html'), renderIndependence(SITES[key]), 'utf8');

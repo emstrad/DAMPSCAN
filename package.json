@@ -16,6 +16,7 @@
     "sweep-blobs": "node db/sweep-blobs.js",
     "build:pages": "node scripts/build-pages.js",
     "build:check": "node scripts/build-check.js",
+    "new-company": "node scripts/new-company.js",
     "create-person": "node db/create-person.js",
     "vapid-keys": "node db/vapid-keys.js"
   },

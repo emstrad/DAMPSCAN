@@ -24,9 +24,18 @@ enforces the mechanical ones in CI.
   survey-wide code reads SURVEY_SITES, a business's figures read sitesOf(business) (DAMP_GROUP is ATi
   and DampScan), and a screen reads one business (`surveySites` in lib/access.js: ?area=bh, else ATi
   and DampScan). Never a list of brand names in a file (test/survey-brands.test.js).
+  Adding a survey company is a quick add-on (the owner, 20 Dec 2026: "we plan to add many"):
+  `npm run new-company` (docs/new-company.md) writes its registry entry (brand: host, files, patch and
+  postcodes, palette, mark, form words; business: split, payouts, recruits, logo), its schema rows
+  (businesses, company_splits, which a trigger on jobs reads for its split), its matcher lines and copies
+  of BH's files, then its own words are written. Everything else reads the registry: the server,
+  middleware.js, the page build, and the staff screens and colours, which `scripts/brand-kit.js` writes
+  between brand-kit markers on every build (area.js's REGISTRY, so DSSURVEY gives names, labels and each
+  business's sites; area.css, portal.css, header.css, staff/area.css). No code names a company after ATi
+  and DampScan itself (test/survey-brands.test.js).
   Its staff area (`public/staff/area.js`, ?area=bh, in BH's sand on deep sea teal with its own mark,
   public/assets/bh-logo.svg) has the survey tabs (no Lab); every link to a survey or enquiry opens in
-  its own business (DSSURVEY in area.js); its Company is Growth and Week only (`company-bh.js`), as the
+  its own business (DSSURVEY in area.js); its Company is Growth, Week and Payouts only (`company-own.js`), as the
   company's money, tax and bank check are Damp Surveying Limited's, on ATi and DampScan's Company. Its
   patch is every BH postcode (lib/patches.js), which nobody covers until a Bournemouth surveyor has hours.
   Its website (bhdampsurvey.co.uk, page code s3, deep sea teal and sand): DampScan's template and booking
@@ -42,7 +51,7 @@ enforces the mechanical ones in CI.
   (Stripe Connect, Express), every transfer funded from the customer's own card payment so nothing is
   sent before it came in; money paid by bank and anyone not set up is recorded to pay by hand with why,
   one alert; each survey paid out once (payout_transfers), a line in its history. People set up their
-  account from a link the owners send from BH's Company, Payouts tab. Off until BH_PAYOUTS=on and
+  account from a link the owners send from BH's Company, Payouts tab. Off until BH_PAYOUTS=on (<KEY>_PAYOUTS for each company) and
   Connect is enabled on the Stripe account. The tax pot stays in the company.
 - **Damp Surveyor Jobs** (dampsurveyorjobs.co.uk, the owner, 20 Dec 2026): recruiting self-employed
   damp surveyors, Bournemouth first, in its own look (public/assets/jobs.css: paper, ink and plum),

@@ -93,7 +93,7 @@
     });
   }
 
-  var SITE_LABEL = { dampscan: 'Kent', 'ati-london': 'London', bh: 'Bournemouth', roofing: 'Verge', ac: 'CoolRight' };
+  var SITE_LABEL = window.DSSURVEY.map('label', { roofing: 'Verge', ac: 'CoolRight' });
   var EMAIL_TAG = { sent: 'tag--good', failed: 'tag--warn', unconfirmed: 'tag--accent', sending: 'tag--muted', unknown: 'tag--muted' };
 
   var LEAD_COLUMNS = [

@@ -14,7 +14,14 @@
  * exist to argue against.
  */
 import { SIZES, pounds } from './prices.js';
-import { bh } from './pricing-bh.js';
+import { SURVEY_BRANDS, KIT_SITES } from '../lib/survey-brands.js';
+
+/* Each survey company after ATi and DampScan has its own prices page in content/pricing-<key>.js
+   (BH Damp Survey: pricing-bh.js), exported under its key. */
+const kit = Object.fromEntries(await Promise.all(KIT_SITES.map(async (s) => {
+  const key = SURVEY_BRANDS[s].build;
+  return [key, (await import(`./pricing-${key}.js`))[key]];
+})));
 
 /* The figures come from the one price list (content/prices.js). */
 const at = (key) => SIZES.find((x) => x.key === key);
@@ -228,4 +235,4 @@ const dampscan = {
   ]
 };
 
-export const pricing = { ati, dampscan, bh };
+export const pricing = { ati, dampscan, ...kit };

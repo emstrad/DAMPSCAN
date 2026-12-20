@@ -109,9 +109,9 @@
   /* Writes return their body either way: a 400 carries the field errors the
      form needs to show, so it is not an exception. */
   async function send(path, body, method) {
-    /* The Texts page works on one survey business: its writes say which, as its reads do. */
+    /* The Texts and Payouts pages work on one survey business: their writes say which, as their reads do. */
     var area = global.DSAREA && global.DSAREA.area;
-    if (area === 'bh' && /^\/api\/admin\/texts\b/.test(path) && !/[?&]area=/.test(path)) path += (path.indexOf('?') === -1 ? '?' : '&') + 'area=bh';
+    if (global.DSSURVEY && global.DSSURVEY.own(area) && /^\/api\/admin\/(texts|payouts)\b/.test(path) && !/[?&]area=/.test(path)) path += (path.indexOf('?') === -1 ? '?' : '&') + 'area=' + area;
     var res = await fetch(path, {
       method: method || 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },

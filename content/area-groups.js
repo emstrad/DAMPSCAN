@@ -11,6 +11,13 @@
  * Re-sort it when the data moves; nothing else depends on the order.
  */
 import { towns } from './kent-towns.js';
+import { SURVEY_BRANDS, KIT_SITES } from '../lib/survey-brands.js';
+
+/* Each survey company after ATi and DampScan keeps its own groups in content/area-groups-<key>.js. */
+const kitGroups = Object.fromEntries(await Promise.all(KIT_SITES.map(async (s) => {
+  const key = SURVEY_BRANDS[s].build;
+  return [key, (await import(`./area-groups-${key}.js`)).groups];
+})));
 
 export const areaGroups = {
   /* DampScan is grouped by the towns people search for, with the remaining
@@ -45,17 +52,7 @@ export const areaGroups = {
     /* Refreshed 20 Nov 2026 from Search Console: Havering, Enfield and Merton sit on page two with the most impressions. */
     top: ['havering', 'enfield', 'merton', 'croydon', 'greenwich', 'romford', 'islington', 'bexley', 'waltham-forest', 'chelsea', 'kensington-and-chelsea', 'hackney']
   },
-  /* BH Damp Survey (the owner, 20 Dec 2026): the conurbation first, then the towns around it. No Search
-     Console data yet, so the top list is the biggest places until it comes. */
-  bh: {
-    groups: [
-      { name: 'Bournemouth', slugs: ['bournemouth', 'boscombe-and-southbourne', 'westbourne', 'winton-and-charminster', 'kinson'] },
-      { name: 'Poole', slugs: ['poole', 'parkstone', 'canford-cliffs-and-sandbanks', 'broadstone'] },
-      { name: 'Christchurch and the New Forest edge', slugs: ['christchurch', 'highcliffe', 'new-milton', 'ringwood'] },
-      { name: 'East Dorset and Purbeck', slugs: ['ferndown', 'wimborne', 'verwood', 'wareham', 'swanage'] }
-    ],
-    top: ['bournemouth', 'poole', 'christchurch', 'boscombe-and-southbourne', 'parkstone', 'westbourne', 'ferndown', 'wimborne', 'highcliffe', 'broadstone', 'canford-cliffs-and-sandbanks', 'ringwood']
-  }
+  ...kitGroups
 };
 
 /** The top areas for a site, as area or town objects, in priority order.

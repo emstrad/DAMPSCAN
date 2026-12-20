@@ -9,8 +9,8 @@
   'use strict';
 
   var U = global.DSUI;
-  var NAME = { dampscan: 'DampScan', 'ati-london': 'ATi', bh: 'BH', roofing: 'Verge', ac: 'CoolRight' };
-  var AREA_OF = { dampscan: 'damp', 'ati-london': 'damp', bh: 'bh', roofing: 'roofing', ac: 'ac' };
+  var NAME = global.DSSURVEY.map('short', { roofing: 'Verge', ac: 'CoolRight' });
+  var AREA_OF = global.DSSURVEY.map('business', { roofing: 'roofing', ac: 'ac' });
 
   function jobHref(site, id, quoted) {
     if (!id) return null;

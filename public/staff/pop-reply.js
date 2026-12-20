@@ -12,7 +12,7 @@
   var U = global.DSUI;
   var when = function (at) { return new Date(at).toLocaleString('en-GB', { timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); };
   var quiet = function () { var h = Number(new Date().toLocaleString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', hour12: false })); return h >= 21 || h < 9; };
-  var BRAND = { 'ati-london': 'ATi Damp Survey', dampscan: 'DampScan', bh: 'BH Damp Survey' };
+  var BRAND = global.DSSURVEY.map('name');
   var SEND = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
 
   function render(j, section, changed) {

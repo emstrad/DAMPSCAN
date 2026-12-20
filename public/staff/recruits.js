@@ -1,4 +1,4 @@
-/* BH Damp Survey's Recruits page (the owner, 20 Dec 2026): surveyor applications from the jobs site,
+/* The hiring business's Recruits page (the owner, 20 Dec 2026): surveyor applications from the jobs site,
    open ones first, each with Call and Email, its stage to move on and a note. lib/recruits.js. */
 (function (global) {
   'use strict';

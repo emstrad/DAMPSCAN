@@ -5,10 +5,10 @@
 (function (global) {
   'use strict';
   var A = global.DSAREA;
-  if (!A || (A.area !== 'damp' && A.area !== 'bh')) return;
+  if (!A || !global.DSSURVEY.is(A.area)) return;
   var TABS = [['Overview', 'company.html'], ['Pay', 'company.html#pay'], ['Money', 'company.html#money'], ['Bank check', 'company.html#bank'],
     ['Growth', 'company.html#growth'], ['Week', 'company.html#week'], ['Website', 'dashboard.html'], ['Insights', 'insights.html'], ['Records', 'records.html']];
-  if (A.area === 'bh') TABS = TABS.filter(function (t) { return /growth|week|dashboard|insights|records/.test(t[1]); });
+  if (global.DSSURVEY.own(A.area)) TABS = TABS.filter(function (t) { return /growth|week|dashboard|insights|records/.test(t[1]); });
   var main = document.querySelector('main');
   if (!main) return;
   var row = document.createElement('nav');

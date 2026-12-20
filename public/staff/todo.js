@@ -8,7 +8,7 @@
   var U = global.DSUI;
   var A = global.DSAREA || { sites: [] };
   var el = function (id) { return document.getElementById(id); };
-  var NAME = { dampscan: 'DampScan', 'ati-london': 'ATi', bh: 'BH Damp Survey', roofing: 'Verge Roofing', ac: 'CoolRight' };
+  var NAME = global.DSSURVEY.map('short', { 'roofing': 'Verge Roofing', ac: 'CoolRight' });
   var state = { view: 'open', people: [], filled: false };
 
   function day(iso) {
@@ -59,7 +59,7 @@
     if (t.jobId) {
       var a = U.node('a', 'todo-meta', 'Open the job');
       a.href = '/staff/quoted.html#job-' + t.jobId;
-      if (t.site === 'dampscan' || t.site === 'ati-london' || t.site === 'bh') a.href = '/staff/surveys.html?area=' + (global.DSSURVEY ? global.DSSURVEY.of(t.site) || 'damp' : 'damp') + '#job-' + t.jobId;
+      if (global.DSSURVEY.of(t.site)) a.href = '/staff/surveys.html?area=' + (global.DSSURVEY ? global.DSSURVEY.of(t.site) || 'damp' : 'damp') + '#job-' + t.jobId;
       body.appendChild(a);
     } else if (t.leadId) {
       var e = U.node('a', 'todo-meta', 'Open ' + (t.customer || 'their card'));

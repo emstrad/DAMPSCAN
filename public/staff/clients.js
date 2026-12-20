@@ -67,7 +67,7 @@
 
     /* A damp customer opens the same card as Today and Scheduling. */
     b.addEventListener('click', function () {
-      if (global.DSPOP && ['dampscan', 'ati-london', 'bh'].indexOf(c.site) !== -1) global.DSPOP.open(c.id, { onChange: function () { global.location.reload(); } });
+      if (global.DSPOP && global.DSSURVEY.of(c.site)) global.DSPOP.open(c.id, { onChange: function () { global.location.reload(); } });
       else open(c, b);
     });
     return b;
