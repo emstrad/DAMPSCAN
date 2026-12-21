@@ -1515,6 +1515,17 @@ checks the mechanical ones.
   (owners) marks it building, done or declined, and `my_requests` reads it back. Every change to the connector
   keeps the manual true in the same change; whatever Dot asks for is the build list. Nothing reaches a
   customer by itself still holds: Dot drafts, a person sends (`test/mcp-dot.test.js`).
+- The brain (the owner, 21 Dec 2026: the plans "need to be in a place where it's a brain where every connector can
+  read"; Scott's Dot and Tom's Dot read and update, the surveyors' assistants read only): the owners' documents
+  (master plan, master context, Dot prompt, Growth Engine brief) live in brain_docs, never in this public repo,
+  loaded and kept through the connector (`lib/mcp/brain-docs-tools.js`): `my_setup` starts every session (who
+  you are, what changed since you last looked, the manual's version, where the business is now, Dot's open
+  requests for the owners), `brain_read`, `brain_save` (owners: the owners' code or whoever manages both damp
+  brands, each change kept in brain_doc_versions), `brain_versions`, and `where_we_are` (`lib/brain-state.js`:
+  surveys a week per town over four full weeks, booked ahead, enquiries, cover; facts only, no customer, no
+  money). A surveyor reads only documents marked for everyone; the plans with money in them are owners only.
+  The manual's Monday learning loop compares where we are with the plan, marks progress, writes house rules
+  with evidence and asks for what is missing (`test/mcp-brain-docs.test.js`).
 - "Strictly ChatGPT, no extra parts on the site" for assistant features.
 - Tools take the customer's words (name and/or postcode), never job numbers.
   The version hash follows the tool list; tell the owner to refresh the
