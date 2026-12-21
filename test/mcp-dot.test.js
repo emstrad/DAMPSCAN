@@ -39,7 +39,7 @@ async function manager(name) {
 
 before(async () => { await pool.query(SCHEMA); });
 beforeEach(async () => { await pool.query('truncate dot_requests, todos, notifications, people, audit restart identity cascade'); });
-after(async () => { await pool.end(); });
+after(async () => { await pool.query('truncate brain_docs, brain_doc_versions, brain_seen, dot_requests, todos, notifications, people restart identity cascade'); await pool.end(); });
 
 test('the manual is read through the connector: contents with a version, then any section, and it names every tool it lists', async () => {
   const me = await owners();

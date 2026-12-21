@@ -36,7 +36,7 @@ async function person(name, level, sites) {
 
 before(async () => { await pool.query(SCHEMA); });
 beforeEach(async () => { await pool.query('truncate brain_docs, brain_doc_versions, brain_seen, dot_requests, todos, people, audit restart identity cascade'); });
-after(async () => { await pool.end(); });
+after(async () => { await pool.query('truncate brain_docs, brain_doc_versions, brain_seen, dot_requests, todos, notifications, people restart identity cascade'); await pool.end(); });
 
 test('owners write the brain and keep each version; Tom edits too; a surveyor reads only what is for everyone and writes nothing', async () => {
   const me = await owners();
