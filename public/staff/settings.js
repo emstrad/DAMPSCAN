@@ -7,7 +7,7 @@
 
   var U = global.DSUI;
   var el = function (id) { return document.getElementById(id); };
-  var NAME = { dampscan: 'DampScan', 'ati-london': 'ATi', roofing: 'Verge', ac: 'CoolRight' };
+  var NAME = global.DSSURVEY.map('short', { roofing: 'Verge', ac: 'CoolRight' });
 
   el('mcp-url').textContent = global.location.origin + '/api/admin/mcp';
   el('mcp-copy').addEventListener('click', function () {

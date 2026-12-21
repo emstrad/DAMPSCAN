@@ -71,7 +71,7 @@ function check() {
 test('every staff page keeps the rules at phone size', async (t) => {
   if (!chromium) { assert.ok(!process.env.PAGES_CHECK_REQUIRED, 'CI must run the phone check: install the browser'); t.skip('playwright is not installed here'); return; }
   /* Every page as ATi and DampScan's, and BH Damp Survey's own screens as BH's (the owner, 20 Dec 2026). */
-  const BH = ['surveys', 'schedule', 'reports', 'day', 'agents', 'recruits', 'company', 'jobs', 'clients', 'hours', 'texts', 'dashboard', 'insights', 'records'].map((p) => `${p}.html?area=bh`);
+  const BH = ['calendar', 'todo', 'surveys', 'schedule', 'reports', 'day', 'agents', 'recruits', 'company', 'jobs', 'clients', 'hours', 'texts', 'dashboard', 'insights', 'records'].map((p) => `${p}.html?area=bh`);
   const pages = [...(await readdir(join(root, 'staff'))).filter((f) => f.endsWith('.html') && !SKIP.test(f)).map((f) => `${f}?area=damp`), ...BH];
   const problems = [];
   for (const f of pages) {

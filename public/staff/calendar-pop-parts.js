@@ -72,7 +72,7 @@
      (lib/on-way.js); a tap shows it earlier, two minutes on (Undo takes it back). Never a text. */
   function onWay(j, s) {
     var today = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
-    if (!/^(dampscan|ati-london)$/.test(j.site) || !j.dateSet || j.date !== today || j.status !== 'booked') return;
+    if (!global.DSSURVEY.of(j.site) || !j.dateSet || j.date !== today || j.status !== 'booked') return;
     var b = U.node('button', 'sheet-big', '');
     b.type = 'button';
     var at = j.onWayAt ? Date.parse(j.onWayAt) : 0;

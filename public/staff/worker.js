@@ -15,9 +15,9 @@
   }
 
   function apply() {
-    /* Scheduling is for the damp managers (the server says so too). */
+    /* Scheduling is for whoever manages a brand of the survey business here (the server says so too). */
     var m = (A.rights && A.rights.manages) || {};
-    if (A.rights && A.rights.known && !m.dampscan && !m['ati-london']) document.querySelectorAll('.bottom-bar a[href*="schedule.html"]').forEach(function (n) { n.hidden = true; });
+    if (A.rights && A.rights.known && !global.DSSURVEY.sites(global.DSSURVEY.here()).some(function (s) { return m[s]; })) document.querySelectorAll('.bottom-bar a[href*="schedule.html"]').forEach(function (n) { n.hidden = true; });
     if (!isWorker()) return;
     A.rights.worker = true;
     document.documentElement.classList.add('is-worker');

@@ -61,7 +61,7 @@
     mount.appendChild(labels);
   }
 
-  var BRAND = { dampscan: 'DampScan', 'ati-london': 'ATi Damp Survey', roofing: 'Verge Roofing', ac: 'CoolRight' };
+  var BRAND = global.DSSURVEY.map('name', { roofing: 'Verge Roofing', ac: 'CoolRight' });
 
   /* Google visits from the site's own tracking: search and ads, the last 28
      days against the 28 before, and the pages search visitors land on. */

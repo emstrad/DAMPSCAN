@@ -83,7 +83,7 @@
      and for ATi and DampScan the Leads, Insights and Records pages, now under
      Company's tab row (company-hub.js). */
   var ALSO = { damp: ['texts.html', 'dashboard.html', 'insights.html', 'records.html'], roofing: ['pipeline.html'], ac: ['pipeline.html'] };
-  OWN.forEach(function (k) { ALSO[k] = ALSO.damp.slice(); });
+  OWN.forEach(function (k) { ALSO[k] = ALSO.damp.concat([CALENDAR]); });
 
   function stored() { try { return global.localStorage.getItem(KEY); } catch (e) { return null; } }
   function remember(a) { try { global.localStorage.setItem(KEY, a); } catch (e) {} }
@@ -93,11 +93,15 @@
   /* Today and Settings belong to no one company: they show them all. The
      to-do list is both: under a company it is that company's list, and with
      no company in the address it is everything. */
-  var overall = page === CALENDAR || page === SETTINGS || (page === TODO && !AREAS[fromUrl]);
+  /* A survey company with its own books has a Today of its own (calendar.html?area=bh, the owner, 20 Dec 2026):
+     its diary only, in its own look, everything tapped there staying in it. */
+  var overall = (page === CALENDAR && OWN.indexOf(fromUrl) === -1) || page === SETTINGS || (page === TODO && !AREAS[fromUrl]);
   var area = AREAS[fromUrl] ? fromUrl : (AREAS[stored()] ? stored() : 'damp');
   if (!overall) remember(area);
 
   function href(a, file) { return '/staff/' + file + '?area=' + a; }
+  /* Today for the business you are in: a survey company's own, else every company's. */
+  function todayHref() { return '/staff/' + CALENDAR + (!overall && OWN.indexOf(area) !== -1 ? '?area=' + area : ''); }
   function first(a) { return AREAS[a].tabs[0][1]; }
   function hasPage(a, file) { return EXTRA.indexOf(file) !== -1 || (ALSO[a] || []).indexOf(file) !== -1 || AREAS[a].tabs.some(function (t) { return t[1] === file; }); }
 
@@ -123,7 +127,7 @@
     if (!nav) return;
     nav.textContent = '';
     nav.setAttribute('aria-label', 'Main');
-    nav.appendChild(link('Today', '/staff/' + CALENDAR, page === CALENDAR || page === 'due.html' || page === TODO, 'co-tab co-tab--today'));
+    nav.appendChild(link('Today', todayHref(), page === CALENDAR || page === 'due.html' || page === TODO, 'co-tab co-tab--today'));
     allowed.forEach(function (a) {
       nav.appendChild(link(AREAS[a].name, href(a, first(a)), !overall && a === area && EXTRA.indexOf(page) === -1, 'co-tab co-tab--' + a));
     });
@@ -282,8 +286,9 @@
     held: ORDER.slice(),
     names: ORDER.reduce(function (o, k) { o[k] = AREAS[k].name; return o; }, {}),
     first: first,
+    today: todayHref,
     /* The routes that narrow by company. The calendar asks for every company
        the person holds, so nothing is added to its requests. */
-    scoped: overall ? /(?!)/ : /^\/api\/admin\/(leads|summary|due|clients|jobs|quoted|contracts|calendar|insights|surveys|roofing|coolright|scheduling|texts|hours|pay|payouts|company)\b/
+    scoped: overall ? /(?!)/ : /^\/api\/admin\/(leads|summary|due|clients|jobs|quoted|contracts|calendar|insights|surveys|roofing|coolright|scheduling|texts|hours|pay|payouts|company|todos|rates)\b/
   };
 })(window);

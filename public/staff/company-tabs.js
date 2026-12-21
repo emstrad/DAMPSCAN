@@ -17,6 +17,7 @@
   }
   buttons.forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.tab); }); });
   global.DSCOSHOW = show;
-  var start = global.location.hash.slice(1);
+  /* #week, or ?view=week as alerts and briefings link it. */
+  var start = global.location.hash.slice(1) || new URLSearchParams(global.location.search).get('view') || '';
   show(document.querySelector('.co-tabs [data-tab="' + start + '"]') ? start : FIRST);
 })(window);

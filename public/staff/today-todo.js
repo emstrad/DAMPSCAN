@@ -10,7 +10,7 @@
 
   var U = global.DSUI;
   var W = global.DSWORK;
-  var NAME = { dampscan: 'DampScan', 'ati-london': 'ATi', roofing: 'Verge Roofing', ac: 'CoolRight' };
+  var NAME = global.DSSURVEY.map('short', { roofing: 'Verge Roofing', ac: 'CoolRight' });
   var VIEWS = [['open', 'Mine'], ['set', 'Set by me'], ['failed', 'Failed'], ['done', 'Done']];
   var state = { view: 'open', filled: false };
 

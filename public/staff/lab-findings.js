@@ -12,7 +12,7 @@
   var ORDER = ['loft', 'second', 'first', 'ground', 'basement', 'cellar'];
   var rank = function (f) { var i = ORDER.indexOf(String(f || 'ground').toLowerCase().replace(/ floor$/, '')); return i === -1 ? 3 : i; };
   var SAY = { dry: 'Dry', watch: 'Watch', damp: 'Damp' };
-  var BRAND = { 'ati-london': 'ATi', dampscan: 'DampScan' };
+  var BRAND = global.DSSURVEY.map('short');
   var day = function (d) { return d ? new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : 'No date'; };
   var who = function (s) { return (s.name || 'No name') + (s.postcode ? ', ' + s.postcode : ''); };
 
@@ -84,7 +84,7 @@
       head.appendChild(U.node('b', null, a.name + ': ' + a.count + ' survey' + (a.count === 1 ? '' : 's')));
       head.appendChild(U.node('span', 'c-tag' + (a.approvedAt ? ' is-good' : a.ready ? ' is-warn' : ''), a.approvedAt ? 'Live on the page' : a.ready ? 'Ready: check and approve' : 'Needs ' + data.minInArea + ', has ' + a.count));
       r.appendChild(head);
-      r.appendChild(U.node('p', 'panel-note', [BRAND[a.site === 'ati' ? 'ati-london' : 'dampscan'], a.districts.join(', '), a.causes.map(function (c) { return c.n + ' ' + c.name; }).join(', ')].join(' · ')));
+      r.appendChild(U.node('p', 'panel-note', [(global.DSSURVEY.short(a.site === 'ati' ? 'ati-london' : a.site) || a.site), a.districts.join(', '), a.causes.map(function (c) { return c.n + ' ' + c.name; }).join(', ')].join(' · ')));
       if (a.ready) {
         r.appendChild(U.node('small', null, a.approvedAt ? 'On the ' + a.name + ' page now:' : 'What the ' + a.name + ' page would show:'));
         var pv = U.node('div', 'fd-line');

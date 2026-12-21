@@ -11,6 +11,10 @@
   function iso(n) { var d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString('en-CA', { timeZone: 'Europe/London' }); }
 
   var same = null;
+  /* The brands of the business on screen (area.js): BH's Scheduling offers BH, ATi and DampScan's offer theirs. */
+  global.DSSURVEY.sites(global.DSSURVEY.here()).forEach(function (site) {
+    var o = document.createElement('option'); o.value = site; o.textContent = global.DSSURVEY.name(site); el('nc-site').appendChild(o);
+  });
   el('newc-open').addEventListener('click', function () { el('newc-form').reset(); el('newc-note').textContent = ''; el('newc-open-same').hidden = true; same = null; force = false; if (global.DSAREA && global.DSSURVEY.own(global.DSAREA.area)) el('nc-site').value = global.DSSURVEY.sites(global.DSAREA.area)[0]; dlg.showModal(); el('nc-name').focus(); });
   /* Phone boxes take only digits, spaces and a leading +. */
   el('nc-phone').addEventListener('input', function () { var v = this.value.replace(/[^\d\s+]/g, ''); this.value = v.charAt(0) + v.slice(1).replace(/\+/g, ''); });

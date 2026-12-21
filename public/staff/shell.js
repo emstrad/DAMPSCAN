@@ -142,6 +142,8 @@
     b.addEventListener('click', function () { closeSheet(); onClick(); });
     sheet.appendChild(b);
   }
+  /* What's next for the survey company you are in (its own customers); every company's from anywhere else. */
+  function nextHref() { return '/staff/todo.html' + (global.DSSURVEY.own(A.area) ? '?area=' + A.area : ''); }
   function newWork(a) { return SURVEY(a) ? '/staff/surveys.html?area=' + a + '#new' : '/staff/quoted.html?area=' + a + '#new'; }
   function showSheet(anchor, fill) {
     if (!sheet.hidden && sheet.dataset.for === anchor.dataset.shell) { closeSheet(); return; }
@@ -167,10 +169,10 @@
     });
   }
   function openTodo(add) {
-    if (!(A.rights && A.rights.worker) && !add) { go('/staff/todo.html'); return; } /* managers: What's next, the page */
+    if (!(A.rights && A.rights.worker) && !add) { go(nextHref()); return; } /* managers: What's next, the page */
     if (global.DSTODO) { global.DSTODO.open(add); return; }
     (global.DSWORK ? Promise.resolve() : load('/staff/calendar-actions.js')).then(function () { return load('/staff/today-todo.js'); })
-      .then(function () { global.DSTODO.open(add); }).catch(function () { go('/staff/todo.html'); });
+      .then(function () { global.DSTODO.open(add); }).catch(function () { go(nextHref()); });
   }
   if (/^#todo/.test(global.location.hash) && !document.querySelector('script[src="/staff/today-todo.js"]')) openTodo(global.location.hash === '#todo-add');
   function plusMenu() {
@@ -245,7 +247,7 @@
     bar.appendChild(a);
   }
   var todayPages = ['calendar.html', 'due.html', 'todo.html'];
-  barLink('Today', '/staff/calendar.html', todayPages.indexOf(A.page) !== -1);
+  barLink('Today', A.today ? A.today() : '/staff/calendar.html', todayPages.indexOf(A.page) !== -1);
   /* The owners' bar: Scheduling where Search was, Search where Money was. */
   barLink('Scheduling', '/staff/schedule.html?area=' + HERE, A.page === 'schedule.html');
   var bPlus = button('', 'plus-bar', 'bb-item bb-plus', 'Add new');
