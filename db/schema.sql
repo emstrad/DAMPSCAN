@@ -2447,3 +2447,52 @@ begin
 end $$;
 -- An applicant given a login is linked to the person it made (the staff card opens from either).
 alter table recruits add column if not exists person_id bigint references people (id) on delete set null;
+
+-- Dot's requests (the owner, 21 Dec 2026: Dot runs the show and asks for whatever more it needs): what the
+-- assistant asked for with ask_for_more, kept for the owners' answer and for it to read back (lib/mcp/dot-tools.js).
+create table if not exists dot_requests (
+  id           bigserial primary key,
+  created_at   timestamptz not null default now(),
+  asked_by     text,
+  kind         text not null default 'tool',
+  what         text not null,
+  why          text,
+  example      text,
+  urgency      text not null default 'this week',
+  status       text not null default 'asked' check (status in ('asked', 'building', 'done', 'declined')),
+  answer       text,
+  answered_at  timestamptz,
+  answered_by  text,
+  todo_id      bigint
+);
+create index if not exists dot_requests_open_idx on dot_requests (status, created_at desc);
+
+-- The brain (the owner, 21 Dec 2026): the owners' plans kept here, never in the public code, read by every
+-- assistant on the connector; the owners' assistants rewrite them, each change kept (lib/mcp/brain-docs-tools.js).
+create table if not exists brain_docs (
+  slug        text primary key,
+  title       text not null,
+  audience    text not null default 'owners' check (audience in ('owners', 'everyone')),
+  body        text not null,
+  version     integer not null default 1,
+  updated_at  timestamptz not null default now(),
+  updated_by  text
+);
+create table if not exists brain_doc_versions (
+  id        bigserial primary key,
+  slug      text not null,
+  version   integer not null,
+  title     text,
+  audience  text,
+  body      text not null,
+  saved_at  timestamptz not null default now(),
+  saved_by  text
+);
+create index if not exists brain_doc_versions_slug_idx on brain_doc_versions (slug, version desc);
+create table if not exists brain_seen (
+  reader   text not null,
+  slug     text not null,
+  version  integer not null,
+  seen_at  timestamptz not null default now(),
+  primary key (reader, slug)
+);
