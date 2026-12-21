@@ -68,9 +68,8 @@ function shell({ title, description, path, body, schema = '' }) {
 ${schema}</head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
-<div class="topbar"><div class="wrap"><span>Hiring around Bournemouth now, and anywhere a surveyor registers interest</span><span>We reply within 2 working days</span></div></div>
 <header class="nav"><div class="wrap">
-<a class="brand" href="/"><i aria-hidden="true"></i>Damp Surveyor <span>Jobs</span></a>
+<a class="brand" href="/" aria-label="Damp Surveyor Jobs, home">Damp Surveyor<em>Jobs</em></a>
 <nav class="links" aria-label="Main"><a href="/#how">How it works</a><a href="/#pay">Pay</a><a href="/#requirements">Requirements</a><a href="/#faq">FAQ</a><a class="btn" href="/#apply">Apply now</a></nav>
 </div></header>
 <main id="main">
@@ -116,10 +115,11 @@ function home() {
   const diary = DAYS.map(([d, job, on]) => `<label class="row"><input type="checkbox"${on ? ' checked' : ''} /><span class="d">${d}</span><span class="job"><span class="off">Off</span><span class="on">${job}</span></span><span class="tog" aria-hidden="true"></span></label>`).join('\n');
   const body = `<section class="hero" style="padding:0"><div class="wrap">
 <div>
+<p class="kicker">For self-employed damp surveyors</p>
 <h1>Work the days you choose. We fill them with paid surveys.</h1>
-<p class="lede">Damp and timber surveys near you, booked and paid for. Turn a day on when you're free, turn it off when you're not. Surveys only, never remedials.</p>
-<div class="ctas"><a class="btn" href="#apply">Apply now</a><a class="btn alt" href="#how">How it works</a></div>
-<ul class="trust"><li>Paid per survey</li><li>No lead fees</li><li>No selling</li><li>No minimum days</li></ul>
+<p class="lede">Damp and timber surveys near you, booked and paid for. Turn a day on when you're free, off when you're not. Surveys only, never remedials.</p>
+<div class="ctas"><a class="btn" href="#apply">Apply now</a><a class="more" href="#how">How it works</a></div>
+<dl class="facts"><div><dt>Paid</dt><dd>per survey</dd></div><div><dt>No</dt><dd>lead fees</dd></div><div><dt>No</dt><dd>selling</dd></div><div><dt>Your</dt><dd>days</dd></div></dl>
 </div>
 <div class="diary" aria-label="Example availability diary">
 <div class="diary-head"><b>Your availability</b><small>Tap a day to try it</small></div>
