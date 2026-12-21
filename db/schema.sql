@@ -2545,3 +2545,20 @@ create table if not exists outreach_domains (
 );
 -- Each assistant's own name (Scott's Dot, Tom's Dot), set by name_me, so two on one login are told apart.
 alter table mcp_clients add column if not exists agent_name text;
+
+-- Vetting before a surveyor is offered (Dot's W3, the owner, 21 Dec 2026: Dot vets surveyors): each check with
+-- when it was done, when it runs out and where the evidence is kept (a reference, never a file here). The
+-- latest of each kind counts. Only people marked vetting_required are gated: everyone hired from now on.
+alter table people add column if not exists vetting_required boolean not null default false;
+create table if not exists surveyor_checks (
+  id bigserial primary key,
+  person_key text not null,
+  kind text not null,
+  done_on date not null,
+  expires_on date,
+  reference text,
+  note text,
+  recorded_by text not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists surveyor_checks_key_idx on surveyor_checks (person_key, kind, created_at desc);

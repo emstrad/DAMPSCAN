@@ -89,6 +89,9 @@
       var b = c.pay[0];
       if (b && b.stripe) box.appendChild(P.btn(b.account === 'started' ? 'Fresh set-up link' : 'Make their set-up link', 'c-ok', function () { send({ op: 'stripe', id: c.id, business: b.business }); }));
       else box.appendChild(node('small', 'c-sub', b ? 'Card payments are not switched on yet.' : 'For the business\'s owners.'));
+    } else if (c.next.key === 'vetting') {
+      /* Checks are recorded through ChatGPT (vetting_status, record_check); never offered until done. */
+      box.appendChild(node('small', 'c-sub', 'Recorded through ChatGPT. Not offered times until done.'));
     } else if (c.may.work) {
       box.appendChild(P.btn(c.next.label, 'c-ok', function () {
         var part = dlg.querySelector('[data-part="where"]'); if (!part) return;

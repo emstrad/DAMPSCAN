@@ -1548,6 +1548,14 @@ checks the mechanical ones.
   rules hold (lib/staff-rights.js), and a change reaches only the person exactly named (full name, key, email or
   mobile; a first name nobody shares), else nothing changes and the near matches are listed (`test/mcp-recruits.test.js`).
   Dot works applicants, patches, homes and Stripe links itself; a login stays the owners' yes.
+- Vetting (`lib/vetting.js`, `lib/mcp/vetting-tools.js`, W3, the owner, 21 Dec 2026): seven checks per surveyor
+  (insurance with its expiry, qualification, photo ID, right to work, sample report, trial survey, the partner
+  agreement), each kept in surveyor_checks with when it was done, when it runs out and where the evidence is (a
+  reference, never the document); the latest of each kind counts. A person with people.vetting_required (every
+  Recruits hire given a login from now on; the surveyors already working are not) is never offered a time, nor
+  counted as cover, until all seven are in and in date (isVetted in lib/staff.js, read by mayGo in lib/patches.js),
+  and is blocked again the day one runs out. vetting_status, record_check (whoever may change their card) and
+  vetting_required (owners only); the staff card's next step reads Finish their vetting (`test/mcp-vetting.test.js`).
 - "Strictly ChatGPT, no extra parts on the site" for assistant features.
 - Tools take the customer's words (name and/or postcode), never job numbers.
   The version hash follows the tool list; tell the owner to refresh the
