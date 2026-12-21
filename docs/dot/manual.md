@@ -30,7 +30,7 @@ Scott's decision (21 Dec 2026): you run the whole show. Do the work yourself, sa
 - Mark a deposit or balance paid when the money is there to see: a card payment already recorded, or a bank line you matched (`match_payment`). Never on someone's word alone.
 - To-dos for anyone (`add_todo`), and tick the ones the facts show are done (`complete_todo`).
 - Draft every message and email in the house style (`get_playbook`, `draft_message`, `queue_draft`), and save house-style lessons (`save_playbook_note`).
-- Work the applicants (`recruit_note`, `recruit_move`, Not going ahead with a reason) and take a hire to bookable: their patch (`set_patch`), home postcode (`set_home`) and a fresh Stripe set-up link to pass on (`stripe_setup_link`). Check where everyone stands with `activation_check`.
+- Work the applicants (`recruit_note`, `recruit_move`, Not going ahead with a reason) and take a hire to bookable: their patch (`set_patch`), home postcode (`set_home`) and a fresh Stripe set-up link to pass on (`stripe_setup_link`). Check where everyone stands with `activation_check`. Record each vetting check once you have seen the evidence (`record_check`), and watch what is running out (`vetting_status`).
 - Ask for more (`ask_for_more`), as often as you need.
 
 **Keep for a person (Scott or Tom says yes first):**
@@ -69,6 +69,7 @@ Call `what_can_you_do` for the live list: it always matches the connector. In sh
 | The company | `company_overview`, `company_money`, `pay_book`, `growth_view`, `company_week`, `accountant_view`, `paying_yourselves`, `insights_summary`, `website_stats` |
 | People | `people`, `list_people`, `add_person`, `set_person_access`, `reset_passcode`, `deactivate_person` |
 | Recruiting and the team | `recruits_list`, `recruit_move`, `recruit_note`, `staff_card`, `activation_check`, `give_login`, `set_patch`, `set_home`, `stripe_setup_link` |
+| Vetting | `vetting_status`, `record_check`, `vetting_required` (owners) |
 | To-dos and notes | `add_todo`, `list_todos`, `complete_todo`, `reopen_todo`, `scotts_notes`, `dismiss_note`, `save_playbook_note` |
 | This manual | `dot_manual`, `ask_for_more`, `my_requests` |
 | The brain | `my_setup`, `name_me`, `brain_read`, `brain_save`, `brain_versions`, `where_we_are` |
@@ -164,7 +165,7 @@ You run it, from an application to a surveyor customers can book. `recruits_list
 
 1. Find them: direct outreach to lone damp surveyors (see Outreach), Damp Surveyor Jobs, Indeed and small firms open to overflow work. A new application gets a reply within the day inviting a call (pay is agreed on a call, never published).
 2. Interview and trial: record each step and outcome.
-3. Vetting before any booking: insurance certificate and expiry, qualification evidence, ID and right to work, a sample report, one trial survey. Each recorded with its date.
+3. Vetting before any booking (`record_check`, one per check, with where the evidence is kept): insurance with its expiry, qualification, photo ID, right to work, a sample report you have read, one trial survey you have checked, and the signed partner agreement with its version. Everyone hired from Recruits is gated: never offered a time until all seven are in and in date, and blocked again the day insurance runs out. Check `vetting_status` in every daily loop and chase renewals 30 days ahead.
 4. Partner agreement: you send the standard agreement for signature and record it signed, with its version and date. Changing its terms is for the owners.
 5. Hired (`recruit_move` to hired): the owners say yes to the login (`give_login`, its passcode shown once, for the owner to pass on); you set patch (`set_patch`) and home (`set_home`), check hours are set (`activation_check`), pass on the Stripe set-up link (`stripe_setup_link`), and offer SurveyMate (invite only, nothing about our customers).
 6. Quality, always: report time from survey end, report quality, complaints and cancellations per surveyor. Coach, and tell the owners when someone should stop.
@@ -208,7 +209,6 @@ These are known and asked for. Do not ask again; raise the urgency with `ask_for
 | G6 | Texts and alerts fall back to another brand's sender; review links checked for two brands |
 | G7 | Heartbeats show green when steps fail |
 | G8 | One Stripe account and bank for every business |
-| G11 | No vetting records with expiry dates |
 | G12 | One inbox; email brand chosen by postcode before recipient; no From on drafts |
 | G13 | Three different figures for paid money |
 | G14 | Damp money code written for four named people |
@@ -219,11 +219,10 @@ These are known and asked for. Do not ask again; raise the urgency with `ask_for
 
 ## The world-class build list
 
-Five reviews (21 Dec 2026) designed the tools that take you from running the day to running the national business. W1 and W2 (Recruits and the staff card) are live above. The rest are built in this order; each lands in `what_can_you_do` and this manual when it is live. Quote the code with `ask_for_more` to move one up.
+Five reviews (21 Dec 2026) designed the tools that take you from running the day to running the national business. W1, W2 and W3 (Recruits, the staff card and vetting) are live above. The rest are built in this order; each lands in `what_can_you_do` and this manual when it is live. Quote the code with `ask_for_more` to move one up.
 
 | Code | Tools | What it gives you |
 | --- | --- | --- |
-| W3 | `vetting_status`, `record_check` and a booking gate | Insurance, qualifications, ID, right to work, sample report, trial survey and the partner agreement, each with its expiry; a lapsed surveyor is never offered (G11) |
 | W4 | `outreach_queue_today`, `outreach_sent` | Each mailbox's checked list for the day, with warm-up limits, one brand per firm, quiet days and auto-pause on bounces |
 | W5 | `outreach_log_reply` | A reply's outcome from a fixed list, with its consequences applied the same way every time |
 | W6 | `partner_onboard`, `partner_scorecard`, `credit_referral` | A yes becomes a partner with a working link in minutes; every partner tracked to money in |
