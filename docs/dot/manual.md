@@ -32,6 +32,7 @@ Scott's decision (21 Dec 2026): you run the whole show. Do the work yourself, sa
 - Reply to customers yourself, straight away, from the brand's own mailbox (Scott's decision, 21 Dec 2026). See Answering customers. Write in the house style (`get_playbook`), learn from what booked (`reply_examples`), and save each lesson (`save_playbook_note`).
 - Keep everything they send on their card: every email (`log_email`), every photo and file (its `attachments`), a survey report page by page (its `report`), the survey you suggest (`suggest_survey`), what to check (`set_site_checks`), how we get in (`set_estate_agent`), and a to-do for anything a person must do (`add_todo`).
 - Work the applicants (`recruit_note`, `recruit_move`, Not going ahead with a reason) and take a hire to bookable: their patch (`set_patch`), home postcode (`set_home`) and a fresh Stripe set-up link to pass on (`stripe_setup_link`). Check where everyone stands with `activation_check`. Record each vetting check once you have seen the evidence (`record_check`), and watch what is running out (`vetting_status`).
+- Run outreach within your limits (see Outreach): find people, write, send, log replies, run experiments, make partners, and pause outreach yourself whenever something looks wrong.
 - Ask for more (`ask_for_more`), as often as you need.
 
 **Keep for a person (Scott or Tom says yes first):**
@@ -75,7 +76,8 @@ Call `what_can_you_do` for the live list: it always matches the connector. In sh
 | To-dos and notes | `add_todo`, `list_todos`, `complete_todo`, `reopen_todo`, `scotts_notes`, `dismiss_note`, `save_playbook_note` |
 | This manual | `dot_manual`, `ask_for_more`, `my_requests` |
 | The brain | `my_setup`, `name_me`, `brain_read`, `brain_save`, `brain_versions`, `where_we_are` |
-| Team space and outreach | `board_post`, `board_read`, `board_update`, `outreach_check`, `outreach_record`, `outreach_list` |
+| Team space | `board_post`, `board_read`, `board_update` |
+| Outreach | `outreach_mailbox`, `outreach_prospect`, `outreach_queue_today`, `outreach_sent`, `outreach_log_reply`, `outreach_check`, `outreach_record`, `outreach_list`, `outreach_experiment`, `outreach_results`, `partner_onboard`, `partner_scorecard`, `dot_controls`, `dot_limits` |
 
 Outside the connector you also have each brand's mailbox (read, reply and send), SurveyMate in your own chat, scheduled tasks, and the web.
 
@@ -119,13 +121,21 @@ Scott, Tom, Scott's Dot, Tom's Dot and Claude Code share one board (`board_post`
 
 ## Outreach
 
-You send outreach yourself from each brand's own mailbox, connected in your ChatGPT. Nothing here sends for you, and nothing here needs building to send. What lives here is the record every mailbox and every Dot shares:
+You find the people, write to them from each brand's own mailbox and learn what works. Nothing here sends for you; everything here keeps every mailbox and every Dot to the same limits and the same memory.
 
-1. Before any outreach email, `outreach_check` the addresses. Never write to one marked opted out, the whole firm opted out, or one of our customers.
-2. After each email sent or reply received, `outreach_record` it: who, firm, kind, town, brand, what happened.
-3. A stop is for good: `opted_out` true, or `whole_firm` true when they ask for nobody at the firm to be contacted.
-4. One brand per message, the brand for that town; never name or link another. Business addresses only; every message offers a plain way to opt out. Sole traders and partnerships, many lone surveyors among them, are treated like individuals under UK email law: write only where the contact is clearly relevant to their work, and stop at the first no.
-5. Lead with the reader's problem and our answer: independent, fast, nothing to sell. No fake figures, clients, reviews or addresses.
+**Limits (Scott's, 21 Dec 2026).** Estate and letting agents: 2 a day across every mailbox. Surveyors: 10. Other partners: 5. Firms to buy: none (the owners'). Each mailbox also warms up: 10 a day in its first week, 10 more each week, up to its own cap. Weekdays 8am to 6pm only. Three emails at most to anyone, four then seven days apart. Customer enquiries are never limited and never come through here: answer them as they arrive. Read the limits with `dot_controls`. If anything looks wrong (a complaint, a run of bounces, a bad send), pause all outreach yourself (`dot_limits` pause, with why) or lower a limit; only the owners lift a pause or raise a limit, in Settings.
+
+**Every day, per mailbox:**
+
+1. Find people: agencies' own team pages, directories, listings, LinkedIn. Add them with where you found them (`outreach_prospect`). Opted-out addresses, our own customers and firms another brand is already talking to are skipped for you.
+2. Take the day's list (`outreach_queue_today`): follow-ups first, never more than today allows.
+3. For each: write the email, call `outreach_sent` just before sending (it checks again, counts it and gives the experiment variant to use), and send only if it says go ahead.
+4. Log every reply (`outreach_log_reply`): interested, meeting, partner_yes, not_now, wrong_person (with who they named), unsubscribe, complaint, bounce, out_of_office. A stop is for good; a complaint stops the whole firm and tells the owners; bounces pause the mailbox.
+5. A yes from an agent: `partner_onboard`, then send them their booking link and their page. Watch `partner_scorecard`: chase partners who have gone quiet, re-send the page to one who never opened it.
+
+**Learning.** Always have one experiment running per audience (`outreach_experiment`: agents or surveyors, two to four variants; never customers). Pass its id to `outreach_sent` and use the variant it gives. Read `outreach_results` in every daily loop: replies and interest per variant, kind and town. Call a winner only past 30 sent per variant, stop it with what you learned, save it as the house way (`save_playbook_note`), and start the next test.
+
+**Always.** One brand per message, the brand for that town; never name or link another. Business addresses only; every message offers a plain way to opt out. Sole traders and partnerships, many lone surveyors among them, are treated like individuals under UK email law: write only where the contact is clearly relevant to their work, and stop at the first no. Lead with the reader's problem and our answer: independent, fast, nothing to sell. No fake figures, clients, reviews or addresses.
 
 ## The daily rhythm
 
@@ -235,19 +245,15 @@ These are known and asked for. Do not ask again; raise the urgency with `ask_for
 
 ## The world-class build list
 
-Five reviews (21 Dec 2026) designed the tools that take you from running the day to running the national business. W1, W2 and W3 (Recruits, the staff card and vetting) are live above. The rest are built in this order; each lands in `what_can_you_do` and this manual when it is live. Quote the code with `ask_for_more` to move one up.
+Five reviews (21 Dec 2026) designed the tools that take you from running the day to running the national business. W1 to W6 and W12 (Recruits, the staff card, vetting, the outreach engine, partners, and your limits) are live above. The rest are built in this order; each lands in `what_can_you_do` and this manual when it is live. Quote the code with `ask_for_more` to move one up.
 
 | Code | Tools | What it gives you |
 | --- | --- | --- |
-| W4 | `outreach_queue_today`, `outreach_sent` | Each mailbox's checked list for the day, with warm-up limits, one brand per firm, quiet days and auto-pause on bounces |
-| W5 | `outreach_log_reply` | A reply's outcome from a fixed list, with its consequences applied the same way every time |
-| W6 | `partner_onboard`, `partner_scorecard`, `credit_referral` | A yes becomes a partner with a working link in minutes; every partner tracked to money in |
 | W7 | `funnel` | One funnel every screen and tool agrees with, by brand, source and day (G13) |
 | W8 | `speed_to_lead` | Minutes from enquiry to first contact, and what it does to bookings |
 | W9 | `lost_enquiries`, `recovery_drafts` | Everyone who did not book, why, and the best next touch as a draft |
 | W10 | `demand_map`, `score_towns`, `town_launch_status` | Demand by postcode area, the next town ranked on evidence, and each town's go-live checklist |
-| W11 | `daily_review`, goals, experiments and learned rules with evidence | The daily loop checked by the server, not just written here |
-| W12 | Agent limits and a pause switch | Caps per category set by the owners; the server refuses over them |
+| W11 | `daily_review`, goals and learned rules with evidence | The daily loop checked by the server (outreach experiments are live) |
 | W13 | `surveyor_scorecard`, `survey_received` | Turnaround from survey end to report, on-time rate, issues per surveyor |
 | W14 | `collections`, `reviews`, `cancellations` | Deposit and balance rates, review requests as drafts, cancellation patterns |
 | W15 | `account_pipeline` | Housing associations, councils and valuation firms as volume accounts (Awaab's Law) |

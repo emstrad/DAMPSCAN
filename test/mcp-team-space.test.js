@@ -12,6 +12,7 @@ const TEST_DATABASE_URL = process.env.TEST_DATABASE_URL || 'postgresql://dampsca
 process.env.SESSION_SECRET = 'mcp-space-secret-long-enough-xxxxxxxxx';
 process.env.IP_SALT = 'mcp-space-salt-long-enough';
 delete process.env.NTFY_TOPIC;
+process.env.OUTREACH_HOURS = 'off';
 
 const pool = new pg.Pool({ connectionString: TEST_DATABASE_URL, max: 4 });
 mock.module('../lib/db.js', {

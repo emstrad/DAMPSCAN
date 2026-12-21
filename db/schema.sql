@@ -2562,3 +2562,58 @@ create table if not exists surveyor_checks (
   created_at timestamptz not null default now()
 );
 create index if not exists surveyor_checks_key_idx on surveyor_checks (person_key, kind, created_at desc);
+
+-- The outreach engine (Dot's W4 to W6, the owner, 21 Dec 2026: "Dot will do the outreach at scale"): each mailbox
+-- Dot sends from, warmed up and capped, paused by itself when too much bounces; each contact's place in a short
+-- sequence (three touches at most); a reply's outcome from a fixed list with fixed consequences; and a yes becoming
+-- a partner with their own booking link (lib/outreach.js, lib/mcp/outreach-tools.js, lib/mcp/partner-tools.js).
+create table if not exists outreach_mailboxes (
+  address       text primary key,
+  site          text not null,
+  started_on    date not null default (now() at time zone 'Europe/London')::date,
+  daily_cap     integer not null default 40 check (daily_cap between 1 and 200),
+  paused        boolean not null default false,
+  paused_reason text,
+  paused_at     timestamptz,
+  added_by      text
+);
+alter table outreach_contacts add column if not exists status text not null default 'contacted';
+alter table outreach_contacts add column if not exists touches integer not null default 0;
+alter table outreach_contacts add column if not exists next_touch_on date;
+alter table outreach_contacts add column if not exists mailbox text;
+alter table outreach_contacts add column if not exists source text;
+alter table outreach_contacts add column if not exists basis text;
+alter table outreach_contacts add column if not exists partner_agent_id bigint references estate_agents (id) on delete set null;
+alter table outreach_contacts add column if not exists added_at timestamptz not null default now();
+alter table outreach_events add column if not exists mailbox text;
+create index if not exists outreach_contacts_due_idx on outreach_contacts (site, status, next_touch_on);
+create index if not exists outreach_events_mailbox_idx on outreach_events (mailbox, at desc);
+-- Dot's limits and its pause switch (the owner, 21 Dec 2026: estate agent outreach two a day; customer enquiries
+-- never limited, answered as they come). One row per setting, set by the owners only.
+create table if not exists dot_controls (
+  key        text primary key,
+  value      jsonb not null,
+  set_by     text,
+  updated_at timestamptz not null default now()
+);
+insert into dot_controls (key, value, set_by) values
+  ('caps', '{"agents": 2, "surveyors": 10, "other": 5, "buyers": 0}'::jsonb, 'The owners, 21 Dec 2026'),
+  ('paused', '{"on": false}'::jsonb, 'The owners, 21 Dec 2026')
+on conflict (key) do nothing;
+-- Experiments on outreach only (the owner, 21 Dec 2026: never on customer enquiries): agents and surveyors.
+create table if not exists outreach_experiments (
+  id          bigserial primary key,
+  name        text not null,
+  audience    text not null check (audience in ('agents', 'surveyors')),
+  hypothesis  text,
+  variants    text[] not null,
+  started_at  timestamptz not null default now(),
+  ended_at    timestamptz,
+  winner      text,
+  learned     text,
+  by_name     text
+);
+alter table outreach_events add column if not exists experiment_id bigint references outreach_experiments (id) on delete set null;
+alter table outreach_events add column if not exists variant text;
+alter table outreach_events add column if not exists kind text;
+alter table outreach_events add column if not exists town text;
