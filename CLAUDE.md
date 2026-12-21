@@ -136,7 +136,11 @@ enforces the mechanical ones in CI.
   LEAD_EMAIL_M365=on turns it back on.
 - Nothing is ever sent to a customer automatically: messages are words with
   tap-to-send links, emails are drafts the person checks and sends.
-  The one exception the owners chose (11 Nov 2026): customer texts through
+  Two exceptions the owners chose. Dot's replies (the owner, 21 Dec 2026: "it should auto-reply because it will be
+  learning itself each day"): Dot, the owners' ChatGPT, answers customer emails itself from each brand's own mailbox
+  through its own mail connector, never from this server (docs/dot/manual.md, Answering customers), asking the owners
+  first when unsure (a complaint, a refund, anything legal, a price outside the list). The other, the first
+  (11 Nov 2026): customer texts through
   Twilio (`lib/texts.js`, `lib/text-words.js`, `lib/text-pick.js`,
   `lib/text-nudges.js`), seven steps, each worded for the situation as it
   goes (the owner's rules, 13 Nov 2026): 1 enquiry received (no time picked;
@@ -396,7 +400,7 @@ checks the mechanical ones.
   role="group") is the sliding switch, never wrapping pills; capitals only on the
   logo, `.c-label` and table heads (guardrail-checked); figure tiles read "Scott",
   "Surveys done".
-- Nothing reaches a customer by itself (see The businesses).
+- Nothing reaches a customer by itself (see The businesses), but the texts and Dot's replies.
 
 ## Alerts (staff app, texts, ntfy being retired)
 - The owner is retiring ntfy (31 Oct 2026). Every alert ntfy got goes to the
@@ -1514,7 +1518,7 @@ checks the mechanical ones.
   a tool, access, data or rule it lacks: kept in dot_requests, one owners' to-do and one alert; `answer_request`
   (owners) marks it building, done or declined, and `my_requests` reads it back. Every change to the connector
   keeps the manual true in the same change; whatever Dot asks for is the build list. Nothing reaches a
-  customer by itself still holds: Dot drafts, a person sends (`test/mcp-dot.test.js`).
+  customer from this server; Dot replies to customers itself from each brand's own mailbox (`test/mcp-dot.test.js`).
 - The brain (the owner, 21 Dec 2026: the plans "need to be in a place where it's a brain where every connector can
   read"; Scott's Dot and Tom's Dot read and update, the surveyors' assistants read only): the owners' documents
   (master plan, master context, Dot prompt, Growth Engine brief) live in brain_docs, never in this public repo,
@@ -1596,6 +1600,14 @@ checks the mechanical ones.
   read with customer_report_pages; the orphan sweep keeps its file. free_slots
   (`lib/mcp/slot-tools.js`) gives a surveyor's free mornings and afternoons from the website
   picker's engine and the customer's postcode: every date offered comes from it.
+- Answering customers (`lib/mcp/reply-tools.js`, `lib/mail-attach.js`, `lib/email-html.js`, the owner, 21 Dec 2026):
+  log_email's attachments keeps every photo, PDF or Word file a customer emails on their card (fetched once from
+  Dot's short-lived link, https on a public host only, no redirects, known by its first bytes, 25MB and twelve files
+  at most, into leads.files or jobs.customer_files under leads/, which their page, the card and the sweep read);
+  suggest_survey keeps the survey Dot judges right on the enquiry (survey_choice, priced from the one list, suggested
+  with why, a history line), so Book it starts on it; reply_examples gives our emails to customers with what each
+  customer then did, to learn from; email_html wraps Dot's words in the brand's own HTML email (registry `mail`
+  colours, else its palette; escaped; one brand; a plain copy beside it) (`test/mcp-replies.test.js`).
 - Drafts after the inbox sweep (`lib/reply-drafts.js`, reply_drafts): queue_draft keeps a
   reply on the card, What's next shows it under Needs you now as plain words with the checks
   it proposes, drafts_to_review lists them, approve_draft marks one read; the send stays with
