@@ -2496,3 +2496,52 @@ create table if not exists brain_seen (
   seen_at  timestamptz not null default now(),
   primary key (reader, slug)
 );
+
+-- The team space (the owner, 21 Dec 2026): one board for Scott, Tom, each Dot and Claude Code, and the outreach
+-- record every Dot keeps while it contacts businesses from its own mailboxes, so an opt-out holds everywhere
+-- (lib/mcp/team-space-tools.js). Business contacts only; never a customer.
+create table if not exists team_board (
+  id          bigserial primary key,
+  created_at  timestamptz not null default now(),
+  from_name   text,
+  to_name     text not null default 'all',
+  topic       text,
+  message     text not null,
+  status      text not null default 'open' check (status in ('open', 'picked up', 'done')),
+  picked_by   text,
+  note        text,
+  updated_at  timestamptz not null default now()
+);
+create index if not exists team_board_open_idx on team_board (status, created_at desc);
+create table if not exists outreach_contacts (
+  email            text primary key,
+  name             text,
+  organisation     text,
+  kind             text,
+  town             text,
+  site             text,
+  opted_out        boolean not null default false,
+  opted_out_at     timestamptz,
+  notes            text,
+  first_contacted  timestamptz,
+  last_contacted   timestamptz,
+  contacts         integer not null default 0
+);
+create table if not exists outreach_events (
+  id         bigserial primary key,
+  at         timestamptz not null default now(),
+  email      text not null,
+  direction  text not null check (direction in ('sent', 'received', 'note')),
+  site       text,
+  subject    text,
+  outcome    text,
+  by_name    text
+);
+create index if not exists outreach_events_email_idx on outreach_events (email, at desc);
+create table if not exists outreach_domains (
+  domain   text primary key,
+  at       timestamptz not null default now(),
+  by_name  text
+);
+-- Each assistant's own name (Scott's Dot, Tom's Dot), set by name_me, so two on one login are told apart.
+alter table mcp_clients add column if not exists agent_name text;

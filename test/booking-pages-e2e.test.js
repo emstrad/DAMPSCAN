@@ -111,7 +111,13 @@ async function run(path, width, height, label, touch = false) {
   await p.waitForSelector('.ht-tile', { timeout: 15000 });
   assert.equal(await p.getAttribute('.ht-tile[data-issue="Damp"]', 'aria-pressed'), 'true', `${label}: kept after Back`);
   assert.equal(await p.getAttribute('.ht-tile[data-issue="Mould"]', 'aria-pressed'), 'true', `${label}: kept after Back`);
-  const row = (await pool.query('select issues, address_line1 from leads where lower(email) = $1 order by id desc limit 1', [email])).rows[0];
+  /* The enquiry is saved behind the times step (it opens at once), so wait for it rather than read once. */
+  let row;
+  for (let i = 0; i < 50; i++) {
+    row = (await pool.query('select issues, address_line1 from leads where lower(email) = $1 order by id desc limit 1', [email])).rows[0];
+    if ((row?.issues || []).length >= 2) break;
+    await new Promise((r) => setTimeout(r, 200));
+  }
   assert.deepEqual([...(row?.issues || [])].sort(), ['Damp', 'Mould'], `${label}: the issues reach the enquiry`);
   assert.equal(row.address_line1, 'Flat 2A, Rose Court');
   assert.deepEqual(errors, []);
