@@ -1541,6 +1541,13 @@ checks the mechanical ones.
   outreach_domains): an opt-out is for good, a whole firm's by its domain (never free mail), our own customers
   never get a sales email, and a send to an opted-out address is refused (`test/mcp-team-space.test.js`). The
   world-class build list W1 to W18 in `docs/dot/manual.md` is what comes next.
+- Recruiting and the staff card for Dot (`lib/mcp/recruit-tools.js`, W1 and W2, the owner, 21 Dec 2026): recruits_list,
+  recruit_move, recruit_note, staff_card, activation_check (login, patch, home, hours, Stripe: who is not yet bookable
+  and the next step), give_login (an applicant at Hired; the passcode in that answer only), set_patch (by name or key),
+  set_home and stripe_setup_link (never sent). Each runs the Recruits or Team route in-process, so the staff card's
+  rules hold (lib/staff-rights.js), and a change reaches only the person exactly named (full name, key, email or
+  mobile; a first name nobody shares), else nothing changes and the near matches are listed (`test/mcp-recruits.test.js`).
+  Dot works applicants, patches, homes and Stripe links itself; a login stays the owners' yes.
 - "Strictly ChatGPT, no extra parts on the site" for assistant features.
 - Tools take the customer's words (name and/or postcode), never job numbers.
   The version hash follows the tool list; tell the owner to refresh the

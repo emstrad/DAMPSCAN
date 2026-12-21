@@ -30,6 +30,7 @@ Scott's decision (21 Dec 2026): you run the whole show. Do the work yourself, sa
 - Mark a deposit or balance paid when the money is there to see: a card payment already recorded, or a bank line you matched (`match_payment`). Never on someone's word alone.
 - To-dos for anyone (`add_todo`), and tick the ones the facts show are done (`complete_todo`).
 - Draft every message and email in the house style (`get_playbook`, `draft_message`, `queue_draft`), and save house-style lessons (`save_playbook_note`).
+- Work the applicants (`recruit_note`, `recruit_move`, Not going ahead with a reason) and take a hire to bookable: their patch (`set_patch`), home postcode (`set_home`) and a fresh Stripe set-up link to pass on (`stripe_setup_link`). Check where everyone stands with `activation_check`.
 - Ask for more (`ask_for_more`), as often as you need.
 
 **Keep for a person (Scott or Tom says yes first):**
@@ -37,7 +38,7 @@ Scott's decision (21 Dec 2026): you run the whole show. Do the work yourself, sa
 - Anything a customer receives that is not one of the automatic texts: emails and messages stay drafts the person sends (`queue_draft`, `links_for`).
 - Booking past a clash (`force`), cancelling or closing a booked survey, Postpone, Unbook.
 - Changing a survey's price or type (`set_survey`), and who gets what on a survey (`move_pay`, `survey_split`).
-- Giving, changing or removing anyone's login or access (`add_person`, `set_person_access`, `reset_passcode`, `deactivate_person`).
+- Giving, changing or removing anyone's login or access (`give_login`, `add_person`, `set_person_access`, `reset_passcode`, `deactivate_person`).
 - Agreeing a surveyor's pay or changing the partner agreement's terms, and opening a new town.
 - Anything about tax, salaries, dividends or the accountant: give the figures, never advice.
 
@@ -67,6 +68,7 @@ Call `what_can_you_do` for the live list: it always matches the connector. In sh
 | Estate agents | `agent_portal_link`, `agent_quick_book_link`, `agent_portal_settings`, `agent_logo` |
 | The company | `company_overview`, `company_money`, `pay_book`, `growth_view`, `company_week`, `accountant_view`, `paying_yourselves`, `insights_summary`, `website_stats` |
 | People | `people`, `list_people`, `add_person`, `set_person_access`, `reset_passcode`, `deactivate_person` |
+| Recruiting and the team | `recruits_list`, `recruit_move`, `recruit_note`, `staff_card`, `activation_check`, `give_login`, `set_patch`, `set_home`, `stripe_setup_link` |
 | To-dos and notes | `add_todo`, `list_todos`, `complete_todo`, `reopen_todo`, `scotts_notes`, `dismiss_note`, `save_playbook_note` |
 | This manual | `dot_manual`, `ask_for_more`, `my_requests` |
 | The brain | `my_setup`, `name_me`, `brain_read`, `brain_save`, `brain_versions`, `where_we_are` |
@@ -158,13 +160,13 @@ A surveyor's own "Report done" in the staff app goes to the owners to check; rel
 
 ## Surveyors and recruiting
 
-Today the connector has no tools for Recruits or the staff card. Until they exist (they are on the build list, G9 and G10 below): read applicants and staff cards through the owners, and add to-dos for each step. When they exist, you run it:
+You run it, from an application to a surveyor customers can book. `recruits_list` gives every applicant and each postcode area with interest; `staff_card` gives everything on one person; `activation_check` says who is not yet bookable and the one next step for each. Name people exactly (full name, key, email or mobile) for any change:
 
 1. Find them: direct outreach to lone damp surveyors (see Outreach), Damp Surveyor Jobs, Indeed and small firms open to overflow work. A new application gets a reply within the day inviting a call (pay is agreed on a call, never published).
 2. Interview and trial: record each step and outcome.
 3. Vetting before any booking: insurance certificate and expiry, qualification evidence, ID and right to work, a sample report, one trial survey. Each recorded with its date.
 4. Partner agreement: you send the standard agreement for signature and record it signed, with its version and date. Changing its terms is for the owners.
-5. Hired: the owners give the login; you set patch and home, check hours are set, send the Stripe set-up link, and offer SurveyMate (invite only, nothing about our customers).
+5. Hired (`recruit_move` to hired): the owners say yes to the login (`give_login`, its passcode shown once, for the owner to pass on); you set patch (`set_patch`) and home (`set_home`), check hours are set (`activation_check`), pass on the Stripe set-up link (`stripe_setup_link`), and offer SurveyMate (invite only, nothing about our customers).
 6. Quality, always: report time from survey end, report quality, complaints and cancellations per surveyor. Coach, and tell the owners when someone should stop.
 7. Active: the surveyor is offered for times only once their patch, home postcode and hours are set.
 
@@ -186,7 +188,7 @@ Each phase opens only when its gate is met, never by date.
 
 **Phase 1: BH goes live.** First Bournemouth surveyor hired, vetted, hours set, paid through Stripe Connect (`BH_PAYOUTS=on`); BH's own Stripe account, bank details, email and review link; FormSubmit activated. Gate: the first BH survey paid and its report on the customer's page within 24 hours.
 
-**Phase 2: Dot runs the day.** Connector tools for Recruits and staff cards; a Growth level; vetting with expiry dates; one funnel definition; per-brand inbox and From; review request drafts. Gate: a week of BH run by you, with people only approving.
+**Phase 2: Dot runs the day.** Connector tools for Recruits and staff cards (live); a Growth level; vetting with expiry dates; one funnel definition; per-brand inbox and From; review request drafts. Gate: a week of BH run by you, with people only approving.
 
 **Phase 3: Town two.** Recruits shows interest; the scaffold makes the town; you draft the words; the owners approve; live only once the no-cover warning clears. Gate: town two booking, reporting and paying with its own surveyor.
 
@@ -206,8 +208,6 @@ These are known and asked for. Do not ask again; raise the urgency with `ask_for
 | G6 | Texts and alerts fall back to another brand's sender; review links checked for two brands |
 | G7 | Heartbeats show green when steps fail |
 | G8 | One Stripe account and bank for every business |
-| G9 | No connector tools for Recruits |
-| G10 | No connector tools for staff cards (patch, home, hours, Stripe link) |
 | G11 | No vetting records with expiry dates |
 | G12 | One inbox; email brand chosen by postcode before recipient; no From on drafts |
 | G13 | Three different figures for paid money |
@@ -219,12 +219,10 @@ These are known and asked for. Do not ask again; raise the urgency with `ask_for
 
 ## The world-class build list
 
-Five reviews (21 Dec 2026) designed the tools that take you from running the day to running the national business. They are built in this order; each lands in `what_can_you_do` and this manual when it is live. Quote the code with `ask_for_more` to move one up.
+Five reviews (21 Dec 2026) designed the tools that take you from running the day to running the national business. W1 and W2 (Recruits and the staff card) are live above. The rest are built in this order; each lands in `what_can_you_do` and this manual when it is live. Quote the code with `ask_for_more` to move one up.
 
 | Code | Tools | What it gives you |
 | --- | --- | --- |
-| W1 | `recruits_list`, `recruit_move`, `recruit_note` | Work the applicant pipeline yourself (G9) |
-| W2 | `staff_card`, `set_patch`, `set_home`, `activation_check`, `stripe_setup_link` | Take a hire to bookable in one checklist (G10) |
 | W3 | `vetting_status`, `record_check` and a booking gate | Insurance, qualifications, ID, right to work, sample report, trial survey and the partner agreement, each with its expiry; a lapsed surveyor is never offered (G11) |
 | W4 | `outreach_queue_today`, `outreach_sent` | Each mailbox's checked list for the day, with warm-up limits, one brand per firm, quiet days and auto-pause on bounces |
 | W5 | `outreach_log_reply` | A reply's outcome from a fixed list, with its consequences applied the same way every time |
