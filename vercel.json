@@ -2,7 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "outputDirectory": "public",
   "functions": {
-    "api/gallery.js": { "includeFiles": "public/areas/**" }
+    "api/gallery.js": { "includeFiles": "public/areas/**" },
+    "api/admin/[action].js": { "includeFiles": "docs/dot/**" }
   },
   "trailingSlash": false,
   "redirects": [

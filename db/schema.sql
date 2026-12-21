@@ -2447,3 +2447,22 @@ begin
 end $$;
 -- An applicant given a login is linked to the person it made (the staff card opens from either).
 alter table recruits add column if not exists person_id bigint references people (id) on delete set null;
+
+-- Dot's requests (the owner, 21 Dec 2026: Dot runs the show and asks for whatever more it needs): what the
+-- assistant asked for with ask_for_more, kept for the owners' answer and for it to read back (lib/mcp/dot-tools.js).
+create table if not exists dot_requests (
+  id           bigserial primary key,
+  created_at   timestamptz not null default now(),
+  asked_by     text,
+  kind         text not null default 'tool',
+  what         text not null,
+  why          text,
+  example      text,
+  urgency      text not null default 'this week',
+  status       text not null default 'asked' check (status in ('asked', 'building', 'done', 'declined')),
+  answer       text,
+  answered_at  timestamptz,
+  answered_by  text,
+  todo_id      bigint
+);
+create index if not exists dot_requests_open_idx on dot_requests (status, created_at desc);
