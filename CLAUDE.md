@@ -1560,6 +1560,19 @@ checks the mechanical ones.
   counted as cover, until all seven are in and in date (isVetted in lib/staff.js, read by mayGo in lib/patches.js),
   and is blocked again the day one runs out. vetting_status, record_check (whoever may change their card) and
   vetting_required (owners only); the staff card's next step reads Finish their vetting (`test/mcp-vetting.test.js`).
+- The outreach engine (`lib/outreach.js`, `lib/mcp/outreach-tools.js`, `lib/mcp/experiment-tools.js`, `lib/mcp/partner-tools.js`,
+  `lib/dot-controls.js`, the owner, 21 Dec 2026: "limit estate agent outreach to 2 a day"; customer enquiries never limited):
+  every outreach send passes one gate (maySend, then recordSent; outreach_record's sends too): the pause switch, a cap a
+  day per audience across every mailbox (dot_controls caps: agents 2, surveyors 10, other 5, firms to buy 0), each
+  mailbox's warm-up (10 a day, 10 more a week, up to its cap) and its pause at 3 or more bounces over 5% in 7 days,
+  weekdays 8 to 6 London (OUTREACH_HOURS=off only in tests), three touches four then seven days apart, never an opt-out,
+  a stopped firm or a customer, one brand per firm for 180 days. A reply's outcome is applied the same way each time (a
+  complaint stops the firm and makes an owners' to-do). Experiments are on outreach only, agents or surveyors, one at a
+  time per audience, variants handed out in turn and counted by the server (outreach_results), never on customer
+  enquiries (the owner, 21 Dec 2026). partner_onboard makes a yes an agent with their own booking link and page;
+  partner_scorecard follows them to money in. Dot signs in with the owners' code, so through the connector a limit only
+  goes down and the switch only to paused (dot_limits); lifting a pause or raising a limit is Settings' Dot's limits
+  fold, owners signed in, refused to any assistant (`test/mcp-outreach.test.js`).
 - "Strictly ChatGPT, no extra parts on the site" for assistant features.
 - Tools take the customer's words (name and/or postcode), never job numbers.
   The version hash follows the tool list; tell the owner to refresh the

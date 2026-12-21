@@ -107,7 +107,7 @@
 .set-links a{display:flex;align-items:center;min-height:44px}
 .settings .meta:empty{display:none}
 .co-form{display:grid;gap:10px;margin-top:4px}.co-form .field{display:grid;gap:4px}.co-form .field>span{font-size:13px;color:var(--muted)}
-.co-form input,.co-form textarea{font:inherit;font-size:16px;min-height:44px;width:100%;box-sizing:border-box;background:var(--navy-2);color:var(--text);border:1px solid var(--line-strong);border-radius:10px;padding:10px;color-scheme:dark}
+.co-form input,.co-form textarea,.co-form select{font:inherit;font-size:16px;min-height:44px;width:100%;box-sizing:border-box;background:var(--navy-2);color:var(--text);border:1px solid var(--line-strong);border-radius:10px;padding:10px;color-scheme:dark}
 .co-form .field-error{color:var(--warn)}.co-form .field-error:empty{display:none}
 .usage-table td.num{font-variant-numeric:tabular-nums}
 
