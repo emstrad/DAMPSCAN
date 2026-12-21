@@ -37,7 +37,11 @@ enforces the mechanical ones in CI.
   survey tabs (no Lab); every link to a survey or enquiry opens in
   its own business (DSSURVEY in area.js); its Company is Growth and Week only (`company-own.js`), as the
   company's money, tax and bank check are Damp Surveying Limited's, on ATi and DampScan's Company. Its
-  patch is every BH postcode (lib/patches.js), which nobody covers until a Bournemouth surveyor has hours.
+  patch is every BH postcode (lib/patches.js), which nobody covers until a Bournemouth surveyor has hours:
+  a survey company's customers (its site, or a postcode in its patch) are only offered its own surveyors'
+  times (`mayGo` in lib/patches.js, read by lib/best-fit.js; the owner, 20 Dec 2026: a BH enquiry was offered
+  a Kent surveyor's 11am), so until then BH's form offers a call. Its form counts its own region as ours
+  (registry `region`: BH and DT, "Bournemouth, Poole and Dorset").
   Its website (bhdampsurvey.co.uk, page code s3; the owner, 20 Dec 2026: white and green, ATi's light look
   with green where ATi has navy, and the name alone in the header, no mark; `light` in its palette):
   DampScan's template and booking
@@ -963,7 +967,9 @@ checks the mechanical ones.
   times?" and a Call me button, straight to Done (the owner, 26 Nov 2026: one look on every
   step: the same bar, the step named above four even bars, names in proper case, Done's
   "Anything to add?" as three tiles: Photos, Previous survey or report, A note). Quick to
-  show: the times step opens at once, two weeks of times first and the eight behind them,
+  show (the owner, 20 Dec 2026: "it can be instant"): step 2 draws from the price list in the page (data-prices
+  on the card), and the times step opens the moment they press on, the enquiry, its alerts and email
+  finishing behind it (a refusal brings them back to step 2 with why); the times step opens at once, two weeks of times first and the eight behind them,
   the survey saved alongside, and the backup email sent beside the alerts, not before
   them; its subject is "New enquiry" until a time is picked. How far they got reaches the
   team at once (`lib/form-outcome.js`): Call me tapped, or the times seen and none picked

@@ -39,6 +39,7 @@ export function kitSite(site) {
     /* The Business Profile share link, once it is issued. */
     profileUrl: null,
     og: null,
-    book: { sessionKey: `${key}-damp-session`, attrKey: `${key}-damp-attr`, notify: '', subjectPrefix: leadEmailFor(key).subjectPrefix, dataLayerEvent: `${key}-damp` }
+    /* Keyed by the page code, the same on the home page and every other page, naming no brand. */
+    book: { sessionKey: `${b.code}-session`, attrKey: `${b.code}-attr`, notify: '', subjectPrefix: leadEmailFor(key).subjectPrefix, dataLayerEvent: b.code }
   };
 }

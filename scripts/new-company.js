@@ -62,7 +62,7 @@ async function copy(from, to, swap) {
 /* BH's own words, swapped for the new company's. The places BH names are left for the words to be rewritten. */
 const swap = (t) => t.replaceAll('BH Damp Survey', name).replaceAll('bhdampsurvey.co.uk', host)
   .replaceAll('Bournemouth, Poole and Dorset', `${town} and ${region}`).replaceAll('Bournemouth', town).replaceAll('Dorset', region)
-  .replaceAll('-bh.', `-${key}.`).replaceAll('/bh-logo.svg', `/${key}-logo.svg`).replaceAll('data-site="s3"', `data-site="${code}"`)
+  .replaceAll('-bh.', `-${key}.`).replaceAll('/bh-logo.svg', `/${key}-logo.svg`).replaceAll('data-site="s3"', `data-site="${code}"`).replaceAll("'s3-", `'${code}-`).replaceAll("dataLayerEvent: 's3'", `dataLayerEvent: '${code}'`)
   .replaceAll('020 3432 4559', phone || '').replaceAll('+442034324559', e164 || '');
 
 const palette = { bg, bg2: shade(bg, 0.78), card: shade(bg, 1.45), card2: shade(bg, 1.25), accent, accentHi: shade(accent, 1.12),
@@ -72,7 +72,8 @@ const brand = `  /* ${name}, ${town} (npm run new-company). */
   ${key}: {
     name: ${q(name)}, short: ${q(word)}, label: ${q(town)}, business: ${q(key)}, build: ${q(key)}, code: ${q(code)},
     origin: ${q(`https://${host}`)}, host: ${q(host)}, phone: ${e164 ? q(e164) : 'null'}, phoneLabel: ${phone ? q(phone) : 'null'}, textFrom: ${q(`TWILIO_FROM_${key.toUpperCase()}`)}, review: ${q(`REVIEW_URL_${key.toUpperCase()}`)},
-    patch: ${q(town.toLowerCase())}, postcodes: ${JSON.stringify(postcodes).replace(/"/g, "'")},
+    place: ${q(`GOOGLE_PLACE_ID_${key.toUpperCase()}`)}, landline: ${q(args.landline || phone || '01234 567890')},
+    patch: ${q(town.toLowerCase())}, postcodes: ${JSON.stringify(postcodes).replace(/"/g, "'")}, region: { name: ${q(`${town} and ${region}`)}, areas: ${JSON.stringify(postcodes).replace(/"/g, "'")} },
     mark: { word: [${q(word)}, ${q(rest.trim().split(' ')[0] || 'Damp')}], tag: 'Independent Damp Surveys' },
     files: { home: '/${key}.html', robots: '/robots-${key}.txt', sitemap: '/sitemap-${key}.xml', llms: '/llms-${key}.txt' },
     form: ['Book your survey', 'Takes about 30 seconds.'], where: ${q(`${town} and ${region}`)}, tourBar: ${q(`${bg};--yp-ink:#f3efe6`)},

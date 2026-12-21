@@ -16,6 +16,7 @@ import { areas } from '../content/areas/index.js';
 import { towns } from '../content/kent-towns.js';
 import { render, distinctiveWordCount, SITES } from '../scripts/area-template.js';
 import { assetHashes, stampAssets } from '../scripts/asset-version.js';
+import { BUILD_KEYS } from '../lib/survey-brands.js';
 
 /* The build stamps every asset reference with a content hash after rendering,
    so a committed page is the render plus the stamps. Compare like with like. */
@@ -304,7 +305,8 @@ test('every hub links to every one of its children', async () => {
   const root = new URL('../public/hubs/', import.meta.url).pathname;
   const { services } = await import('../content/services/index.js');
 
-  for (const site of ['dampscan', 'ati']) {
+  /* Every survey brand's hubs, BH Damp Survey's and any company added after it included. */
+  for (const site of BUILD_KEYS) {
     const svcHub = await readFile(`${root}${site}/services.html`, 'utf8');
     for (const s of services.filter((x) => x.site === site)) {
       assert.ok(svcHub.includes(`href="/services/${s.slug}"`), `${site} services hub misses ${s.slug}`);

@@ -77,5 +77,18 @@ export const topicHubs = {
         'These pages are live all year. The one in season is also on our home page and in the menu.'
       ]
     }
+  },
+  bh: {
+    seasonal: {
+      title: 'Seasonal Damp & Mould Advice, Bournemouth | BH Damp Survey',
+      metaDescription:
+        'Damp and mould on the Dorset coast as the seasons turn, starting with condensation in Bournemouth and Poole homes and holiday lets as the heating goes on.',
+      h1: 'Damp and mould on the coast, through the year',
+      intro:
+        'Salt air, rain blown in off the sea and homes left empty between lets all change with the weather, and so do the calls we take. Autumn brings condensation, and the winter gales find every gap in render and flashings.',
+      body: [
+        'Each page stays up all year, so the advice is here whenever the weather turns.'
+      ]
+    }
   }
 };

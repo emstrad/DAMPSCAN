@@ -74,7 +74,9 @@ async function run(path, width, height, label, touch = false) {
   await p.evaluate(() => { const c = document.querySelector('.cookie'); if (c) c.remove(); });
   const email = `${label.replace(/\W+/g, '').toLowerCase()}.${width}@example.com`;
   await p.fill('#f-name', 'Rosa Diaz'); await p.fill('#f-phone', '07700 900456'); await p.fill('#f-email', email);
-  await p.fill('#f-postcode', 'SE18 3NJ'); await p.fill('#f-addr1', 'Flat 2A, Rose Court'); await p.fill('#f-town', 'London');
+  /* A postcode in the page's own brand's region (its booking card says which), so the times step follows. */
+  const bh = (await p.getAttribute('#book', 'data-areas') || '').split(' ').includes('BH');
+  await p.fill('#f-postcode', bh ? 'BH8 8AA' : 'SE18 3NJ'); await p.fill('#f-addr1', 'Flat 2A, Rose Court'); await p.fill('#f-town', bh ? 'Bournemouth' : 'London');
   await p.click('#ht-next');
   await p.waitForSelector('.ht-tile', { timeout: 15000 }); await p.waitForTimeout(700);
 

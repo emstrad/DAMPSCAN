@@ -152,6 +152,46 @@ export const hubs = {
         'Where a guide leaves you unsure which case you are in, that is what the survey is for, and it costs a small fraction of the quote you are checking.'
       ]
     }
+  },
+  /* BH Damp Survey. Its own words throughout: the coast, the conurbation and
+     the towns round it, never a reword of the other damp sites' hubs. */
+  bh: {
+    services: {
+      title: 'Damp, Mould & Timber Survey Services | BH Damp Survey',
+      metaDescription:
+        'Independent surveys across Bournemouth, Poole and Christchurch: rising and penetrating damp, condensation, mould, rot, woodworm, ventilation and cellars.',
+      h1: 'What we look into, and what the report puts in writing',
+      intro:
+        'On this stretch of coast one stain on a wall can have four quite different causes. Rain driven off the sea through cracked render, salt left in old brick pulling moisture out of the air, a flat shut up for the winter running with condensation, or a gutter nobody can reach on a three storey Boscombe villa.',
+      body: [
+        'Each page below takes one of those problems and sets out how a survey tells it apart from the faults it resembles, what we measure and record, and what a sensible repair would involve. We sell none of those repairs, so nothing on them is written to win the work.',
+        'If you cannot tell which page fits your home, book the survey and let the readings decide. The fee is fixed before we arrive, and the written report follows the day after the visit.'
+      ]
+    },
+    areas: {
+      title: 'Damp Surveys Across Bournemouth & Poole | BH Damp Survey',
+      metaDescription:
+        'Independent damp, mould and timber surveys in every BH postcode, with local guides to the housing, the ground and the coastal weather each town deals with.',
+      h1: 'From Swanage to Ringwood, and how each town gets damp',
+      intro:
+        'The BH postcodes hold more kinds of house than their size suggests. Victorian villas in Boscombe and Westbourne, cliff top flats facing the prevailing wind, interwar bungalows in Kinson and Ferndown, Purbeck stone cottages in Swanage and Wareham, and holiday lets that stand empty and cold for half the year.',
+      body: [
+        'Each page below is about one town or neighbourhood: what was built there, the sand, clay or heath it stands on, how close the harbour or the cliffs come, and the damp we find there most often.',
+        'We cover every BH postcode, out to the edge of the New Forest round Ringwood and New Milton.'
+      ]
+    },
+    guides: {
+      title: 'Damp Survey and Quote Guides | BH Damp Survey',
+      metaDescription:
+        'Plain guides for Bournemouth and Poole: what a damp survey costs, if a buyer needs one, how to check a damp proofing quote, and what landlords must do.',
+      h1: 'Answers for buyers, owners and landlords on the coast',
+      intro:
+        'Most people find these guides with a decision already in front of them. A purchase with a damp comment on the valuation, a quote to inject a wall, or a tenant reporting mould in a flat by the sea.',
+      body: [
+        'Each guide sets out what the figures usually are, what a fair scope of work should say, and the cases where the honest answer is a smaller job or none at all. We are paid for the survey and the report alone, so none of them is an argument for treatment.',
+        'Where a guide cannot settle it for your own home, a survey can, with readings taken where the problem shows and where it starts.'
+      ]
+    }
   }
 };
 
