@@ -53,7 +53,9 @@ test('section tabs are underline tabs and Company\'s tabs are the sliding switch
 
 /* A page its tab already names shows no second heading. Pages reached without a tab keep theirs. */
 test('no page repeats its tab as a big heading', async () => {
-  const OWN = ['public/staff/settings.html', 'public/staff/texts.html', 'public/staff/week.html', 'public/staff/index.html', 'public/staff/due.html'];
+  const OWN = ['public/staff/settings.html', 'public/staff/texts.html', 'public/staff/week.html', 'public/staff/index.html', 'public/staff/due.html',
+    /* Every company's, with no tab of their own (the owner, 21 Dec 2026). */
+    'public/staff/recruits.html', 'public/staff/account.html'];
   for (const f of await files('public/staff', (p) => p.endsWith('.html') && !/home-trial/.test(p))) {
     if (OWN.includes(f)) continue;
     const h = (await read(f)).match(/<h1([^>]*)>/);

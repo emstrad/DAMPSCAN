@@ -1,10 +1,15 @@
-/* The hiring business's Recruits page (the owner, 20 Dec 2026): surveyor applications from the jobs site,
-   open ones first, each with Call and Email, its stage to move on and a note. lib/recruits.js. */
+/* Recruits and team (the owner, 21 Dec 2026: "a Recruits tab that links to all businesses, so we can always see
+   our recruits"): one page for every business, reached from the + menu, the Companies sheet and Settings' People.
+   What needs you first (new applications, someone hired with no login, a team member with something missing),
+   then Applicants or Team on a sliding switch. Applicants: open ones first, each with Call and Email, its stage
+   to move on and a note; hired, their staff card (staff-card.js); already on the team, theirs. lib/recruits.js. */
 (function (global) {
   'use strict';
-  var U = global.DSUI, node = U.node;
+  var U = global.DSUI, node = U.node, T = global.DSTEAM;
   var el = function (id) { return document.getElementById(id); };
   var data = null, show = 'open';
+  var params = new URLSearchParams(global.location.search);
+  var view = params.get('view') === 'team' ? 'team' : 'applicants';
   var SHOW = [['open', 'Open'], ['hired', 'Hired'], ['closed', 'Not going ahead']];
 
   function when(iso) { return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); }
@@ -22,8 +27,16 @@
     top.appendChild(node('b', null, r.name + (r.district ? ', ' + r.district : '')));
     top.appendChild(node('small', null, [r.quals.length ? r.quals.join(', ') : 'No qualification ticked', r.capacity, r.region, 'applied ' + when(r.at)].filter(Boolean).join(' · ')));
     c.appendChild(top);
-    var tag = node('span', 'c-tag' + (r.stage === 'hired' ? ' is-good' : r.stage === 'new' ? ' is-warn' : ''), r.stageName);
-    c.appendChild(tag);
+    var tags = node('div', 'sc-chips');
+    tags.appendChild(node('span', 'c-tag' + (r.stage === 'hired' ? ' is-good' : r.stage === 'new' ? ' is-warn' : ''), r.stageName));
+    if (r.personId) tags.appendChild(node('span', 'c-tag is-info', 'On the team'));
+    c.appendChild(tags);
+    /* The one next step: their card when they are on the team, a login when hired without one. */
+    if (r.personId || r.next) {
+      var go = node('button', r.personId ? 'c-quiet' : 'c-ok', r.personId ? 'Open their card' : r.next); go.type = 'button';
+      go.addEventListener('click', function () { if (r.personId) global.DSSTAFF.open(r.personId, reload); else global.DSSTAFF.applicant(r, reload); });
+      c.appendChild(go);
+    }
     var chips = node('div', 'ccard-chips');
     chips.appendChild(chip('Call', 'tel:' + r.phone));
     chips.appendChild(chip('Email', 'mailto:' + r.email));
@@ -36,8 +49,8 @@
     data.stages.forEach(function (s) { var o = document.createElement('option'); o.value = s.key; o.textContent = s.name; if (s.key === r.stage) o.selected = true; sel.appendChild(o); });
     var why = document.createElement('input'); why.type = 'text'; why.placeholder = 'Why not going ahead'; why.hidden = true; why.setAttribute('aria-label', 'Why not going ahead');
     sel.addEventListener('change', function () { why.hidden = sel.value !== 'closed'; });
-    var go = node('button', 'btn btn--ghost btn--sm', 'Move'); go.type = 'submit';
-    form.appendChild(sel); form.appendChild(why); form.appendChild(go);
+    var mv = node('button', 'btn btn--ghost btn--sm', 'Move'); mv.type = 'submit';
+    form.appendChild(sel); form.appendChild(why); form.appendChild(mv);
     form.addEventListener('submit', function (e) { e.preventDefault(); if (sel.value !== r.stage) save({ id: r.id, stage: sel.value, reason: why.value }, msg); });
     c.appendChild(form);
     var nf = node('form', 'rc-note');
@@ -48,19 +61,50 @@
     c.appendChild(nf);
     var hist = node('details', 'c-fold');
     hist.appendChild(node('summary', null, 'History'));
-    r.history.slice().reverse().forEach(function (h) { hist.appendChild(node('p', 'c-sub', when(h.at) + ', ' + h.by + ': ' + h.note)); });
+    (r.history || []).slice().reverse().forEach(function (h) { hist.appendChild(node('p', 'c-sub', when(h.at) + ', ' + h.by + ': ' + h.note)); });
     c.appendChild(hist);
     c.appendChild(msg);
     return c;
   }
 
-  function draw() {
-    var seg = el('rc-show'); seg.textContent = '';
-    SHOW.forEach(function (s) {
-      var b = node('button', null, s[1]); b.type = 'button'; b.setAttribute('aria-pressed', String(s[0] === show));
-      b.addEventListener('click', function () { show = s[0]; draw(); });
-      seg.appendChild(b);
+  function seg(box, list, current, pick) {
+    box.textContent = '';
+    list.forEach(function (s) {
+      var b = node('button', null, s[1]); b.type = 'button'; b.setAttribute('aria-pressed', String(s[0] === current));
+      b.addEventListener('click', function () { pick(s[0]); });
+      box.appendChild(b);
     });
+  }
+
+  /* Needs you now, across both views: each line switches to where it is put right. */
+  function now() {
+    var box = el('rc-now'); box.textContent = '';
+    var fresh = data.recruits.filter(function (r) { return r.stage === 'new'; }).length;
+    var login = data.recruits.filter(function (r) { return r.next; }).length;
+    var team = (T.team() || []).filter(function (p) { return p.active && p.missing.length; }).length;
+    var lines = [];
+    if (fresh) lines.push([fresh + (fresh === 1 ? ' new application' : ' new applications'), 'applicants']);
+    if (login) lines.push([login + ' hired with no login yet', 'applicants']);
+    if (team) lines.push([team + (team === 1 ? ' on the team has' : ' on the team have') + ' something missing', 'team']);
+    if (!lines.length) return;
+    var panel = node('div', 'c-next');
+    panel.appendChild(node('b', null, 'Needs you now'));
+    lines.forEach(function (l) {
+      var b = node('button', 'c-link', l[0]); b.type = 'button';
+      b.addEventListener('click', function () { view = l[1]; if (l[1] === 'applicants') show = 'open'; if (login && /login/.test(l[0])) show = 'hired'; draw(); });
+      panel.appendChild(b);
+    });
+    box.appendChild(panel);
+  }
+
+  function draw() {
+    now();
+    seg(el('rc-view'), [['applicants', 'Applicants'], ['team', 'Team']], view, function (v) { view = v; draw(); });
+    el('v-applicants').hidden = view !== 'applicants';
+    el('v-team').hidden = view !== 'team';
+    try { global.history.replaceState(null, '', view === 'team' ? '?view=team' : global.location.pathname); } catch (e) { /* the address is a nicety */ }
+    if (view === 'team') { T.draw(el('tm-list'), reload); return; }
+    seg(el('rc-show'), SHOW, show, function (v) { show = v; draw(); });
     areas();
     var list = el('rc-list'); list.textContent = '';
     var shown = data.recruits.filter(function (r) { return show === 'open' ? r.stage !== 'hired' && r.stage !== 'closed' : r.stage === show; });
@@ -88,9 +132,17 @@
     fold.appendChild(rows); box.appendChild(fold);
   }
 
-  (async function load() {
-    try { data = await U.get('/api/admin/recruits'); } catch (e) { el('state').textContent = 'Recruits are for the owners.'; return; }
-    el('state').hidden = true; el('content').hidden = false;
+  async function reload() {
+    var got = await Promise.all([U.get('/api/admin/recruits'), T.load()]);
+    data = got[0];
+    data.recruits = data.recruits || []; data.stages = data.stages || [];
     draw();
+  }
+
+  (async function load() {
+    try { await reload(); } catch (e) { el('state').textContent = 'Recruits are for whoever runs a business.'; return; }
+    el('state').hidden = true; el('content').hidden = false;
+    var person = Number(params.get('person'));
+    if (person) global.DSSTAFF.open(person, reload);
   })();
 })(window);

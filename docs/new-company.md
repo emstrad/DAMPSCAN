@@ -52,3 +52,15 @@ checks fail on two sites sharing a sentence.
 - Google Business Profile and its review link in `REVIEW_URL_<KEY>`.
 - Ship through a PR as ever; `test/survey-brands.test.js` and `test/middleware.test.js` check the
   registry, the database and the host routing agree.
+
+## 4. Its surveyors: the staff card
+
+No code. Its patch appears on every staff card by itself (from the registry). Nobody is offered for its
+customers until a surveyor covers its patch and has hours, so its form offers a call until then.
+
+- Hire on Recruits (+ menu, Recruits and team): move the applicant to Hired, then Give them a login on their
+  card. Their key (who they are on the diary and payouts) is their first name, or their own ("tomb") when
+  someone already has it. Tick the new company's business; the passcode shows once.
+- On their staff card (Team): tick the company's patch (and any other they cover), add their home postcode
+  (only its district and place are shown). They set their hours and their Stripe payouts themselves from
+  My account; the card shows when both are done.

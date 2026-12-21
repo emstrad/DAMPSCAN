@@ -4,11 +4,11 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="robots" content="noindex, nofollow" />
-<title>Recruits | DampScan</title>
+<title>Recruits and team | DampScan</title>
 <meta name="theme-color" content="#0c1a2b" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" /><link rel="manifest" href="/staff/manifest.webmanifest" /><link rel="apple-touch-icon" href="/staff/icon-180.png" /><meta name="apple-mobile-web-app-capable" content="yes" /><meta name="mobile-web-app-capable" content="yes" />
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/plus-jakarta-sans-var.woff2" crossorigin />
-<link rel="stylesheet" href="/staff/staff.css" /><link rel="stylesheet" href="/staff/area.css" /><link rel="stylesheet" href="/staff/shell.css" /><link rel="stylesheet" href="/staff/board.css" /><link rel="stylesheet" href="/staff/survey.css" /><link rel="stylesheet" href="/staff/company.css" />
+<link rel="stylesheet" href="/staff/staff.css" /><link rel="stylesheet" href="/staff/area.css" /><link rel="stylesheet" href="/staff/shell.css" /><link rel="stylesheet" href="/staff/board.css" /><link rel="stylesheet" href="/staff/survey.css" /><link rel="stylesheet" href="/staff/company.css" /><link rel="stylesheet" href="/staff/team.css" />
 <script>
 /* Both sites share this staff area, so the hostname decides whose name is on
    it. This runs in the head, before anything is painted, so neither brand ever
@@ -53,16 +53,24 @@
 </header>
 
 <main class="wrap">
-  <h1 class="sv-h1 tab-h1">Recruits</h1>
+  <h1 class="sv-h1">Recruits and team</h1>
   <div class="state" id="state">Loading…</div>
   <div id="content" hidden>
-    <div id="rc-areas" hidden></div>
-    <div class="c-seg" id="rc-show" aria-label="Which applications"></div>
-    <div class="c-rows" id="rc-list"></div>
+    <div id="rc-now"></div>
+    <div class="c-seg" id="rc-view" role="group" aria-label="Applicants or team"></div>
+    <section id="v-applicants" hidden>
+      <div id="rc-areas" hidden></div>
+      <div class="c-seg" id="rc-show" role="group" aria-label="Which applications"></div>
+      <div class="c-rows" id="rc-list"></div>
+    </section>
+    <section id="v-team" hidden>
+      <div class="c-rows" id="tm-list"></div>
+    </section>
   </div>
 </main>
 
 <script src="/staff/ui.js"></script><script src="/staff/area.js"></script>
+<script src="/staff/staff-card-parts.js"></script><script src="/staff/staff-card.js"></script><script src="/staff/team.js"></script>
 <script src="/staff/recruits.js"></script>
 </body>
 </html>

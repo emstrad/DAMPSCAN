@@ -22,6 +22,30 @@ try { ({ chromium } = createRequire(import.meta.url)('playwright')); } catch { /
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.json': 'application/json', '.webmanifest': 'application/json' };
 const ME = { ok: true, name: 'Scott', isAdmin: true, businesses: [{ slug: 'dampscan', level: 'manage' }, { slug: 'ati-london', level: 'manage' }, { slug: 'bh', level: 'manage' }], levels: { dampscan: 'manage', 'ati-london': 'manage', bh: 'manage' },
   rights: { known: true, money: true, settings: true, manages: { dampscan: true, 'ati-london': true, bh: true } } };
+/* A surveyor signed in as themselves (work level), for their own pages. */
+const SURVEYOR = { ok: true, name: 'Dave', personId: 7, isAdmin: false, businesses: [{ slug: 'dampscan', level: 'work' }, { slug: 'bh', level: 'work' }] };
+/* The staff card and My account filled in, so every part is measured open (the owner, 21 Dec 2026). */
+const PAY = { business: 'bh', name: 'BH Damp Survey', stripe: true, on: false, account: 'started', owed: 9000, coming: 8000, paid: 4000,
+  lines: [{ day: '2030-06-03', customer: 'Kim', district: 'BH8', fee: 9000, owed: 9000, state: 'owed', why: 'No Stripe account set up' }] };
+const CARD = { id: 1, name: 'Dave Lane', key: 'dave', role: 'Surveyor', active: true, phone: '07700900111', email: 'dave@example.com', businesses: ['BH Damp Survey'],
+  grants: [{ slug: 'bh', level: 'work', name: 'BH Damp Survey' }], may: { work: true, access: true }, grantable: [{ slug: 'bh', name: 'BH Damp Survey' }, { slug: 'dampscan', name: 'DampScan' }],
+  patches: ['bournemouth'], patchOptions: [{ key: 'kent', name: 'Kent' }, { key: 'london', name: 'London' }, { key: 'bournemouth', name: 'Bournemouth' }],
+  home: { area: 'Charminster', district: 'BH8', postcode: 'BH8 8AA' }, hours: [{ date: '2030-06-03', windows: ['09:00 to 17:00'] }], pay: [PAY], ahead: [],
+  application: { id: 3, at: '2030-05-01', district: 'BH8', region: 'Hampshire and Dorset', quals: ['CSRT'], capacity: 'Full week', stage: 'hired' },
+  history: [{ at: '2030-05-02', by: 'Scott', note: 'Login given by Scott.' }], missing: ['hours'], next: { key: 'hours', label: 'Waiting on their hours' } };
+const FIXTURES = {
+  '/api/admin/team?id=': { ok: true, card: CARD },
+  '/api/admin/team': { ok: true, team: [{ id: 1, name: 'Dave Lane', key: 'dave', role: 'Surveyor', active: true, businesses: ['BH Damp Survey'], patches: ['Bournemouth'], area: 'Charminster', missing: ['hours'], next: 'Waiting on their hours' }],
+    patches: CARD.patchOptions, grantable: CARD.grantable, hiring: ['bh'] },
+  '/api/admin/recruits': { ok: true, recruits: [{ id: 3, at: '2030-05-01', name: 'Hal Hired', phone: '07700900333', email: 'h@example.com', district: 'BH8', quals: [], stage: 'hired', stageName: 'Hired', history: [], personId: null, next: 'Give them a login' }],
+    areas: [], stages: [{ key: 'new', name: 'New' }, { key: 'hired', name: 'Hired' }] },
+  '/api/admin/account': { ok: true, name: 'Dave Lane', key: 'dave', businesses: ['BH Damp Survey'], area: 'bh', patches: ['Bournemouth'], home: 'BH8, Charminster', hours: [], pay: [PAY] }
+};
+const answer = (url, me) => {
+  if (url.includes('/api/admin/me')) return me;
+  const path = new URL(url).pathname + (new URL(url).searchParams.get('id') ? '?id=' : '');
+  return FIXTURES[path] || { ok: true };
+};
 /* Pages reached without a tab, or not the dark staff area. */
 const SKIP = /home-trial|^index\.html$|offline|bank\.html|dashboard-old/;
 
@@ -63,7 +87,8 @@ function check() {
   }
   const logos = [...document.querySelectorAll('header.top > a.logo')].filter(seen);
   if (logos.length > 1) out.push(`${logos.length} logos in the header`);
-  const tab = document.querySelector('.section-tab[aria-current="page"], .seg-tab[aria-pressed="true"]');
+  /* Only a tab on screen: a surveyor's row of company tabs is hidden, and their page keeps its heading. */
+  const tab = [...document.querySelectorAll('.section-tab[aria-current="page"], .seg-tab[aria-pressed="true"]')].find(seen);
   for (const h of document.querySelectorAll('h1')) if (seen(h) && h.getBoundingClientRect().width > 1 && tab && h.textContent.trim() === tab.textContent.trim()) out.push(`heading repeats the tab: ${h.textContent.trim()}`);
   return out;
 }
@@ -71,17 +96,20 @@ function check() {
 test('every staff page keeps the rules at phone size', async (t) => {
   if (!chromium) { assert.ok(!process.env.PAGES_CHECK_REQUIRED, 'CI must run the phone check: install the browser'); t.skip('playwright is not installed here'); return; }
   /* Every page as ATi and DampScan's, and BH Damp Survey's own screens as BH's (the owner, 20 Dec 2026). */
-  const BH = ['calendar', 'todo', 'surveys', 'schedule', 'reports', 'day', 'agents', 'recruits', 'company', 'jobs', 'clients', 'hours', 'texts', 'dashboard', 'insights', 'records'].map((p) => `${p}.html?area=bh`);
-  const pages = [...(await readdir(join(root, 'staff'))).filter((f) => f.endsWith('.html') && !SKIP.test(f)).map((f) => `${f}?area=damp`), ...BH];
+  const BH = ['calendar', 'todo', 'surveys', 'schedule', 'reports', 'day', 'agents', 'company', 'jobs', 'clients', 'hours', 'texts', 'dashboard', 'insights', 'records'].map((p) => `${p}.html?area=bh`);
+  const pages = [...(await readdir(join(root, 'staff'))).filter((f) => f.endsWith('.html') && !SKIP.test(f)).map((f) => `${f}?area=damp`), ...BH,
+    /* A staff card open on Recruits, and a surveyor's own pages (Recruits and the staff card, 21 Dec 2026). */
+    'recruits.html?view=team&person=1', ...['account.html', 'calendar.html', 'hours.html?area=bh'].map((f) => [f, SURVEYOR])];
   const problems = [];
-  for (const f of pages) {
+  for (const entry of pages) {
+    const [f, me] = Array.isArray(entry) ? entry : [entry, ME];
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: 'dark' });
     const page = await ctx.newPage();
-    await page.route('**/api/**', (r) => r.fulfill({ json: r.request().url().includes('/api/admin/me') ? ME : { ok: true } }));
+    await page.route('**/api/**', (r) => r.fulfill({ json: answer(r.request().url(), me) }));
     await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
     await page.goto(`${base}/staff/${f}`, { waitUntil: 'load' }).catch(() => {});
     await page.waitForTimeout(400);
-    for (const p of await page.evaluate(check).catch((e) => [`could not check: ${e.message}`])) problems.push(`${f}: ${p}`);
+    for (const p of await page.evaluate(check).catch((e) => [`could not check: ${e.message}`])) problems.push(`${f}${me === ME ? '' : ' (surveyor)'}: ${p}`);
     await ctx.close();
   }
   assert.deepEqual(problems, [], `\n${problems.join('\n')}`);
