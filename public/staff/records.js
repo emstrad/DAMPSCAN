@@ -60,7 +60,9 @@
     if (r.ratings.count) tile(bests, 'Ratings', (r.ratings.average || 0) + ' stars', plural(r.ratings.fiveStar, 'five-star rating') + ' of ' + r.ratings.count);
     if (r.reports.fastestHours != null) tile(bests, 'Fastest report', hours(r.reports.fastestHours), 'after the survey; ' + hours(r.reports.averageHours || 0) + ' on average');
     var b = r.brands || {};
-    if (b.dampscan || b['ati-london']) tile(bests, 'By brand', U.num(b.dampscan || 0) + ' / ' + U.num(b['ati-london'] || 0), 'DampScan / ATi');
+    /* Surveys by brand, for the brands of the business shown (area.js), a company added later included. */
+    var mine = global.DSSURVEY.sites(global.DSSURVEY.here()).filter(function (s) { return b[s]; });
+    if (mine.length > 1) tile(bests, 'By brand', mine.map(function (s) { return U.num(b[s] || 0); }).join(' / '), mine.map(function (s) { return global.DSSURVEY.short(s); }).join(' / '));
 
     board(el('people'), r.surveyors, function (p) { return p.name; }, function (p) { return p.surveys; });
     board(el('areas'), r.topAreas, function (a) { return a.area; }, function (a) { return a.surveys; });

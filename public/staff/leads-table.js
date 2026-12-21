@@ -111,7 +111,7 @@
       } },
     /* Where the customer is now (lib/journey.js), opening their card. */
     { label: 'Where now', get: function(r){
-        if (r.stage !== 'complete' || !r.journey || !/^(dampscan|ati-london|bh)$/.test(r.site)) return '';
+        if (r.stage !== 'complete' || !r.journey || !window.DSSURVEY.of(r.site)) return '';
         var a = node('a', 'tag ' + (/Paid|Report sent|Booked|Surveyed/.test(r.journey) ? 'tag--good' : /Closed|Cancelled/.test(r.journey) ? 'tag--muted' : 'tag--accent'), r.journey);
         var sa = (window.DSSURVEY ? window.DSSURVEY.of(r.site) || 'damp' : 'damp');
         a.href = r.jobId ? '/staff/surveys.html?area=' + sa + '#job-' + r.jobId : '/staff/schedule.html?area=' + sa + '#lead-' + r.id;

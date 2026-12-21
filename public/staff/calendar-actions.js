@@ -116,7 +116,7 @@
         if (it.whatsapp) add(linkBtn('WhatsApp', it.whatsapp, 'msg-whatsapp'));
       }
       /* These three text an ATi or DampScan customer, so the toast says so and Undo stops it. */
-      var tx = /^(dampscan|ati-london|bh)$/.test(it.site) ? ' They get a text in 2 minutes: Undo stops it.' : '';
+      var tx = global.DSSURVEY.of(it.site) ? ' They get a text in 2 minutes: Undo stops it.' : '';
       if (a === 'deposit') add(button('Deposit paid', function () { act(row, '/api/admin/clients', { id: it.jobId, depositPaid: true }, onDone, { body: { id: it.jobId, depositPaid: false } }, 'Deposit marked paid.' + tx); }, 'act-main'));
       if (a === 'paid') add(button('Paid in full', function () { act(row, '/api/admin/clients', { id: it.jobId, paid: true }, onDone, { body: { id: it.jobId, paid: false } }, 'Marked paid in full.' + tx); }));
       if (a === 'report') add(button('Report sent', function () { act(row, '/api/admin/clients', { id: it.jobId, surveySent: true }, onDone, { body: { id: it.jobId, surveySent: false } }, 'Report marked sent.' + tx); }, 'act-main'));

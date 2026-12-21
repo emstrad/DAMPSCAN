@@ -37,7 +37,7 @@ const lead = async (hoursAgo) => Number((await pool.query(`insert into leads (si
 
 test('a damp enquiry alert opens the Scheduling board at its card', () => {
   const a = enquiryAlert('dampscan', 7, { first_name: 'Kim', postcode: 'ME19 6AB', phone: '07700900000', issues: [] });
-  assert.equal(a.path, '/schedule.html#lead-7');
+  assert.equal(a.path, '/schedule.html?area=damp#lead-7');
   assert.equal(a.kind, 'enquiry', 'enquiry alerts go to ntfy and the staff app both');
   assert.match(enquiryAlert('roofing', 8, { first_name: 'Al', postcode: 'BR1 1AA', issues: [] }).path, /dashboard/);
 });

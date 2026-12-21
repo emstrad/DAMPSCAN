@@ -59,14 +59,11 @@
     <section class="cal-main" aria-labelledby="title">
       <div class="pills cal-filters" id="filters" role="group" aria-label="Company">
         <button type="button" class="pill" data-area-filter="">All</button>
-        <button type="button" class="pill" data-area-filter="damp">ATi &amp; DampScan</button>
-        <button type="button" class="pill" data-area-filter="roofing">Verge Roofing</button>
-        <button type="button" class="pill" data-area-filter="ac">CoolRight</button>
       </div>
       <div class="cal-bar">
         <div class="cal-title">
           <h2 id="title" aria-live="polite"></h2>
-          <a class="cal-free" id="who-free" href="/staff/schedule.html?area=damp#free" hidden>Who's free?</a>
+          <a class="cal-free" id="who-free" href="/staff/schedule.html#free" hidden>Who's free?</a>
         </div>
         <div class="cal-nav" role="group" aria-label="Move through the diary">
           <button class="cal-seg cal-arrow" id="prev" aria-label="Previous"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -83,7 +80,7 @@
     <div class="today-lists">
       <section class="today-panel" aria-labelledby="unbooked-h">
         <h2 id="unbooked-h">Not booked in yet <span class="act-count" id="unbooked-count"></span></h2>
-        <a class="c-link today-sched" href="/staff/schedule.html">Book them on Scheduling ›</a>
+        <a class="c-link today-sched" id="today-sched" href="/staff/schedule.html">Book them on Scheduling ›</a>
         <ul class="tl-list" id="unbooked"></ul>
       </section>
       <section class="today-panel" aria-labelledby="needs-h">
@@ -97,6 +94,6 @@
 
 <script src="/staff/ui.js"></script><script src="/staff/area.js"></script>
 <script src="/staff/messages.js"></script><script src="/staff/calendar-actions.js"></script>
-<script src="/staff/calendar-pop-parts.js"></script><script src="/staff/job-todos.js"></script><script src="/staff/calendar-pop.js"></script><script src="/staff/sched-next.js"></script><script src="/staff/sched-card.js"></script><script src="/staff/pop-history.js"></script><script src="/staff/calendar-ac.js"></script><script src="/staff/calendar-pencil.js"></script><script src="/staff/today-next.js"></script><script src="/staff/calendar.js"></script><script src="/staff/today-todo.js"></script>
+<script src="/staff/calendar-pop-parts.js"></script><script src="/staff/job-todos.js"></script><script src="/staff/calendar-pop.js"></script><script src="/staff/sched-next.js"></script><script src="/staff/sched-card.js"></script><script src="/staff/pop-history.js"></script><script src="/staff/calendar-ac.js"></script><script src="/staff/calendar-pencil.js"></script><script src="/staff/today-next.js"></script><script src="/staff/today-filters.js"></script><script src="/staff/calendar.js"></script><script src="/staff/today-todo.js"></script>
 </body>
 </html>

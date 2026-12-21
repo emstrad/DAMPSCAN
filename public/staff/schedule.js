@@ -259,7 +259,19 @@
       /* From Search: the customer's card opens straight away, once. */
       var want = !opened && location.hash && data.cards.find(function (x) { return '#' + x.kind + '-' + x.id === location.hash; });
       if (want) { opened = true; global.DSSCHEDCARD.open(want, cardOpts); }
+      else if (!opened) elsewhere();
     } catch (e) { if (e.message !== 'unauthorised') el('note').textContent = 'Could not load the board.'; }
+  }
+  /* A link to a customer of another business (an old alert, or one opened on a phone last used for the other
+     company): asked once which business they are, and reloaded there, so nobody lands on the wrong board. */
+  async function elsewhere() {
+    var m = /^#(lead|job)-(\d+)$/.exec(location.hash || '');
+    if (!m) return;
+    opened = true;
+    var r; try { r = await U.get('/api/admin/scheduling?card=' + m[1] + ':' + m[2] + '&area=' + global.DSSURVEY.here()); } catch (e) { return; }
+    var biz = r && global.DSSURVEY.of(r.site);
+    if (biz && biz !== global.DSSURVEY.here()) location.replace('/staff/schedule.html?area=' + biz + location.hash);
+    else if (m[1] === 'job' && global.DSPOP) global.DSPOP.open(Number(m[2]), { onChange: load });
   }
   /* A caller just added: reload, then open their card with the times to offer. */
   global.addEventListener('sched:made', async function (e) {

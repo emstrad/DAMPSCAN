@@ -77,7 +77,7 @@
     var top = U.node('div', 'scc-top');
     /* The same top as the customer card: stage and brand, the name, then what they want. */
     var title = U.node('div', 'scc-title');
-    var tag = U.node('p', 'scc-stage'); tag.appendChild(U.node('span', 'c-tag ' + (c.stage === 'new' ? 'is-warn' : 'is-info'), c.pencil ? 'Pencilled' : STAGE[c.stage] || 'Enquiry')); tag.appendChild(U.node('span', 'c-sub', c.site === 'ati-london' ? 'ATi Damp Survey' : 'DampScan'));
+    var tag = U.node('p', 'scc-stage'); tag.appendChild(U.node('span', 'c-tag ' + (c.stage === 'new' ? 'is-warn' : 'is-info'), c.pencil ? 'Pencilled' : STAGE[c.stage] || 'Enquiry')); tag.appendChild(U.node('span', 'c-sub', global.DSSURVEY.name(c.site) || 'Enquiry'));
     title.appendChild(tag);
     title.appendChild(U.node('h2', null, c.name || 'No name'));
     title.appendChild(U.node('p', 'c-sub', [c.postcode, c.wanted ? 'wants ' + c.wanted : null].filter(Boolean).join(' · ')));

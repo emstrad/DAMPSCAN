@@ -34,7 +34,16 @@ enforces the mechanical ones in CI.
   business's sites; area.css, portal.css, header.css, staff/area.css). No code names a company after ATi
   and DampScan itself (test/survey-brands.test.js).
   Its staff area (`public/staff/area.js`, ?area=bh, in BH's green, its name only, no mark) has the
-  survey tabs (no Lab); every link to a survey or enquiry opens in
+  survey tabs (no Lab) and its own Today (calendar.html?area=bh: its diary alone, its look, and Scheduling, +,
+  Texts and What's next from there staying in BH; Today's company filters come from the company list, the
+  owner, 20 Dec 2026: Today took him back to ATi and DampScan). Every staff link to a customer names its
+  business (`page`, `jobPage`, `leadPage` in lib/alert-words.js, guard-tested), and a link opened in the
+  wrong business reloads in the right one (Scheduling asks the card's site); the customer card reads its
+  money and messages with the job's own business;
+  one surveyor has one diary: free times, the day lane and Who's free count their surveys and holds in every
+  business, while each screen shows only its own customers (lib/dispatch.js, lib/availability.js, best-fit);
+  each survey business has its own Monday briefing, Friday money check, Last 24 hours and Money in, and
+  ChatGPT's whats_next covers each; Money says the Stripe account is shared until BH has its own; every link to a survey or enquiry opens in
   its own business (DSSURVEY in area.js); its Company is Growth and Week only (`company-own.js`), as the
   company's money, tax and bank check are Damp Surveying Limited's, on ATi and DampScan's Company. Its
   patch is every BH postcode (lib/patches.js), which nobody covers until a Bournemouth surveyor has hours:

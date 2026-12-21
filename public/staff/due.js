@@ -7,7 +7,7 @@
   var el = function (id) { return document.getElementById(id); };
   var state = { site: '', data: null };
 
-  var SITE = { dampscan: 'DampScan', 'ati-london': 'ATi', roofing: 'Verge Roofing', ac: 'CoolRight' };
+  var SITE = global.DSSURVEY.map('short', { roofing: 'Verge Roofing', ac: 'CoolRight' });
   var brand = function (r) { return SITE[r.site] || r.site; };
 
   function link(href, text) {

@@ -59,7 +59,7 @@
     var label = status === 'closed' ? 'Closed' + (lead.closedReason ? ': ' + lead.closedReason : '') : status === 'converted' ? 'Job made' : 'Open';
     wrap.appendChild(node('span', 'tag ' + (status === 'converted' ? 'tag--good' : status === 'closed' ? 'tag--muted' : 'tag--accent'), label));
     /* A part-finished damp form can still become a booking: onto Scheduling, its card opened. */
-    if (status === 'open' && lead.stage === 'partial' && /^(dampscan|ati-london|bh)$/.test(lead.site)) {
+    if (status === 'open' && lead.stage === 'partial' && window.DSSURVEY.of(lead.site)) {
       wrap.appendChild(button('Book them', 'btn--primary', async function(b){
         b.disabled = true;
         var res = await fetch('/api/admin/leads', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ op: 'schedule', id: lead.id }) });

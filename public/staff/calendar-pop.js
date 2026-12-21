@@ -74,7 +74,7 @@
     var l = U.node('label', 'sheet-tick');
     /* A surveyor's report tick texts nobody: it waits for an owner (lib/report-check.js). */
     var R = global.DSAREA && global.DSAREA.rights;
-    var texts = /^(dampscan|ati-london)$/.test(j.site) && TEXTS.indexOf(field) !== -1 && !(R && R.worker && field === 'surveySent');
+    var texts = Boolean(global.DSSURVEY.of(j.site)) && TEXTS.indexOf(field) !== -1 && !(R && R.worker && field === 'surveySent');
     var who = String(j.customerName || '').trim().split(/\s+/)[0] || 'them';
     if (texts) words += ' ' + who + ' gets a text in 2 minutes: Undo stops it.';
     var box = document.createElement('input');
@@ -125,7 +125,7 @@
     var list = U.node('ul', 'sheet-msgs');
     s.appendChild(list);
     try {
-      var data = await U.get('/api/admin/surveys?view=messages&id=' + j.id);
+      var data = await U.get('/api/admin/surveys?view=messages&id=' + j.id + '&area=' + (global.DSSURVEY.of(j.site) || 'damp'));
       var m = data.messages || {};
       var add = function (msg, title) {
         if (!msg || !global.DSMSG) return;
@@ -202,8 +202,8 @@
     sub.appendChild(U.node('span', 'sheet-status', cap(j.stage || (j.status === 'quoted' && j.accepted ? 'accepted' : j.status))));
     sub.appendChild(U.node('span', 'sheet-when', !j.dateSet ? 'Not booked in yet' : shortDate(j.date) + (j.time ? ', ' + j.time : ', time to confirm')));
 
-    /* ATi and DampScan: the customer card in journey order (pop-journey.js); Verge and CoolRight as they were. */
-    if (!j.quoted && /^(dampscan|ati-london)$/.test(j.site)) journey(j);
+    /* Every survey brand: the customer card in journey order (pop-journey.js); Verge and CoolRight as they were. */
+    if (!j.quoted && global.DSSURVEY.of(j.site)) journey(j);
     else {
       outstanding(j);
       X.where(j, section('Where'));

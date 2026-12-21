@@ -12,7 +12,7 @@
   async function render(box, j, changed) {
     if (DAMP.indexOf(j.site) === -1) return;
     var m;
-    try { m = (await U.get('/api/admin/surveys?view=money&id=' + j.id)).money; } catch (e) { return; }
+    try { m = (await U.get('/api/admin/surveys?view=money&id=' + j.id + '&area=' + (global.DSSURVEY.of(j.site) || 'damp'))).money; } catch (e) { return; }
     if (!m) return;
     if (m.page && m.page.link) box.appendChild(pageRow(j, m.page));
     if (m.remind) box.appendChild(remindRow(j, m.remind));

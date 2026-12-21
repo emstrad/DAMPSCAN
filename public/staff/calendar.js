@@ -271,9 +271,7 @@
   document.querySelectorAll('[data-view]').forEach(function (b) {
     b.addEventListener('click', function () { state.view = b.getAttribute('data-view'); remember(); load(); });
   });
-  document.querySelectorAll('[data-area-filter]').forEach(function (b) {
-    b.addEventListener('click', function () { state.area = b.getAttribute('data-area-filter'); load(); });
-  });
+  global.DSTODAYFILTERS(state, load);
   el('prev').addEventListener('click', function () { shift(-1); });
   el('next').addEventListener('click', function () { shift(1); });
   el('today').addEventListener('click', function () { state.cursor = today; load(); });
@@ -282,18 +280,6 @@
   el('logout').addEventListener('click', async function () {
     await fetch('/api/auth/logout', { method: 'POST' });
     location.replace('/staff');
-  });
-  /* Company filters for the companies this person holds; one company needs none. */
-  U.get('/api/admin/me').catch(function () { return null; }).then(function (me) {
-    if (!me || !me.businesses) return;
-    var held = me.businesses.map(function (b) { return W.AREA_OF[b.slug]; });
-    /* Who's free opens Scheduling, which is for whoever manages a damp brand. */
-    el('who-free').hidden = !me.businesses.some(function (b) { return W.AREA_OF[b.slug] === 'damp' && b.level === 'manage'; });
-    document.querySelectorAll('[data-area-filter]').forEach(function (b) {
-      var a = b.getAttribute('data-area-filter');
-      if (a && held.indexOf(a) === -1) b.remove();
-    });
-    if (document.querySelectorAll('[data-area-filter]').length <= 2) el('filters').hidden = true;
   });
   global.DSTODAY = { refresh: load };
   load();
