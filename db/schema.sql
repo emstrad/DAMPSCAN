@@ -2394,3 +2394,56 @@ alter table payout_transfers add column if not exists paid_at timestamptz;
 alter table payout_transfers add column if not exists paid_by text;
 create unique index if not exists payout_transfers_sent_uq on payout_transfers (job_id, person, coalesce(source, '')) where status = 'sent';
 create index if not exists payout_transfers_job_idx on payout_transfers (job_id);
+
+-- The staff card (the owner, 21 Dec 2026: "create a staff card, similar to the client card, where we cover
+-- everything on that staff member", lib/staff.js, lib/staff-card.js). Each person's surveyor key is who they
+-- are on jobs.surveyor, hours, payouts and holds: set once, never changed by a rename, and never shared, so
+-- a second Tom gets his own ("tomb") before he can sign in. patches null means never set (the old rule in
+-- lib/staff.js stands), an empty list means none. Only the home's district and place are shown; the full
+-- postcode stays here for the drive from home. sessions_from ends every sign in made before a passcode reset.
+alter table people add column if not exists surveyor_key text;
+alter table people add column if not exists patches text[];
+alter table people add column if not exists home_postcode text;
+alter table people add column if not exists home_area text;
+alter table people add column if not exists home_lat double precision;
+alter table people add column if not exists home_lon double precision;
+alter table people add column if not exists phone text;
+alter table people add column if not exists email text;
+alter table people add column if not exists history jsonb not null default '[]'::jsonb;
+alter table people add column if not exists sessions_from timestamptz;
+create unique index if not exists people_surveyor_key_uq on people (surveyor_key) where surveyor_key is not null;
+-- Everyone already here takes their first name as their key, the oldest first where two share one.
+do $$
+declare p record;
+begin
+  for p in select id, lower(split_part(trim(name), ' ', 1)) as k from people where surveyor_key is null order by id loop
+    if p.k ~ '^[a-z][a-z-]{1,30}$' and not exists (select 1 from people where surveyor_key = p.k) then
+      update people set surveyor_key = p.k where id = p.id;
+    end if;
+  end loop;
+end $$;
+-- Anyone added another way (the command line) takes their first name too, when nobody holds it.
+create or replace function people_surveyor_key() returns trigger language plpgsql as $$
+declare k text := lower(split_part(trim(new.name), ' ', 1));
+begin
+  if new.surveyor_key is null and k ~ '^[a-z][a-z-]{1,30}$' and not exists (select 1 from people where surveyor_key = k) then
+    new.surveyor_key := k;
+  end if;
+  return new;
+end $$;
+drop trigger if exists people_surveyor_key on people;
+create trigger people_surveyor_key before insert on people for each row execute function people_surveyor_key();
+-- Who covers where and where each surveyor starts the day, from what lib/patches.js and lib/homes.js held,
+-- once (cron_beats marks it, so a patch or home changed on the card is never put back by a merge).
+do $$
+begin
+  if not exists (select 1 from cron_beats where name = 'staff_card_seed_2026_12_21') then
+    update people set patches = array['london'], home_postcode = coalesce(home_postcode, 'SE18'), home_area = coalesce(home_area, 'Shooter''s Hill'),
+        home_lat = coalesce(home_lat, 51.4685), home_lon = coalesce(home_lon, 0.0730) where surveyor_key = 'tom' and patches is null;
+    update people set patches = array['kent'], home_postcode = coalesce(home_postcode, 'ME19'), home_area = coalesce(home_area, 'West Malling'),
+        home_lat = coalesce(home_lat, 51.2937), home_lon = coalesce(home_lon, 0.4104) where surveyor_key in ('ben', 'ronnie') and patches is null;
+    insert into cron_beats (name) values ('staff_card_seed_2026_12_21');
+  end if;
+end $$;
+-- An applicant given a login is linked to the person it made (the staff card opens from either).
+alter table recruits add column if not exists person_id bigint references people (id) on delete set null;

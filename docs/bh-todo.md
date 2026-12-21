@@ -17,6 +17,9 @@ BH is a separate, referral fee business. Get it up and running first; these come
 ## Recruiting
 - [ ] A demo option for applicants: a call first, then a walk-through of the system with them (behind the
       scenes, before any rate is shared).
+- [ ] The first Bournemouth surveyor: Give them a login on their applicant's card (Recruits), then on their
+      staff card tick the Bournemouth patch and add their home postcode. They set their hours and Stripe from
+      My account. BH's form offers times from then on.
 - [ ] When an area on the Recruits page has a surveyor and no site yet, open a site there with
       `npm run new-company` (docs/new-company.md).
 

@@ -6,8 +6,8 @@
 (function (global) {
   'use strict';
   var A = global.DSAREA;
-  /* The pages a surveyor uses; anything else sends them to Today. */
-  var PAGES = ['calendar.html', 'hours.html', 'day.html', 'todo.html'];
+  /* The pages a surveyor uses (My account their own details, hours and pay); anything else sends them to Today. */
+  var PAGES = ['calendar.html', 'hours.html', 'day.html', 'todo.html', 'account.html'];
 
   function isWorker() {
     var r = A && A.rights;
@@ -22,6 +22,8 @@
     A.rights.worker = true;
     document.documentElement.classList.add('is-worker');
     if (PAGES.indexOf(A.page) === -1) { global.location.replace('/staff/calendar.html'); return; }
+    /* Their Today is every business they work for, never one company's (an alert's ?area=bh included). */
+    if (A.page === 'calendar.html' && A.area) { global.location.replace('/staff/calendar.html'); return; }
     /* The Due page is the company's list: the pointer to it goes, words and all. */
     document.querySelectorAll('a[href="/staff/due.html"]').forEach(function (a) { var t = a.nextSibling; if (t && t.nodeType === 3) t.remove(); a.remove(); });
     var bar = document.querySelector('.bottom-bar');
@@ -29,14 +31,17 @@
     bar.dataset.worker = '1';
     bar.classList.add('bb-worker');
     bar.querySelectorAll('a[href*="schedule.html"], [data-shell="companies"]').forEach(function (n) { n.remove(); });
+    bar.querySelectorAll('a[href*="calendar.html"]').forEach(function (a) { a.href = '/staff/calendar.html'; });
+    /* Hours and Route open in a business they work for (a surveyor for BH alone has no ATi and DampScan pages). */
+    var here = global.DSSURVEY.here(), mine = (A.held || []).indexOf(here) !== -1 ? here : (A.held || [here])[0];
     var hours = document.createElement('a');
     hours.className = 'bb-item';
     hours.textContent = 'My hours';
-    hours.href = '/staff/hours.html?area=' + global.DSSURVEY.here();
+    hours.href = '/staff/hours.html?area=' + mine;
     if (A.page === 'hours.html') hours.setAttribute('aria-current', 'page');
     bar.insertBefore(hours, bar.querySelector('.bb-plus'));
     /* Route, after the +: their day in order with the drives (day.html). */
-    var route = document.createElement('a'); route.className = 'bb-item'; route.textContent = 'Route'; route.href = '/staff/day.html?area=' + global.DSSURVEY.here();
+    var route = document.createElement('a'); route.className = 'bb-item'; route.textContent = 'Route'; route.href = '/staff/day.html?area=' + mine;
     if (A.page === 'day.html') route.setAttribute('aria-current', 'page');
     bar.insertBefore(route, bar.querySelector('.bb-plus').nextSibling);
     if (A.page === 'day.html') {

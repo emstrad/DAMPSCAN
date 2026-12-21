@@ -40,10 +40,9 @@
     },
   };
   /* Each survey company with its own books (BH Damp Survey first, the owner, 20 Dec 2026): the same survey
-     screens as ATi and DampScan (no Lab), Recruits where it hires, its own business and books. */
+     screens as ATi and DampScan (no Lab), its own business and books. Recruits is for every business. */
   OWN.forEach(function (k) {
     var tabs = AREAS.damp.tabs.filter(function (t) { return t[1] !== 'lab.html'; });
-    if (BUSINESSES[k].recruits) tabs.splice(5, 0, ['Recruits', 'recruits.html']);
     AREAS[k] = { name: BUSINESSES[k].name, sites: BUSINESSES[k].sites.slice(), books: k, tabs: tabs };
   });
   var ORDER = ['damp'].concat(OWN, ['roofing', 'ac']);
@@ -95,13 +94,15 @@
      no company in the address it is everything. */
   /* A survey company with its own books has a Today of its own (calendar.html?area=bh, the owner, 20 Dec 2026):
      its diary only, in its own look, everything tapped there staying in it. */
-  var overall = (page === CALENDAR && OWN.indexOf(fromUrl) === -1) || page === SETTINGS || (page === TODO && !AREAS[fromUrl]);
+  /* Recruits and the team, and a person's own My account, belong to every company (the owner, 21 Dec 2026). */
+  var overall = (page === CALENDAR && OWN.indexOf(fromUrl) === -1) || page === SETTINGS || (page === TODO && !AREAS[fromUrl]) || page === 'recruits.html' || page === 'account.html';
   var area = AREAS[fromUrl] ? fromUrl : (AREAS[stored()] ? stored() : 'damp');
   if (!overall) remember(area);
 
   function href(a, file) { return '/staff/' + file + '?area=' + a; }
   /* Today for the business you are in: a survey company's own, else every company's. */
-  function todayHref() { return '/staff/' + CALENDAR + (!overall && OWN.indexOf(area) !== -1 ? '?area=' + area : ''); }
+  /* A surveyor's Today is always every business they work for, their own surveys only (worker.js). */
+  function todayHref() { return '/staff/' + CALENDAR + (!overall && OWN.indexOf(area) !== -1 && !(rights.known && !Object.keys(rights.manages).length) ? '?area=' + area : ''); }
   function first(a) { return AREAS[a].tabs[0][1]; }
   function hasPage(a, file) { return EXTRA.indexOf(file) !== -1 || (ALSO[a] || []).indexOf(file) !== -1 || AREAS[a].tabs.some(function (t) { return t[1] === file; }); }
 
@@ -159,7 +160,7 @@
     /* Jobs (earnings), Lab and Scheduling (enquiry contact details): only for
        whoever manages a damp brand. */
     AREAS[area].tabs.forEach(function (t) {
-      if ((t[1] === 'jobs.html' || t[1] === 'lab.html' || t[1] === 'schedule.html' || t[1] === 'company.html' || t[1] === 'recruits.html') && rights.known && !AREAS[area].sites.some(function (x) { return rights.manages[x]; })) return;
+      if ((t[1] === 'jobs.html' || t[1] === 'lab.html' || t[1] === 'schedule.html' || t[1] === 'company.html') && rights.known && !AREAS[area].sites.some(function (x) { return rights.manages[x]; })) return;
       bar.appendChild(link(t[0], href(area, t[1]), t[1] === page, 'section-tab'));
     });
     header.parentNode.insertBefore(bar, header.nextSibling);

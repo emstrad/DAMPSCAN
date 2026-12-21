@@ -184,7 +184,10 @@
       /* Texts and Settings in reach on every page (the owner's ask, 13 Nov 2026), not only in the Companies sheet. */
       if ((A.held || []).indexOf(HERE) !== -1) item('Texts', function () { go('/staff/texts.html?area=' + HERE); });
       item('Settings', function () { go('/staff/settings.html'); });
+      if (A.rights && A.rights.settings) item('Recruits and team', function () { go('/staff/recruits.html'); });
     }
+    /* Their own details, hours and pay: anyone signed in as themselves (the owners' code is nobody's account). */
+    if (A.me && A.me.personId != null) item('My account', function () { go('/staff/account.html'); });
     /* What used to crowd the header: alerts on this phone, a fresh look, sign out. */
     sheet.appendChild(U.node('hr', 'shell-sep'));
     var P = global.DSPUSH;
@@ -203,7 +206,7 @@
       sheet.appendChild(link);
     });
     /* Texts (the damp customers' texts) and Settings live here on a phone: the cog at the end of the company row runs off the screen. */
-    [['Texts', '/staff/texts.html?area=' + HERE, (A.held || []).indexOf(HERE) !== -1], ['Settings', '/staff/settings.html', true]].forEach(function (x) {
+    [['Texts', '/staff/texts.html?area=' + HERE, (A.held || []).indexOf(HERE) !== -1], ['Recruits and team', '/staff/recruits.html', true], ['Settings', '/staff/settings.html', true]].forEach(function (x) {
       if (!(A.rights && A.rights.settings && x[2])) return;
       var a = U.node('a', 'shell-item', x[0]); a.href = x[1]; a.setAttribute('role', 'menuitem'); sheet.appendChild(a);
     });

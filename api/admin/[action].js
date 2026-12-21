@@ -56,10 +56,12 @@ import texts from '../../lib/routes/admin/texts.js';
 import usage from '../../lib/routes/admin/usage.js';
 import recruits from '../../lib/routes/admin/recruits.js';
 import payouts from '../../lib/routes/admin/payouts.js';
+import team from '../../lib/routes/admin/team.js';
+import account from '../../lib/routes/admin/account.js';
 
 export const config = { runtime: 'nodejs' };
 
-const ROUTES = { pay, quick, conversions, hours, scheduling, attachment, bank, business, calendar, clients, contracts, coolright, due, insights, jobs, leads, mcp, me, oauth, people, photos, pricebook, push, quoted, rates, roofing, search, snooze, summary, surveys, texts, todos, usage, recruits, payouts };
+const ROUTES = { pay, quick, conversions, hours, scheduling, attachment, bank, business, calendar, clients, contracts, coolright, due, insights, jobs, leads, mcp, me, oauth, people, photos, pricebook, push, quoted, rates, roofing, search, snooze, summary, surveys, texts, todos, usage, recruits, payouts, team, account };
 
 export default async function handler(req, res) {
   if (!requireMethod(req, res, ['GET', 'POST', 'DELETE'])) return;
@@ -107,5 +109,6 @@ export default async function handler(req, res) {
   await markSurveyed().catch((err) => console.warn('auto surveyed failed:', err.message));
   /* Each change made here is one phone alert, see lib/activity.js. Figures
      are taken out for anyone who only works on a business, lib/figures.js. */
-  await withActivity(withFigures(route))(req, res);
+  /* My account is the person's own fees, the one figure a surveyor sees: it reads nothing but theirs, so it skips the filter. */
+  await withActivity(action === 'account' ? route : withFigures(route))(req, res);
 }

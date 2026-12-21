@@ -78,7 +78,50 @@ enforces the mechanical ones in CI.
   robots, sitemap, llms) into public/jobs, served on its own host by middleware.js, which shows it
   nothing of ours (and keeps the staff area off BH's host). Applications go through /api/lead op
   apply into recruits (`lib/recruits.js`), one owners' alert (first name and district only), and are
-  worked on BH's Recruits tab (New, Contacted, Interview, Trial, Hired, Not going ahead with a reason).
+  worked on Recruits (New, Contacted, Interview, Trial, Hired, Not going ahead with a reason).
+- **Recruits and the staff card** (the owner, 21 Dec 2026: "a Recruits tab that links to all businesses",
+  "create a staff card, similar to the client card, where we cover everything on that staff member"):
+  `public/staff/recruits.html` belongs to every company (no business tab; the + menu and the Companies
+  sheet's Recruits and team, and Settings' People), for the owners' code and whoever manages a business
+  (`lib/staff-rights.js` mayUseTeam). Needs you now first (new applications, hired with no login, a team
+  member with something missing), then Applicants or Team on a sliding switch. Team (`lib/staff-view.js`,
+  `public/staff/team.js`) is everyone with a login, something missing first: no patch, no home postcode, no
+  hours in the next fortnight, Stripe not ready where their business pays out; turned off folded last;
+  closed applicants never in it. Each row opens the staff card (`public/staff/staff-card.js`,
+  `staff-card-parts.js`, `/api/admin/team`, `lib/routes/admin/team.js`), one pop-up per person in the customer
+  card's style: name, role tag (Owner, Manager, Surveyor), businesses, Call, Text and Email; the one next step
+  in blue (Give them a login, Set their patch, Add their home postcode, Waiting on their hours, Send Stripe
+  set-up); then outlined folds: Login and access (each business and its level, Rename, New passcode, Turn
+  their login off or back on), Where they work (patches, home postcode, phone and email), Hours (the next
+  fortnight, Open their hours), Pay (per payout business: their Stripe account and a fresh set-up link to
+  Copy, Text or Email, never sent by itself; their owed, coming and paid, for the business's owners only),
+  Their application and History (every change with who and when). The rules (`lib/staff-rights.js`,
+  `test/staff-card.test.js`): each person's key (people.surveyor_key, the jobs.surveyor, hours, holds and
+  payouts key) is set once and never shared or changed by a rename: a second Tom gets his own ("tomb")
+  before he can sign in (also ChatGPT's add_person, `key`); the owners' code edits everything; a manager
+  sees the people of businesses they manage, edits those who work only for them, grants only those
+  businesses, never an owner, another manager or their own access (their own patch and home they may set);
+  a work-level person opens no card and changes nothing. Only the owners choose a key; a manager's hire
+  takes the one from their first name, and a key already on the diary, hours, holds or payouts (Scott's
+  included, who has no row) is refused for a new hire (the independent review, 21 Dec 2026: a manager could
+  hand a new hire Ronnie's diary and Stripe). A passcode shows once (Copy), is never stored
+  readable, logged or in the history ("Passcode reset by Scott"), and a reset or a login turned off ends
+  their sign ins (people.sessions_from) and their ChatGPT and Claude tokens, and stops their app alerts.
+  A turned-off surveyor's past surveys stay editable; the day lane gives a home's area only, never its
+  coordinates; a manager's card shows only what is booked in businesses they run. Turning a login off never deletes: with surveys or holds to come it is refused
+  with the list (first name and district) until Turn it off anyway; then their hours give no free times,
+  their sessions end and they drop off every list for new bookings, their history, past surveys and fees
+  owed stay; Turn back on restores it. A patch or home changed under booked work moves nothing and says
+  how many. A home postcode not real is refused plainly and the old one kept; only its district and place
+  are shown, the full postcode only to whoever may change it, never in a list or alert. Each change writes
+  only its own fields with its history line in one statement, so two owners on one card both keep theirs.
+  A hired applicant with no login opens the card on Give them a login (their key, the businesses ticked,
+  work level; recruits.person_id); one already on the team (same phone or email) opens theirs.
+  Patches and homes live on the card (people.patches, a list; home_postcode, home_area, home_lat, home_lon),
+  read through `lib/staff.js` (loadStaff once a minute, then patchesOf, homeOf, isActiveSurveyor,
+  surveyorKeys synchronously; every async caller awaits loadStaff first). patches never set keeps the old
+  rule (Tom London, Ben and Ronnie Kent, their home areas), also the fallback without a database; the patch
+  list is every patch in the registry by name, so a new company's appears with no code change.
 - **Verge Roofing** (vergeroofing.com) and **CoolRight** (coolright.co.uk):
   quoted trades, their own pipelines. Each business keeps its own workflow;
   never merge pipelines.
@@ -172,7 +215,18 @@ enforces the mechanical ones in CI.
 
 ## People and access (enforced on the server)
 - Managers: Scott and Tom. Tom (manages ATi, DampScan) has his own login;
-  Scott uses the owners' code. Surveyors: scott, tom, ben, ronnie.
+  Scott uses the owners' code. Surveyors: scott, tom, ben, ronnie, and anyone given a login on the staff
+  card (Recruits), each by their key.
+- My account (`public/staff/account.html`, `account.js`, `/api/admin/account`, the owner, 21 Dec 2026: "they
+  can log in, set it all up quick, do what they need to do, see their hours, nice and slick"): anyone signed
+  in as themselves (+ menu, My account; the owners' code has none): their name, key and businesses, their
+  patch and home area as words (never the full postcode), the next fortnight's hours with Set my hours, and
+  where a business pays them through Stripe, Set up how you get paid (their own fresh link, back to My
+  account) and their own fees: owed, coming and paid with dates. Strict: the route reads the person from the
+  sign in only, never the request; it is the one route a surveyor reads money from (their own fees, so the
+  dispatcher's figures filter is skipped for it alone), never another's, the business's money or a
+  customer's price (`test/staff-self.test.js`). A work-level person's Today is always every business they
+  work for (BH's own Today, ?area=bh, sends them to it; `test/worker-today-e2e.test.js`).
 - Work level, everywhere (Ronnie and Ben, the owner's choice 6 Nov 2026):
   the surveyors' staff area (`public/staff/worker.js`, `lib/worker-view.js`).
   Today lists only their own jobs (surveyed by them or assigned to them),
@@ -861,7 +915,7 @@ checks the mechanical ones.
   days' notice, nothing after a buyer's deadline, surveyor never shown. The
   customer picks a day first (every day with a free time, in order), then
   sees every free on-the-hour start that day (`dayTimes`). Patches
-  (`lib/patches.js`): Tom covers London, Ben and Ronnie Kent (Bexley's DA
+  (`lib/patches.js`, set on each staff card, a list): Tom covers London, Ben and Ronnie Kent (Bexley's DA
   districts are London, Dartford's are Kent); a time goes to the patch
   surveyor first, then whoever else can reach it, else it is not offered.
   Brands do not matter. The day's limit is only hours, survey length and
@@ -1058,7 +1112,7 @@ checks the mechanical ones.
   day out elsewhere (busy, not near) after fresh days; the patch surveyor before
   anyone outside it (the owner's review, 18 Nov 2026: Tom 70 minutes away came
   first for West Malling); three times shown.
-- Home areas (`lib/homes.js`, area only, never a street): Ben and Ronnie
+- Home areas (on the staff card, `lib/staff.js` homeOf, area only, never a street): Ben and Ronnie
   West Malling, Tom Shooter's Hill. The first survey counts the drive from
   home and the last the drive back (up to two hours), shown on the day lane
   ; on an empty day the surveyor living nearer comes first.

@@ -92,7 +92,13 @@ test('a name already used is refused unless confirmed, and a non-admin cannot ad
   const again = await tool('add_person').run(scope, { name: ' ben ', businesses: ['roofing'] });
   assert.equal(again.status, 400);
   assert.match(again.data.error, /already somebody called Ben/);
-  assert.equal((await tool('add_person').run(scope, { name: 'ben', businesses: ['roofing'], confirm_duplicate: true })).status, 200);
+  /* Never two people on one key: a second Ben needs his own before he can sign in (the staff card, 21 Dec 2026). */
+  const shared = await tool('add_person').run(scope, { name: 'ben', businesses: ['roofing'], confirm_duplicate: true });
+  assert.equal(shared.status, 400);
+  assert.match(shared.data.error, /already answers to "ben"/);
+  const own = await tool('add_person').run(scope, { name: 'ben', businesses: ['roofing'], confirm_duplicate: true, key: 'benh' });
+  assert.equal(own.status, 200);
+  assert.equal(own.data.person.key, 'benh');
   const worker = await person('Wendy', 'wendy-1', ['roofing'], { level: 'manage' });
   const no = await tool('add_person').run(await scopeOf(worker), { name: 'Eve', businesses: ['roofing'] });
   assert.equal(no.status, 403);
