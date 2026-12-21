@@ -38,7 +38,7 @@ function fakeStripe() {
 async function bhSurvey({ surveyor = 'jake', card = [29500], bank = 0, fee = 400 } = {}) {
   const id = (await pool.query(`insert into jobs (site, status, customer_name, customer_postcode, survey_type, survey_price_pence, surveyor, surveyor_fee_pence, date_set, job_date, paid_at, lead_earner, partner_a, partner_b)
     values ('bh', 'completed', 'Kim Lee', 'BH8 9AA', 'full-house', 29500, $1, 13000, true, current_date - 1, now(), 'scott', 'tom', 'ben') returning id`, [surveyor])).rows[0].id;
-  for (const [i, pence] of card.entries()) await pool.query(`insert into job_payments (job_id, amount_pence, paid_on, label, external_ref, fee_pence) values ($1, $2, current_date, 'deposit', $3, $4)`, [id, pence, `pi_${id}${i}`, i === 0 ? fee : 0]);
+  for (const [i, pence] of card.entries()) await pool.query(`insert into job_payments (job_id, amount_pence, paid_on, label, external_ref, fee_pence) values ($1, $2, current_date, 'deposit', $3, $4)`, [id, pence, `stripe:pi_${id}${i}`, i === 0 ? fee : 0]);
   if (bank) await pool.query(`insert into job_payments (job_id, amount_pence, paid_on, label) values ($1, $2, current_date, 'balance')`, [id, bank]);
   return Number(id);
 }
@@ -119,4 +119,14 @@ test('the Payouts tab: owed, coming and paid by hand, marked paid once', async (
   v = await V.payoutsView('bh');
   assert.equal(v.owed, 0);
   assert.equal(v.people.find((p) => p.person === 'jake').lines[0].how, 'By hand');
+});
+
+test('the card payment and the hourly run arriving together pay once, with one alert', async () => {
+  BIZ.bh.payouts = 'surveyor';
+  const id = await bhSurvey({ card: [], bank: 29500 });
+  const s = fakeStripe();
+  await Promise.all([P.payOut(id, { api: s.api }), P.payOut(id, { api: s.api })]);
+  const rows = (await pool.query('select count(*)::int as n from payout_transfers where job_id = $1', [id])).rows[0];
+  assert.equal(rows.n, 1);
+  assert.equal(alerts.length, 1);
 });

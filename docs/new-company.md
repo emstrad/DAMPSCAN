@@ -37,6 +37,10 @@ checks fail on two sites sharing a sentence.
   `content/area-groups-<key>.js`.
 - Services (`content/services/<key>-*.js`), guides (`content/guides/<key>-*.js`), a seasonal page
   (`content/seasonal/<key>-*.js`). Copy BH's as a pattern and rewrite every sentence.
+- Its four list pages: a `<key>` entry in `content/hubs.js` (services, areas, guides) and `<key>.seasonal` in
+  `content/topic-hubs.js`. Without them /damp-survey, /services, /guides and /seasonal are not found.
+- In its registry entry: `region` (the postcode areas its form counts as ours and what it calls them),
+  `landline` (the form's example number) and, if it has one, `findingsGuide`.
 - A real logo in `public/assets/<key>-logo.svg` when there is one.
 
 ## 3. Set it up outside the code

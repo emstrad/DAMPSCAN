@@ -2386,6 +2386,9 @@ create table if not exists payout_transfers (
   status      text not null check (status in ('sent', 'by_hand', 'failed')),
   why         text
 );
+-- A survey's payout is claimed once, so the card payment and the hourly run never both pay it (lib/payouts.js).
+alter table jobs add column if not exists payout_claimed_at timestamptz;
+update jobs set payout_claimed_at = coalesce(payout_claimed_at, now()) where payout_claimed_at is null and exists (select 1 from payout_transfers t where t.job_id = jobs.id);
 -- A fee Stripe could not send, paid by hand and marked so on the Payouts tab (lib/payouts-view.js).
 alter table payout_transfers add column if not exists paid_at timestamptz;
 alter table payout_transfers add column if not exists paid_by text;

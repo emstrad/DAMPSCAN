@@ -40,7 +40,8 @@
 :root{--line:rgba(16,38,26,.13);--line-strong:rgba(16,38,26,.24);color-scheme:light;--navy:#f4f6f2;--navy-2:#e8ede5;--slate:#ffffff;--slate-2:#ffffff;
 --accent:#1d5a3a;--accent-hi:#2b7a50;--accent-soft:rgba(29,90,58,.12);--accent-ring:rgba(29,90,58,.38);--accent-rgb:29,90,58;
 --text:#10261a;--muted:#4a5d52;--muted-2:#5b6c62;--on-accent:#ffffff;--head-rgb:244,246,242;
---head-bg:rgba(244,246,242,.86);--head-solid:#e8ede5}
+--head-bg:rgba(244,246,242,.86);--head-solid:#e8ede5;
+--bg:#f4f6f2;--card:#ffffff;--card-2:#ffffff;--pick-bg:#1d5a3a;--pick-ink:#ffffff;}
 /* brand-kit:end */
 
 /* Visible only when focused, so a keyboard user is not made to tab the whole
@@ -344,7 +345,7 @@ html{scroll-padding-top:88px}
 
     <!-- Multi-step booking form: lead is captured on step 1 -->
 <!-- book-form:start, filled by scripts/build-pages.js -->
-    <div class="book-card" id="book">
+    <div class="book-card" id="book" data-prices='{"sizes":[{"key":"localised","name":"Localised","scope":"One or two rooms","damp":215,"timber":95,"from":false,"minutes":60,"info":"One issue affecting one or two rooms, with the relevant outside checks."},{"key":"full-house","name":"Full house","scope":"Up to three bedrooms","damp":295,"timber":150,"from":false,"minutes":120,"info":"An accessible standard home up to three bedrooms, inside and out. Best before a purchase."},{"key":"large-property","name":"Large property","scope":"Four to five bedrooms","damp":375,"timber":150,"from":true,"minutes":150,"info":"Larger houses take longer to inspect properly. The exact fee is confirmed in writing before we come."},{"key":"premium","name":"Very large or period","scope":"Six or more bedrooms, extended, listed or period","damp":450,"timber":150,"from":true,"minutes":180,"info":"Where the building itself is the complication: several build eras, cellars, extensions. Quoted before we come."}],"services":{"damp":{"name":"Damp survey","info":"Readings, inspection and photographs to find the cause, with a written report and recommendations the next day."},"timber":{"name":"Damp and timber survey","info":"The damp survey plus accessible timbers checked for decay, fungal growth and wood-boring insects, with timber moisture readings."}},"extras":[{"key":"timber-localised","name":"Localised timber assessment","scope":"Accessible timbers, one or two rooms","alone":160,"withSurvey":95,"addable":false,"info":"Accessible timbers checked for decay, fungal growth and woodworm, with a timber report."},{"key":"timber-full","name":"Full-house timber assessment","scope":"An accessible standard home","alone":250,"withSurvey":150,"addable":false,"info":"The whole accessible home checked for timber decay and woodworm, with a timber report."},{"key":"invasive","name":"Targeted invasive investigation","scope":"One straightforward area","alone":145,"withSurvey":85,"from":true,"addable":true,"info":"Where normal access is not enough: a small opening, agreed with you before we start.","when":"Plaster or boarding hides the wall, or earlier damp work needs checking behind it. Only done if the surveyor agrees it is needed."},{"key":"camera","name":"Underfloor camera check","scope":"One area, up to two straightforward access points","alone":145,"withSurvey":85,"addable":true,"info":"A camera under suspended timber floors to see the joists and ventilation without lifting boards.","when":"Wooden floors downstairs that feel soft, bounce or smell musty."},{"key":"cavity","name":"Low-level cavity bridging check","scope":"One wall section up to 6 m, up to three points","alone":160,"withSurvey":95,"addable":true,"info":"Checks for rubble or mortar in the bottom of a cavity wall bridging damp across.","when":"Damp low down on a ground floor wall in a house with cavity walls."},{"key":"drone","name":"Drone roof check","scope":"Roof, chimneys, flashings, valleys and gutters from the air","alone":null,"withSurvey":149,"addable":true,"info":"Close-up photos and video of everything high up that lets water in, without ladders or scaffolding. Not charged if we cannot fly on the day.","when":"Damp on an upper floor, a ceiling or a chimney breast, or you are buying and cannot see the roof."}]}' data-areas="BH DT" data-region="Bournemouth, Poole and Dorset">
       <div class="book-body">
       <div class="book-head">
           <h2>Book your survey</h2>
@@ -409,7 +410,7 @@ html{scroll-padding-top:88px}
               <div class="form-row">
                 <label for="f-agent-phone">Agent's phone</label>
                 <input id="f-agent-phone" type="tel" inputmode="tel" autocomplete="off" maxlength="16" />
-                <span class="err">Please enter a UK number, 11 digits, e.g. 01732 123456.</span>
+                <span class="err">Please enter a UK number, 11 digits, e.g. 01202 123456.</span>
               </div>
             </div>
             <div class="fnav">
@@ -451,7 +452,7 @@ html{scroll-padding-top:88px}
   </div>
 </section>
 
-<!-- ============================= WHY DAMPSCAN ============================= -->
+<!-- ================================ WHY US ================================ -->
 <section id="why" class="reveal" aria-labelledby="why-heading" data-screen-label="Why BH Damp Survey">
   <div class="container">
     <div class="section-head">
@@ -849,7 +850,6 @@ html{scroll-padding-top:88px}
     <div class="footer-bar">
       <span>© 2026 BH Damp Survey, a trading name of Damp Surveying Limited. Registered in England and Wales, company number 17574155.</span>
       <span>Website by <a href="https://claimyour.website" target="_blank" rel="noopener">VERTISE Studios</a></span>
-      <a class="staff-login" href="/staff">Staff login</a>
       <span>Damp, mould &amp; timber surveys · Bournemouth, Poole &amp; Dorset</span>
     </div>
   </div>
@@ -871,21 +871,21 @@ html{scroll-padding-top:88px}
 /* Per site values for the shared scripts below. A static page cannot read
    environment variables, so changing one of these needs a commit. */
 window.DS_CONFIG = {
-  sessionKey: 'dampscan-session',
-  attrKey: 'dampscan-attr',
+  sessionKey: 's3-session',
+  attrKey: 's3-attr',
   notify: '',
   subjectPrefix: '',
-  dataLayerEvent: 'dampscan'
+  dataLayerEvent: 's3'
 };
 </script>
-<link rel="stylesheet" href="/assets/bf.css?v=4f4c7153" />
+<link rel="stylesheet" href="/assets/bf.css?v=b21b4cf9" />
 <script src="/assets/visit.js?v=3bb6cc54"></script>
 <script src="/assets/partial.js?v=98b6b5bc"></script>
 <script src="/assets/bf-need.js?v=74e04a07"></script>
 <script src="/assets/bf-done.js?v=5e8d3765"></script>
 <script src="/assets/bf-when.js?v=f773bf20"></script>
-<script src="/assets/bf-live.js?v=9e84c5b0"></script>
-<script src="/assets/bf.js?v=98f255a1"></script>
+<script src="/assets/bf-live.js?v=00e52a93"></script>
+<script src="/assets/bf.js?v=1d01f893"></script>
 <script>
 
 /* =========================================================================
@@ -1004,7 +1004,7 @@ window.DS_CONFIG = {
 /* ---------- Privacy-first cookie notice (no tracking cookies set) ---------- */
 (function cookieNotice(){
   const el = document.getElementById('cookie');
-  const KEY = 'dampscan-privacy-ack';
+  const KEY = 's3-privacy-ack';
   let acked = null;
   try { acked = localStorage.getItem(KEY); } catch (e) {}
   if (!acked) setTimeout(() => el.classList.add('is-open'), 1400);

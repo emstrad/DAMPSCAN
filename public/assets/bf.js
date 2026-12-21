@@ -13,6 +13,8 @@
   var d = { issues: [], where: [], why: '', scope: '', beds: '', agent: null, pick: null, when: null, previous: false, notes: '', files: [] };
   var prices = null, stage = null, body = null, step = 1, backBtn = null;
   var card = $('book');
+  /* The price list comes with the page (scripts/book-form-damp.js), so step 2 never waits for it. */
+  try { prices = JSON.parse(card.getAttribute('data-prices') || 'null'); } catch (e) { prices = null; }
   var me = document.currentScript || {}, mode = (me.dataset && me.dataset.mode) || 'live';
   var api = global.BFAPI[mode === 'trial' ? 'trial' : 'live'];
   if (!card || !$('ht-next')) return;
@@ -44,13 +46,12 @@
   telIn.addEventListener('blur', function () { var n = telIn.value.replace(/[\s()-]/g, '').replace(/^\+44/, '0'); telNote.hidden = !phoneOk(n) || /^07/.test(n); telNote.textContent = 'A mobile is best: we text you a link to your survey page.'; });
   document.querySelectorAll('input[name="Access"]').forEach(function (r) { r.addEventListener('change', function () { $('f-agent-fields').hidden = !$('f-agent-on').checked; }); });
   /* The postcode tidied as they leave the box (me196ab becomes ME19 6AB), checked
-     against postcodes.io, and a soft word when it is outside the South East
-     (the owner, 16 Nov 2026: "anywhere in the southeast is okay for us"). */
+     against postcodes.io, and a soft word when it is outside the brand's own region. */
   var tidyPc = function (v) { var t = String(v || '').toUpperCase().replace(/\s+/g, ''); return t.length > 4 ? t.slice(0, -3) + ' ' + t.slice(-3) : t; };
-  /* London, Kent, Essex, Herts, Beds, Bucks, Berks, Oxon, Surrey, Sussex and Hampshire by postcode area. */
-  var SOUTH_EAST = ['E', 'EC', 'N', 'NW', 'SE', 'SW', 'W', 'WC', 'BR', 'CR', 'DA', 'EN', 'HA', 'IG', 'KT', 'RM', 'SM', 'TW', 'UB', 'WD',
-    'ME', 'TN', 'CT', 'CM', 'CO', 'SS', 'AL', 'SG', 'HP', 'LU', 'MK', 'SL', 'RG', 'OX', 'GU', 'RH', 'BN', 'PO', 'SO', 'SP'];
-  function ours(pc) { var m = /^([A-Z]{1,2})(\d{1,2})/.exec(pc.replace(/\s+/g, '')); if (!m) return true; return SOUTH_EAST.indexOf(m[1]) !== -1; }
+  /* The postcode areas this brand works in and what it calls them, from the page (lib/survey-brands.js region):
+     the South East for ATi and DampScan, Bournemouth, Poole and Dorset for BH. */
+  var AREAS = (card.getAttribute('data-areas') || '').split(' ').filter(Boolean), REGION = card.getAttribute('data-region') || 'our area';
+  function ours(pc) { var m = /^([A-Z]{1,2})(\d{1,2})/.exec(pc.replace(/\s+/g, '')); if (!m || !AREAS.length) return true; return AREAS.indexOf(m[1]) !== -1; }
   var pcIn = $('f-postcode'), pcRow = pcIn.closest('.form-row'), pcErr = pcRow.querySelector('.err'), pcNote = el('p', 'ht-pc-note'), pcBad = null;
   pcNote.hidden = true; pcRow.appendChild(pcNote);
   pcIn.addEventListener('blur', function () {
@@ -62,7 +63,7 @@
       if (!r.ok) return;
       pcBad = null; pcErr.textContent = 'Please enter the postcode.'; mark(pcIn, false);
       pcNote.hidden = ours(v);
-      if (!ours(v)) { pcNote.textContent = 'That\'s outside the South East, where we usually work. Carry on and we\'ll confirm we can reach you.'; }
+      if (!ours(v)) { pcNote.textContent = 'That\'s outside ' + REGION + ', where we usually work. Carry on and we\'ll confirm we can reach you.'; }
     }).catch(function () {});
   });
   function mark(input, bad, row) { input.setAttribute('aria-invalid', String(bad)); (row || input.closest('.form-row')).classList.toggle('has-err', bad); return bad; }
@@ -187,21 +188,27 @@
     jump(); setTimeout(jump, 350);
   }
 
-  /* The enquiry goes the moment they choose a time (or, for an agent or outside our area, straight to done). */
+  /* The enquiry goes the moment they choose a time (or, for an agent or outside our area, straight to done).
+     The next step opens at once (the owner, 20 Dec 2026: "it can be instant"): the enquiry, its alerts and
+     its email finish behind it, and the times wait for it, never the customer. Refused, they are brought
+     back here with why. */
   var sending = false;
-  function submit(btn) {
-    if (sending) return; sending = true; var said = btn ? btn.textContent : ''; if (btn) { btn.disabled = true; btn.textContent = 'One moment...'; }
-    api.submit(d).then(function (r) {
+  function submit() {
+    if (sending) return; sending = true;
+    /* Not sure of the survey still goes on to the times (the owner, 21 Nov 2026); only an agent's buyer or outside our area skips them. */
+    var next = d.agent || d.outside ? 4 : 3;
+    var sent = api.submit(d);
+    go(next);
+    sent.then(function (r) {
       sending = false;
-      /* Not sure of the survey still goes on to the times (the owner, 21 Nov 2026); only an agent's buyer or outside our area skips them. */
-      if (r.ok) { go(d.agent || d.outside ? 4 : 3); return; }
-      if (btn) { btn.disabled = false; btn.textContent = said; }
+      if (r.ok) return;
+      if (step !== 2) go(2);
       /* Only a detail the first card shows sends them back there, marked; anything else is said here,
          so nobody is sent round in a loop with nothing to fix (17 Nov 2026). */
       var f = { firstName: 'f-name', email: 'f-email', postcode: 'f-postcode', phone: 'f-phone' }, keys = Object.keys(r.errors || {});
       if (keys.length && keys.every(function (k) { return f[k]; })) { close(); keys.forEach(function (k) { mark($(f[k]), true); }); return; }
       var say = keys.length ? r.errors[keys[0]] : 'That didn\'t send. Please try again, or call us.';
-      if (btn && btn.parentNode) { var old = btn.parentNode.querySelector('.ht-senderr'); if (old) old.remove(); var p = el('p', 'ht-sub ht-senderr', say); p.setAttribute('role', 'alert'); btn.parentNode.insertBefore(p, btn.nextSibling); }
+      if (body) { var old = body.querySelector('.ht-senderr'); if (old) old.remove(); var p = el('p', 'ht-sub ht-senderr', say); p.setAttribute('role', 'alert'); body.insertBefore(p, body.firstChild); }
       else global.alert(say);
     });
   }

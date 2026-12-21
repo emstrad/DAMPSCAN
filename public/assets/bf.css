@@ -84,7 +84,7 @@
   border: 1.5px solid var(--accent); color: var(--accent); transition: background .2s ease-out, color .2s ease-out; }
 .ht-num.is-done { background: var(--accent); color: var(--on-accent, #06121f); }
 .ht-opt-note { font-size: 12.5px; color: var(--muted); }
-.ht-num.is-now { background: #fff; border-color: #fff; color: var(--brand-card, #17325a); }
+.ht-num.is-now { background: var(--pick-bg, #fff); border-color: var(--pick-bg, #fff); color: var(--pick-ink, var(--brand-card, #17325a)); }
 /* 2 as one price grid: the size down the side, damp or damp and timber across, every price at once. */
 .ht-grid { margin-top: 14px; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: stretch; }
 .ht-grid-col, .ht-grid-row { position: relative; display: flex; align-items: center; gap: 4px; min-width: 0; }
@@ -98,7 +98,8 @@
 .ht-cell b { font-size: 17px; }
 .ht-cell small { font-size: 11.5px; color: var(--muted); }
 .ht-cell:hover { border-color: var(--accent); }
-.ht-cell[aria-pressed="true"] { background: #fff; border-color: #fff; color: var(--brand-card, #17325a); }
+/* A pick is white on the dark and navy cards, the brand's own colour on a light page (--pick-bg, scripts/brand-kit.js). */
+.ht-cell[aria-pressed="true"] { background: var(--pick-bg, #fff); border-color: var(--pick-bg, #fff); color: var(--pick-ink, var(--brand-card, #17325a)); }
 .ht-cell[aria-pressed="true"] small { color: inherit; }
 .ht-cell .ht-rec--edge { left: 50%; right: auto; transform: translateX(-50%); white-space: nowrap; }
 /* A small (i) that still has a 44px tap: in a column heading, beside a size, in an add-on's corner. */
@@ -133,7 +134,7 @@
 .ht-pop.is-brand { color: #fff; border-color: rgba(255,255,255,.3); }
 .ht-pop.is-brand p { color: #cfdbee; }
 .ht-booking .action-bar { display: none !important; }
-.ht-pane--need .ht-total { position: sticky; bottom: 0; z-index: 3; background: var(--card-2, var(--card, #10233f)); margin-bottom: -4px; padding-bottom: 12px; }
+.ht-pane--need .ht-total { position: sticky; bottom: 0; z-index: 3; background: var(--card-2, var(--card, #10233f)); margin-bottom: -4px; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
 
 /* Step 3 and 4, and the end. */
 .ht-week { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 10px; }
@@ -279,7 +280,9 @@ a.ht-paybtn b { font-size: 17px; }
 .ht-top .dots span:not(.step-label) { flex: 1 1 0; min-width: 18px; }
 .ht-top .dots .step-label { order: -1; flex-basis: 100%; margin: 0; text-align: center; }
 /* Step 3's foot is step 2's bar: the same place, the same button size. */
-.ht-pane--c .ht-bar { position: sticky; bottom: 0; z-index: 3; background: var(--card-2, var(--card, #10233f)); margin-bottom: -4px; padding-bottom: 12px; text-align: left; }
+.ht-pane--c .ht-bar { position: sticky; bottom: 0; z-index: 3; background: var(--card-2, var(--card, #10233f)); margin-bottom: -4px; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); text-align: left; }
+/* The cookie note never sits over the card's foot while booking. */
+body.ht-booking .cookie { display: none; }
 .ht-stage.is-brand .ht-bar { background: var(--brand-card, #17325a); }
 .ht-bar .ht-callme { min-width: 0; }
 .ht-finding { animation: ht-pulse 1.2s ease-in-out infinite; }

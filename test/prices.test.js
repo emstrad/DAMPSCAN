@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import { SIZES, EXTRAS } from '../content/prices.js';
+import { BUILD_KEYS } from '../lib/survey-brands.js';
 
 const at = (k) => SIZES.find((x) => x.key === k);
 const extra = (k) => EXTRAS.find((x) => x.key === k);
@@ -17,7 +18,7 @@ test('the September price list, by size', () => {
 });
 
 test('the prices pages and the Lab quiz show the same figures', async () => {
-  for (const site of ['ati', 'dampscan']) {
+  for (const site of BUILD_KEYS) {
     const html = await readFile(new URL(`../public/pricing/${site}.html`, import.meta.url), 'utf8');
     for (const x of SIZES) assert.ok(html.includes(`£${x.damp}`) && html.includes(`£${x.damp + x.timber}`), `${site}: ${x.key}`);
     for (const x of EXTRAS.filter((e) => e.addable)) assert.ok(html.includes(`£${x.withSurvey}`), `${site}: ${x.key}`);

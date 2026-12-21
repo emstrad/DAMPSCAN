@@ -21,6 +21,8 @@ const START = '/* brand-kit:start (scripts/brand-kit.js writes this from lib/sur
 const END = '/* brand-kit:end */';
 const rgba = (p, a) => `rgba(${p.accentRgb},${a})`;
 /* Lines, shadows and warnings for a light page (ATi's look) or a dark one (DampScan's). */
+/* The booking form's picked box: white on a dark page, the brand's own colour on a light one (public/assets/bf.css). */
+const pick = (p) => (p.light ? `--pick-bg:${p.accent};--pick-ink:${p.onAccent};` : '');
 const tone = (p) => (p.light
   ? { line: `rgba(${p.ink},.13)`, strong: `rgba(${p.ink},.24)`, shadow: `rgba(${p.ink},.28)`, warn: '#a3341a', warnSoft: 'rgba(163,52,26,.07)', scheme: 'light' }
   : { line: 'rgba(255,255,255,.08)', strong: 'rgba(255,255,255,.15)', shadow: 'rgba(0,0,0,.85)', warn: '#f0a08b', warnSoft: 'rgba(232,131,107,.06)', scheme: 'dark' });
@@ -37,6 +39,7 @@ function siteCss(site) {
   --card-2:${p.card2};--card-shadow:${t.shadow};
   --warn:${t.warn};--warn-soft:${t.warnSoft};
   --head-bg:rgba(${p.headRgb},${p.light ? '.9' : '.88'});--head-solid:${p.bg};
+  ${pick(p)}
 }`;
 }
 
@@ -86,7 +89,8 @@ function homeCss(site) {
   return `:root{--line:${t.line};--line-strong:${t.strong};color-scheme:${t.scheme};--navy:${p.bg};--navy-2:${p.bg2};--slate:${p.card};--slate-2:${p.raised || p.card};
 --accent:${p.accent};--accent-hi:${p.accentHi};--accent-soft:${rgba(p, '.12')};--accent-ring:${rgba(p, '.38')};--accent-rgb:${p.accentRgb};
 --text:${p.text};--muted:${p.muted};--muted-2:${p.muted2};--on-accent:${p.onAccent};--head-rgb:${p.headRgb};
---head-bg:rgba(${p.headRgb},.86);--head-solid:${p.bg2}}`;
+--head-bg:rgba(${p.headRgb},.86);--head-solid:${p.bg2};
+--bg:${p.bg};--card:${p.card};--card-2:${p.card2};${pick(p)}}`;
 }
 
 const FILES = {
