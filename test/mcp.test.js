@@ -179,7 +179,7 @@ test('every read works for the owners\' code, which sees all four businesses', a
   const tools = (await rpc(t.access_token, 'tools/list')).json().result.tools.filter((x) => x.annotations.readOnlyHint);
   for (const x of tools) {
     const r = await tool(t.access_token, x.name, args[x.name] || {});
-    const expectedMissing = ['get_job', 'job_photos', 'get_message', 'get_google_post', 'get_invoice_link', 'get_report_draft', 'draft_message', 'links_for', 'get_report_file', 'customer_page', 'survey_split', 'agent_portal_link', 'agent_quick_book_link', 'customer_report_pages', 'free_slots', 'read_report', 'staff_card'].includes(x.name);
+    const expectedMissing = ['get_job', 'job_photos', 'get_message', 'get_google_post', 'get_invoice_link', 'get_report_draft', 'draft_message', 'links_for', 'get_report_file', 'customer_page', 'survey_split', 'agent_portal_link', 'agent_quick_book_link', 'customer_report_pages', 'free_slots', 'read_report', 'staff_card', 'email_html'].includes(x.name);
     assert.equal(r.isError, expectedMissing, `${x.name}: ${r.content[0].text.slice(0, 160)}`);
   }
   assert.deepEqual((await tool(t.access_token, 'whoami')).structuredContent.businesses.map((b) => b.slug).sort(), [...SITE_KEYS].sort());
