@@ -2538,3 +2538,10 @@ create table if not exists outreach_events (
   by_name    text
 );
 create index if not exists outreach_events_email_idx on outreach_events (email, at desc);
+create table if not exists outreach_domains (
+  domain   text primary key,
+  at       timestamptz not null default now(),
+  by_name  text
+);
+-- Each assistant's own name (Scott's Dot, Tom's Dot), set by name_me, so two on one login are told apart.
+alter table mcp_clients add column if not exists agent_name text;

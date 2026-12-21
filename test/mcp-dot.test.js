@@ -51,8 +51,9 @@ test('the manual is read through the connector: contents with a version, then an
   assert.match(part.text, /^## Reports/);
   assert.equal((await call(me, 'dot_manual', { section: 'nothing-like-this' })).isError, true);
   const names = new Set(TOOLS.map((t) => t.name));
-  const named = [...MANUAL.matchAll(/`([a-z]+_[a-z_]+)`/g)].map((m) => m[1]).filter((n) => !/^(sms|bh|lead|pencil|survey_choice|report_ready|new_company)/.test(n) && !n.includes('_at'));
-  const missing = [...new Set(named)].filter((n) => !names.has(n) && !['report_ready_by', 'lead_id', 'force'].includes(n));
+  const live = MANUAL.replace(/## The world-class build list[\s\S]*?(?=\n## )/, '');
+  const named = [...live.matchAll(/`([a-z]+_[a-z_]+)`/g)].map((m) => m[1]).filter((n) => !/^(sms|bh|lead|pencil|survey_choice|report_ready|new_company)/.test(n) && !n.includes('_at'));
+  const missing = [...new Set(named)].filter((n) => !names.has(n) && !['report_ready_by', 'lead_id', 'force', 'opted_out', 'whole_firm'].includes(n));
   assert.deepEqual(missing, [], 'every tool the manual names exists');
 });
 

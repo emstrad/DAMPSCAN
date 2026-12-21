@@ -1526,6 +1526,21 @@ checks the mechanical ones.
   money). A surveyor reads only documents marked for everyone; the plans with money in them are owners only.
   The manual's Monday learning loop compares where we are with the plan, marks progress, writes house rules
   with evidence and asks for what is missing (`test/mcp-brain-docs.test.js`).
+- Dot is the third partner, in auto mode, with its own judgement (the owner, 21 Dec 2026: "its main goal is to
+  work from all angles to make it the best possible business"): the plans and this connector's figures are
+  references, Dot changes the plan when the evidence says so, learns every day (the owner: "every day instead of
+  every week"; a deeper review on Mondays), does outreach from each brand's own mailbox through its own ChatGPT
+  email connectors (no sending from this server), and runs the surveyor side: recruiting, vetting, sending the
+  standard partner agreement and quality. Money, buying firms, contracts and legal matters stay with the owners.
+  Two assistants on one login are two (`scopeFromToken` adds the ChatGPT client: agentKey, and agentName from
+  `name_me`), so the brain marks what each has read and the board says who acted.
+- The team space (`lib/mcp/team-space-tools.js`, the owner, 21 Dec 2026: "me, Tom, Dot, and you into an
+  interconnected space"), owners only: one board for Scott, Tom, each Dot and Claude Code (`board_post`,
+  `board_read`, `board_update`; a claim holds 24 hours), and the outreach record every Dot and mailbox shares
+  (`outreach_check` before any outreach email, `outreach_record` after; outreach_contacts, outreach_events,
+  outreach_domains): an opt-out is for good, a whole firm's by its domain (never free mail), our own customers
+  never get a sales email, and a send to an opted-out address is refused (`test/mcp-team-space.test.js`). The
+  world-class build list W1 to W18 in `docs/dot/manual.md` is what comes next.
 - "Strictly ChatGPT, no extra parts on the site" for assistant features.
 - Tools take the customer's words (name and/or postcode), never job numbers.
   The version hash follows the tool list; tell the owner to refresh the
