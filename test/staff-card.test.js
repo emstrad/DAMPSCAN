@@ -218,3 +218,35 @@ test('every patch in the registry is offered by name, so a new company\'s appear
   for (const s of SURVEY_SITES) assert.ok(keys.includes(SURVEY_BRANDS[s].patch), s);
   assert.deepEqual(S.allPatches().slice(0, 3).map((p) => p.name), ['Kent', 'London', 'Bournemouth']);
 });
+
+test('the review: no taking another surveyor\'s key, managers never lock each other out, a reset ends the assistant too', async () => {
+  const tom = await person('Tom', 'tom-0009', ['ati-london', 'dampscan'], { level: 'manage' });
+  const ben = await person('Ben', 'ben-00009', ['ati-london', 'dampscan'], { level: 'manage' });
+  await pool.query(`insert into jobs (site, status, surveyor, job_date, job_time, date_set, customer_name, customer_postcode, tax_bp, lead_bp, lead_earner, partner_a, partner_b)
+    values ('dampscan', 'booked', 'ronnie', $1, '10:00', true, 'Kim Lee', 'ME19 4AA', 0, 0, '', '', '')`, [D]);
+  const r = await hired('Eve Rogue', '07700900555', 'eve@example.com');
+  assert.equal((await team(tom, { op: 'login', recruitId: r, key: 'ronnie' })).statusCode, 403, 'a manager never chooses a key');
+  const r2 = await hired('Ronnie Rogue', '07700900556', 'rr@example.com');
+  const r3 = await hired('Scott Other', '07700900557', 'so@example.com');
+  assert.match((await team(owners, { op: 'login', recruitId: r2 })).json().error, /already "ronnie"/, 'a key on the diary is taken');
+  assert.match((await team(owners, { op: 'login', recruitId: r3 })).json().error, /already "scott"/, 'so is Scott\'s, with no row');
+  for (const op of [{ op: 'access', grants: { dampscan: 'work' } }, { op: 'reset' }, { op: 'off', force: true }]) {
+    assert.equal((await team(tom, { ...op, id: ben.id })).statusCode, 403, `${op.op}: another manager is the owners' to change`);
+  }
+  await pool.query(`insert into mcp_clients (id, redirect_uris) values ('c1', '{}') on conflict do nothing`);
+  await pool.query(`insert into mcp_tokens (token_hash, kind, client_id, person_id, expires_at) values ('h1', 'access', 'c1', $1, now() + interval '1 day')`, [ben.id]);
+  await team(owners, { op: 'reset', id: ben.id });
+  assert.ok((await pool.query(`select revoked_at from mcp_tokens where token_hash = 'h1'`)).rows[0].revoked_at, 'the connector stops too');
+});
+
+test('the review: a turned-off surveyor\'s past survey can still be edited; the day lane never carries a home\'s coordinates', async () => {
+  const ben = await person('Ben', 'ben-00010', ['dampscan']);
+  const { rows } = await pool.query(`insert into jobs (site, status, surveyor, job_date, job_time, date_set, customer_name, customer_postcode, tax_bp, lead_bp, lead_earner, partner_a, partner_b)
+    values ('dampscan', 'completed', 'ben', $1::date - 20, '10:00', true, 'Kim Lee', 'ME19 4AA', 0, 0, '', '', '') returning id`, [D]);
+  await team(owners, { op: 'off', id: ben.id, force: true });
+  S.forgetStaff();
+  const edit = await api(owners, 'POST', '/api/admin/jobs', { id: Number(rows[0].id), site: 'dampscan', surveyor: 'ben', customerName: 'Kim Lee', price: 215 });
+  assert.notEqual(edit.statusCode === 400 && /Choose who surveyed/.test(edit.body), true, 'not refused for the surveyor');
+  const src = await readFile(new URL('../lib/dispatch.js', import.meta.url), 'utf8');
+  assert.ok(!/home: home \? \{[^}]*lat:/.test(src), 'the lane gives the area and drives only');
+});

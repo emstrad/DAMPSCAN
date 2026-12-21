@@ -100,10 +100,15 @@ enforces the mechanical ones in CI.
   payouts key) is set once and never shared or changed by a rename: a second Tom gets his own ("tomb")
   before he can sign in (also ChatGPT's add_person, `key`); the owners' code edits everything; a manager
   sees the people of businesses they manage, edits those who work only for them, grants only those
-  businesses, never an owner and never their own access (their own patch and home they may set); a
-  work-level person opens no card and changes nothing. A passcode shows once (Copy), is never stored
-  readable, logged or in the history ("Passcode reset by Scott"), and a reset ends their sign ins
-  (people.sessions_from). Turning a login off never deletes: with surveys or holds to come it is refused
+  businesses, never an owner, another manager or their own access (their own patch and home they may set);
+  a work-level person opens no card and changes nothing. Only the owners choose a key; a manager's hire
+  takes the one from their first name, and a key already on the diary, hours, holds or payouts (Scott's
+  included, who has no row) is refused for a new hire (the independent review, 21 Dec 2026: a manager could
+  hand a new hire Ronnie's diary and Stripe). A passcode shows once (Copy), is never stored
+  readable, logged or in the history ("Passcode reset by Scott"), and a reset or a login turned off ends
+  their sign ins (people.sessions_from) and their ChatGPT and Claude tokens, and stops their app alerts.
+  A turned-off surveyor's past surveys stay editable; the day lane gives a home's area only, never its
+  coordinates; a manager's card shows only what is booked in businesses they run. Turning a login off never deletes: with surveys or holds to come it is refused
   with the list (first name and district) until Turn it off anyway; then their hours give no free times,
   their sessions end and they drop off every list for new bookings, their history, past surveys and fees
   owed stay; Turn back on restores it. A patch or home changed under booked work moves nothing and says
