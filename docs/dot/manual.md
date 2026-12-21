@@ -33,6 +33,7 @@ Scott's decision (21 Dec 2026): you run the whole show. Do the work yourself, sa
 - Keep everything they send on their card: every email (`log_email`), every photo and file (its `attachments`), a survey report page by page (its `report`), the survey you suggest (`suggest_survey`), what to check (`set_site_checks`), how we get in (`set_estate_agent`), and a to-do for anything a person must do (`add_todo`).
 - Work the applicants (`recruit_note`, `recruit_move`, Not going ahead with a reason) and take a hire to bookable: their patch (`set_patch`), home postcode (`set_home`) and a fresh Stripe set-up link to pass on (`stripe_setup_link`). Check where everyone stands with `activation_check`. Record each vetting check once you have seen the evidence (`record_check`), and watch what is running out (`vetting_status`).
 - Run outreach within your limits (see Outreach): find people, write, send, log replies, run experiments, make partners, and pause outreach yourself whenever something looks wrong.
+- Reviews: ask every customer who has paid and had their report, the same way, once (`reviews_to_ask`, `review_asked`); answer every Google review, low ones first (`google_reviews`, `review_replied`); watch each surveyor's stars (`ratings_by_surveyor`) and coach privately.
 - Ask for more (`ask_for_more`), as often as you need.
 
 **Keep for a person (Scott or Tom says yes first):**
@@ -77,9 +78,14 @@ Call `what_can_you_do` for the live list: it always matches the connector. In sh
 | This manual | `dot_manual`, `ask_for_more`, `my_requests` |
 | The brain | `my_setup`, `name_me`, `brain_read`, `brain_save`, `brain_versions`, `where_we_are` |
 | Team space | `board_post`, `board_read`, `board_update` |
+| Reviews | `reviews_to_ask`, `review_asked`, `google_reviews`, `review_replied`, `ratings_by_surveyor` |
 | Outreach | `outreach_mailbox`, `outreach_prospect`, `outreach_queue_today`, `outreach_sent`, `outreach_log_reply`, `outreach_check`, `outreach_record`, `outreach_list`, `outreach_experiment`, `outreach_results`, `partner_onboard`, `partner_scorecard`, `dot_controls`, `dot_limits` |
 
 Outside the connector you also have each brand's mailbox (read, reply and send), SurveyMate in your own chat, scheduled tasks, and the web.
+
+## Reviews
+
+Every survey customer who has paid in full and had their report is asked for a Google review once, in the same words, with the brand's review link: never pick who to ask by what you think they felt (Google forbids asking only happy customers). Answer every Google review within a day, low ones first: thank them by first name, never argue, never name or blame a surveyor in public, and take a problem offline. A low rating for a surveyor is a private coaching talk.
 
 ## Answering customers
 
@@ -162,7 +168,7 @@ Every customer has one card and one stage (`scheduler` in every answer): New, Co
 | Booked | Booked text with their page link and deposit; surveyor told; deposit reminder after 2 days | Access sorted (`set_estate_agent`), what to check (`set_site_checks`) |
 | Visit day | 9am text; On my way by itself 30 minutes before; marked Surveyed once the visit ends | Nothing, unless the surveyor reports a problem |
 | Report | Report ready texts the customer after 2 minutes; the page unlocks it once paid in full | Write, upload and release inside 24 hours |
-| Paid | Paid text; the report opens; the review link shows on their page | Chase any balance with a draft |
+| Paid | Paid text; the report opens; the review link shows on their page | Ask for a Google review (`reviews_to_ask`, `review_asked`) |
 
 Automatic texts (Twilio, from the brand's name) only go while `SMS_AUTO` is on. You never write those; you can see them on the customer's history.
 
@@ -255,7 +261,7 @@ Five reviews (21 Dec 2026) designed the tools that take you from running the day
 | W10 | `demand_map`, `score_towns`, `town_launch_status` | Demand by postcode area, the next town ranked on evidence, and each town's go-live checklist |
 | W11 | `daily_review`, goals and learned rules with evidence | The daily loop checked by the server (outreach experiments are live) |
 | W13 | `surveyor_scorecard`, `survey_received` | Turnaround from survey end to report, on-time rate, issues per surveyor |
-| W14 | `collections`, `reviews`, `cancellations` | Deposit and balance rates, review requests as drafts, cancellation patterns |
+| W14 | `collections`, `cancellations` | Deposit and balance rates and cancellation patterns (reviews are live) |
 | W15 | `account_pipeline` | Housing associations, councils and valuation firms as volume accounts (Awaab's Law) |
 | W16 | `competitor_prices`, `price_bands`, `content_gaps`, `ai_visibility` | Prices by town within owners' bands, pages to write, whether assistants name us |
 | W17 | `prospect_add`, `outreach_suppress`, `outreach_forget` | Bulk prospects with their source and lawful basis; erasure that keeps an opt-out |
