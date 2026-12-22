@@ -113,3 +113,18 @@ test('the brand\'s own HTML email: its name and colours, the words escaped, neve
   assert.match(brandedEmail({ site: 'dampscan', words: 'Hi' }).html, /#0c1a2b/);
   assert.match(brandedEmail({ site: 'nope', words: 'x' }).error, /brand/);
 });
+
+test('a voicemail from a stranger is a card in New to ring back today, with no postcode; the same number again is one card', async () => {
+  const me = await owners();
+  const r = await call(me, 'add_enquiry', { site: 'bh', name: 'Caller 0222', phone: '07700 900222', how: 'voicemail', said: 'Damp in the hall, please ring.' });
+  assert.equal(r.isError, false, JSON.stringify(r.structuredContent));
+  const row = async () => (await pool.query(`select sched_stage, next_contact_on = (now() at time zone 'Europe/London')::date as today, next_contact_why, sched_log from leads`)).rows;
+  const [a] = await row();
+  assert.deepEqual([a.sched_stage, a.today, a.next_contact_why], ['new', true, 'Ring them back']);
+  assert.match(a.sched_log[0].note, /nobody answered, and left a voicemail: Damp in the hall/);
+  await call(me, 'add_enquiry', { site: 'bh', name: 'Caller 0222', phone: '+447700900222', how: 'voicemail', said: 'Me again.' });
+  const all = await row();
+  assert.equal(all.length, 1);
+  assert.match(all[0].sched_log.at(-1).note, /rang again, nobody answered: Me again/);
+  assert.equal((await call(me, 'add_enquiry', { site: 'bh', name: 'Al', phone: '07700900333', how: 'call' })).isError, true, 'a call we answered still wants the postcode');
+});

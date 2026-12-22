@@ -27,10 +27,12 @@ mock.module('../lib/db.js', {
 
 const { callTool } = await import('../lib/routes/admin/mcp.js');
 const { scopeFor } = await import('../lib/access.js');
+const { setControls } = await import('../lib/dot-controls.js');
 const SCHEMA = await readFile(new URL('../db/schema.sql', import.meta.url), 'utf8');
 const owners = async () => ({ ...(await scopeFor({ person: false, name: 'Owners' })), viaAssistant: true });
 const call = async (scope, name, args = {}) => callTool(scope, { name, arguments: args });
-const RESET = 'truncate jobs, leads, job_ratings, review_replies, audit, todos, notifications restart identity cascade';
+const RESET = `truncate jobs, leads, job_ratings, review_replies, audit, todos, notifications restart identity cascade;
+  update dot_controls set value = '{"on": false}' where key = 'review_asks'`;
 const realFetch = globalThis.fetch;
 const job = async (name, extra = '') => Number((await pool.query(`insert into jobs (site, status, customer_name, customer_postcode, customer_email, surveyor, tax_bp, lead_bp, lead_earner, partner_a, partner_b, survey_price_pence, job_date, date_set ${extra ? ', ' + extra.split('=')[0] : ''})
   values ('dampscan', 'paid', $1, 'ME19 4AA', 'x@y.com', 'ben', 2000, 1500, 'scott', 'tom', 'ben', 29500, current_date - 10, true ${extra ? ', ' + extra.split('=')[1] : ''}) returning id`, [name])).rows[0].id);
@@ -47,6 +49,13 @@ test('every paid and reported customer is asked once, whatever they rated us', a
   await pool.query(`update jobs set paid_at = now() - interval '2 days', survey_sent_at = now() - interval '3 days' where customer_name in ('Kim Lane', 'Jo Hart')`);
   await pool.query(`update jobs set paid_at = now() where customer_name = 'Al Wren'`);
   await pool.query('insert into job_ratings (job_id, stars) values ($1, 5), ($2, 1)', [happy, unhappy]);
+  /* Off until the owners say so in Settings: nobody listed, nothing noted, and no assistant can switch it on. */
+  const off = (await call(me, 'reviews_to_ask')).structuredContent;
+  assert.deepEqual([off.on, off.toAsk], [false, []]);
+  assert.match((await call(me, 'review_asked', { ref: `job:${happy}` })).structuredContent.error, /is off/);
+  assert.match((await setControls({ reviewAsks: true }, 'Dot', { safeOnly: true })).error, /Only the owners/);
+  assert.equal((await setControls({ reviewAsks: true }, 'Scott')).reviewAsks, true);
+  assert.equal((await setControls({ caps: { agents: 2 } }, 'Scott')).reviewAsks, true, 'saving a limit leaves it as it was');
   const list = (await call(me, 'reviews_to_ask')).structuredContent;
   assert.deepEqual(list.toAsk.map((r) => r.first).sort(), ['Jo', 'Kim'], 'the one-star customer too; not one with no report yet');
   assert.equal(list.toAsk[0].reviewLink, 'https://g.page/r/dampscan/review');

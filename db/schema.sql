@@ -2632,3 +2632,6 @@ create table if not exists review_replies (
   replied_at timestamptz not null default now(),
   primary key (site, author, posted_at)
 );
+-- Dot asking customers for reviews: off until the owners turn it on in Settings (the owner, 21 Dec 2026: Tom's
+-- assistant asks for them today, and a customer must never be asked by both).
+insert into dot_controls (key, value, set_by) values ('review_asks', '{"on": false}'::jsonb, 'The owners, 21 Dec 2026') on conflict (key) do nothing;

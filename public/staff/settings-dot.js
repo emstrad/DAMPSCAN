@@ -1,22 +1,28 @@
 /* Settings, Dot's limits (owners only; lib/dot-controls.js): outreach emails a day per audience and the switch that
-   stops all outreach at once. Customer replies are never limited. Only here can a pause be lifted or a limit raised. */
+   stops all outreach at once, and whether Dot asks customers for reviews. Customer replies are never limited. Only here can a pause be lifted or a limit raised. */
 (function (global) {
   'use strict';
   var U = global.DSUI;
   var el = function (id) { return document.getElementById(id); };
 
+  function pick(label, name, options, value) {
+    var lab = U.node('label', 'field');
+    lab.appendChild(U.node('span', null, label));
+    var sel = document.createElement('select'); sel.name = name;
+    options.forEach(function (o) { var op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; sel.appendChild(op); });
+    sel.value = value;
+    lab.appendChild(sel);
+    return lab;
+  }
+
   function draw(d) {
     var f = el('dot-form');
     f.textContent = '';
     el('dot-sum').textContent = d.paused ? 'Dot\'s limits: outreach paused' : 'Dot\'s limits';
-    var lab = U.node('label', 'field');
-    lab.appendChild(U.node('span', null, 'Outreach'));
-    var sel = document.createElement('select'); sel.name = 'paused';
-    [['no', 'Sending'], ['yes', 'Paused']].forEach(function (o) { var op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; sel.appendChild(op); });
-    sel.value = d.paused ? 'yes' : 'no';
-    lab.appendChild(sel);
+    var lab = pick('Outreach', 'paused', [['no', 'Sending'], ['yes', 'Paused']], d.paused ? 'yes' : 'no');
     if (d.pausedWhy) lab.appendChild(U.node('small', null, d.pausedWhy));
     f.appendChild(lab);
+    f.appendChild(pick('Asking customers for reviews', 'reviews', [['no', 'Off'], ['yes', 'On']], d.reviewAsks ? 'yes' : 'no'));
     d.audiences.forEach(function (a) {
       var l = U.node('label', 'field');
       l.appendChild(U.node('span', null, a.name + ', a day'));
@@ -32,13 +38,14 @@
 
   el('dot-form').addEventListener('submit', async function (ev) {
     ev.preventDefault();
-    var caps = {}, paused = false;
+    var caps = {}, paused = false, reviews = false;
     Array.prototype.forEach.call(this.elements, function (x) {
       if (x.name === 'paused') paused = x.value === 'yes';
+      else if (x.name === 'reviews') reviews = x.value === 'yes';
       else if (x.name && x.name.indexOf('cap-') === 0) caps[x.name.slice(4)] = Number(x.value);
     });
     var r;
-    try { r = await U.send('/api/admin/business', { op: 'dot', caps: caps, paused: paused }); } catch (e) { r = { ok: false, data: null }; }
+    try { r = await U.send('/api/admin/business', { op: 'dot', caps: caps, paused: paused, reviewAsks: reviews }); } catch (e) { r = { ok: false, data: null }; }
     if (r.ok) { draw(r.data); this.querySelector('.panel-note').textContent = 'Saved.'; return; }
     this.querySelector('.panel-note').textContent = (r.data && r.data.error) || 'Not saved. Try again.';
   });

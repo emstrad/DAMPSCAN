@@ -1573,12 +1573,18 @@ checks the mechanical ones.
   partner_scorecard follows them to money in. Dot signs in with the owners' code, so through the connector a limit only
   goes down and the switch only to paused (dot_limits); lifting a pause or raising a limit is Settings' Dot's limits
   fold, owners signed in, refused to any assistant (`test/mcp-outreach.test.js`).
-- Reviews for Dot (`lib/mcp/review-tools.js`, the owner, 21 Dec 2026): reviews_to_ask is every survey customer paid in
+- Reviews for Dot (`lib/mcp/review-tools.js`, the owner, 21 Dec 2026): asking is off (dot_controls review_asks) until
+  the owners switch it on in Settings, Dot's limits, as Tom's assistant asks today and nobody is asked twice (an
+  assistant can never switch it on). Once on, reviews_to_ask is every survey customer paid in
   full with their report in the last 90 days and not yet asked (jobs.review_asked_at), whatever they rated us, since
   Google forbids asking only the happy ones; review_asked notes it on their card; google_reviews reads every review the
   brand's Google listing gives (fetchGoogleReviews all, past the website's minimum) with whether we answered;
   review_replied keeps each reply (review_replies) so none is answered twice; ratings_by_surveyor counts the "how did we
-  do" stars and Google reviews naming them. Dot asks and replies itself (`test/mcp-reviews.test.js`).
+  do" stars and Google reviews naming them. Dot asks (once on) and replies itself (`test/mcp-reviews.test.js`).
+- Phone calls run on Air Landline, never Twilio (the owner, 22 Dec 2026), which emails voicemails and missed calls: Dot
+  files each on its card (log_call, or add_enquiry how voicemail for a new caller: New, ring back today, no postcode
+  needed). Pages Dot writes go to `claude` on the board to be built; no page editor (the owner: rules for Dot, not more
+  building).
 - "Strictly ChatGPT, no extra parts on the site" for assistant features.
 - Tools take the customer's words (name and/or postcode), never job numbers.
   The version hash follows the tool list; tell the owner to refresh the
