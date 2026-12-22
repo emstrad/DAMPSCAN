@@ -2617,3 +2617,21 @@ alter table outreach_events add column if not exists experiment_id bigint refere
 alter table outreach_events add column if not exists variant text;
 alter table outreach_events add column if not exists kind text;
 alter table outreach_events add column if not exists town text;
+
+-- Reviews for Dot (the owner, 21 Dec 2026): every paid and reported customer asked once, the same words for everyone
+-- (never only the happy ones), and every Google review answered, each reply kept.
+alter table jobs add column if not exists review_asked_at timestamptz;
+create table if not exists review_replies (
+  site       text not null,
+  author     text not null,
+  posted_at  text not null,
+  stars      integer,
+  review     text,
+  reply      text not null,
+  by_name    text,
+  replied_at timestamptz not null default now(),
+  primary key (site, author, posted_at)
+);
+-- Dot asking customers for reviews: off until the owners turn it on in Settings (the owner, 21 Dec 2026: Tom's
+-- assistant asks for them today, and a customer must never be asked by both).
+insert into dot_controls (key, value, set_by) values ('review_asks', '{"on": false}'::jsonb, 'The owners, 21 Dec 2026') on conflict (key) do nothing;
