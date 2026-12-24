@@ -192,7 +192,6 @@ test('Today at phone size: a survey with every tag keeps its name readable', { s
   await p.goto(base + '/staff/calendar.html');
   await p.waitForFunction(() => /Alexandra/.test(document.body.innerText), null, { timeout: 10000 });
   const w = await p.evaluate(() => { const n = [...document.querySelectorAll('.tl-who')].find((x) => /Alexandra/.test(x.textContent)); return n.getBoundingClientRect().width; });
-  if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT, fullPage: true });
   assert.ok(w > 120, `the name has ${w}px`);
   assert.deepEqual(p.errors, []);
 });
@@ -239,4 +238,23 @@ test('Money: Text them the link queues the text from the brand, with Undo', { sk
   assert.deepEqual([t.kind, t.status], ['reply', 'waiting']);
   assert.match(t.body, /^Hi Lin, here is your ATi Damp Survey page/);
   assert.deepEqual(p.errors, []);
+});
+
+test('a visit that didn\'t happen: opened on its card, sent back to wait for a new time', { skip: !chromium && 'no browser' }, async () => {
+  const { rows: [j] } = await pool.query(`insert into jobs (site, status, customer_name, customer_postcode, customer_phone, survey_type, survey_price_pence, surveyor, surveyor_fee_pence, job_date, job_time, date_set, tax_bp, lead_bp, lead_earner, partner_a, partner_b)
+    values ('dampscan', 'completed', 'Nora Bell', 'ME19 4AA', '07700900555', 'localised', 21500, 'tom', 10000, current_date - 1, '10:00', true, 2000, 1500, 'scott', 'tom', 'ben') returning id`);
+  const p = await page();
+  p.on('dialog', (d) => d.accept());
+  await p.goto(base + '/staff/surveys.html?area=damp#job-' + j.id);
+  const fold = p.locator('dialog[open] summary', { hasText: 'Visit didn\'t happen' });
+  await fold.click();
+  await p.waitForFunction(() => { const t = [...document.querySelectorAll('dialog[open]')].pop().innerText; return /Postpone/.test(t) && /Not going ahead/.test(t); });
+  assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  const b = p.locator('dialog[open] button', { hasText: 'Wait for a new time' });
+  assert.ok((await b.boundingBox()).height >= 44);
+  await b.click();
+  await p.waitForFunction(() => /Waiting for time|Not booked in yet/.test([...document.querySelectorAll('dialog[open]')].pop().innerText));
+  assert.deepEqual((await pool.query('select status, date_set from jobs where id = $1', [j.id])).rows[0], { status: 'booked', date_set: false });
+  assert.deepEqual(p.errors, []);
+  await p.context().close();
 });

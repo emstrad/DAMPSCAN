@@ -467,6 +467,12 @@ checks the mechanical ones.
   Never one waiting on the agent. Moved after that to a time still to come, it is Booked again (jobs_visit_again, a
   database trigger, so every way of moving it counts; the owner, 24 Dec 2026: Tarnue's page still said surveyed),
   never one with a report; On my way and the late report and unpaid alerts start afresh for the new visit.
+  Odd cases around a visit (the owner, 24 Dec 2026, `test/visit-edges.test.js`): one that didn't happen but was marked done
+  by the clock, with no report, has "Visit didn't happen" in the job pop-up (managers, `public/staff/pop-missed.js`,
+  `lib/no-visit.js`): wait for a new time (Unbook), Postpone or Not going ahead, which Scheduling and ChatGPT take too. Paid in
+  full before the visit is over never makes it Surveyed (`lib/visit-over.js`). One still waiting on the agent when its day passes
+  still reads access being arranged on their page. A booking or move whose text could only arrive once the visit has begun
+  (put in at night for 8 the next morning) texts nothing: one owners' alert and to-do to ring them (`lib/late-text.js`).
 - Timeline cards show survey type and surveyor; cards show phone and email.
 - What's next (`public/staff/todo.html`, `next-up.js`, `lib/next-up.js`, the owner,
   19 Nov 2026: the To-do page becomes "what's going on", replacing "Customers who
