@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="referrer" content="no-referrer" />
+<title>Money board</title>
+<meta name="theme-color" content="#0a1f47" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/archivo-latin.woff2" crossorigin />
+<link rel="stylesheet" href="/assets/motion.css?v=e57b6c8c" /><link rel="stylesheet" href="/assets/fit.css?v=7393a883" /><link rel="stylesheet" href="/staff/money-board.css" />
+</head>
+<body>
+<h1 class="sr-only">Money board</h1>
+<div class="mb-main">
+  <div class="mb-top"><span>In the company right now</span><span id="clock"></span></div>
+  <div class="mb-big" id="big" role="img" aria-live="off"></div>
+  <div class="mb-note" id="note" role="status"></div>
+  <div class="mb-parts" id="parts"></div>
+  <div class="mb-month"><div class="mb-cap"><span id="month"></span><span id="race"></span></div><div class="mb-bars" id="bars"></div></div>
+  <div class="mb-foot"><span id="next"></span><span id="ahead"></span></div>
+</div>
+<aside class="mb-side">
+  <h2>Team paid</h2><div id="paid"></div>
+  <h2>Money in</h2><div class="mb-in" id="in"><div id="in-list"></div></div>
+</aside>
+<div class="mb-tools" id="tools"><button type="button" id="sound-on" hidden>Turn the sound on</button><button type="button" id="full">Full screen</button><button type="button" id="gear" hidden>Settings</button></div>
+<div class="mb-over" id="over" hidden></div>
+<canvas id="rain" hidden></canvas>
+<dialog id="set" class="mb-set" aria-label="Money board settings"></dialog>
+<script src="/staff/mb-flaps.js"></script><script src="/staff/mb-sound.js"></script><script src="/staff/mb-fun.js"></script><script src="/staff/mb-draw.js"></script><script src="/staff/mb-settings.js"></script><script src="/staff/money-board.js"></script>
+</body>
+</html>

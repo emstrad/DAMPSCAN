@@ -34,6 +34,9 @@ const CARD = { id: 1, name: 'Dave Lane', key: 'dave', role: 'Surveyor', active: 
   application: { id: 3, at: '2030-05-01', district: 'BH8', region: 'Hampshire and Dorset', quals: ['CSRT'], capacity: 'Full week', stage: 'hired' },
   history: [{ at: '2030-05-02', by: 'Scott', note: 'Login given by Scott.' }], missing: ['hours'], next: { key: 'hours', label: 'Waiting on their hours' } };
 const FIXTURES = {
+  '/api/admin/board': { ok: true, v: 'dev|1', owner: true, link: { on: false }, total: 717242, tide: 409773, stripe: 307469, estimate: true, taxPot: 369274, owed: 328534, days: [66000, 82500, 0, 44500], today: 44500, week: 193000, month: 193000,
+    weekDays: [66000, 82500, 0, 44500, 0], weekCount: 6, best: { day: { on: '2030-05-18', pence: 194000 }, week: null, month: null }, streak: 1, race: null, in: [{ key: 'p1', at: '2030-06-03T10:00:00Z', day: '2030-06-03', name: 'Kim', area: 'BH8', pence: 10750, net: 10500, how: 'Card', full: true, price: 21500 }],
+    paid: [{ key: 'o1', who: 'Tom', day: '2030-06-03', pence: 213290 }], next: { day: '2030-06-05', time: '09:00', who: 'Tom', area: 'BH8' }, ahead: { n: 4, pence: 118000 }, options: {} },
   '/api/admin/team?id=': { ok: true, card: CARD },
   '/api/admin/team': { ok: true, team: [{ id: 1, name: 'Dave Lane', key: 'dave', role: 'Surveyor', active: true, businesses: ['BH Damp Survey'], patches: ['Bournemouth'], area: 'Charminster', missing: ['hours'], next: 'Waiting on their hours' }],
     patches: CARD.patchOptions, grantable: CARD.grantable, hiring: ['bh'] },
