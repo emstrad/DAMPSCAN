@@ -58,10 +58,11 @@ import recruits from '../../lib/routes/admin/recruits.js';
 import payouts from '../../lib/routes/admin/payouts.js';
 import team from '../../lib/routes/admin/team.js';
 import account from '../../lib/routes/admin/account.js';
+import board from '../../lib/routes/admin/board.js';
 
 export const config = { runtime: 'nodejs' };
 
-const ROUTES = { pay, quick, conversions, hours, scheduling, attachment, bank, business, calendar, clients, contracts, coolright, due, insights, jobs, leads, mcp, me, oauth, people, photos, pricebook, push, quoted, rates, roofing, search, snooze, summary, surveys, texts, todos, usage, recruits, payouts, team, account };
+const ROUTES = { board, pay, quick, conversions, hours, scheduling, attachment, bank, business, calendar, clients, contracts, coolright, due, insights, jobs, leads, mcp, me, oauth, people, photos, pricebook, push, quoted, rates, roofing, search, snooze, summary, surveys, texts, todos, usage, recruits, payouts, team, account };
 
 export default async function handler(req, res) {
   if (!requireMethod(req, res, ['GET', 'POST', 'DELETE'])) return;
@@ -81,6 +82,8 @@ export default async function handler(req, res) {
     json(res, 404, { ok: false, error: 'not_found' });
     return;
   }
+  /* The money board on the wall asks every few seconds with its own link and no sign-in: it checks who is asking itself, and does nothing else on the way. */
+  if (actionFrom(req.url) === 'board') return board(req, res);
   /* A surveyor who only works on a business changes nothing but the survey
      steps (lib/work-only.js), refused here whatever the screen offered. The
      body is read once and left on the request for the route to read again. */

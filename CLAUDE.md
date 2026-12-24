@@ -811,6 +811,20 @@ checks the mechanical ones.
   (as Website), Insights and Records are no longer damp section tabs: they sit
   in Company's tab row (`company-hub.js` draws the same row on those pages),
   reached through ALSO in area.js; Verge and CoolRight keep their own.
+- The money board (`/staff/money-board.html`, Company's More, the owner, 24 Dec 2026: "a proper flex board that's great to
+  have on a wall, big number and sound"; `lib/money-board.js`, `lib/board-stats.js`, `/api/admin/board`, `money-board.js`,
+  `mb-*.js`, how to put it on a wall in docs/money-board.md): what the company has right now, Stripe's live balance (with
+  payouts on their way) and Tide, which has no feed: the balance an owner types in (Settings on the board), moved on by
+  Stripe's payouts, transfers, pay and costs recorded since, estimated from the books until then; tax moved to savings is
+  still ours, tax paid to HMRC is not; never the Revolut book. Blue and gold, green and glowing only while money lands; a
+  till for paid in full, twice for £400 and over, a small bell for a deposit (CC0 sounds, public/assets/sounds). Also
+  record days, weeks and months, gold rain for every £5,000 in a month, payday tiles, days in a row, the race with last
+  month to the same day (only once last month was a whole month of the company's), next survey and booked ahead, what came
+  in while it was off, Friday's round-up at 5pm and a tumbleweed at 3pm on a weekday with nothing in, each with a switch.
+  Money in there is every payment on the day it came in (Company's Money counts a survey once paid in full). It asks every
+  ten seconds from 8:15 to 9pm and rests overnight, silent, as the texts do. Owners only, or the wall screen's own link
+  (its hash alone kept, reads this and nothing else, Switch it off in Settings); customers by first name and district; the
+  team's pay can be hidden. No enquiries, to-dos or reviews on it (`test/money-board.test.js`, `test/money-board-e2e.test.js`).
 - Insights opens with all time: total earned, what every enquiry booked
   would have made, and what every unique visitor booked would have made,
   both at the average job won (managers only, `lib/potential.js`).

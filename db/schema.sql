@@ -2667,3 +2667,18 @@ update jobs set status = 'booked' where status = 'completed' and site not in ('r
 update jobs set report_late_alerted_at = null, unpaid_alerted_at = null
  where (report_late_alerted_at is not null or unpaid_alerted_at is not null) and status = 'booked' and site not in ('roofing', 'ac') and date_set
    and job_date > (now() at time zone 'Europe/London')::date and report_path is null and survey_sent_at is null and report_ready_at is null;
+
+-- The money board (lib/money-board.js, the owner, 24 Dec 2026): one row. The Tide balance an owner
+-- typed in and when, the Stripe payouts already in it, the wall screen's own link (its hash only) and the switches.
+create table if not exists money_board (
+  id           integer primary key default 1 check (id = 1),
+  tide_pence   bigint,
+  tide_at      timestamptz,
+  tide_by      text,
+  tide_payouts jsonb not null default '[]'::jsonb,
+  link_hash    text,
+  link_at      timestamptz,
+  link_seen_at timestamptz,
+  options      jsonb not null default '{}'::jsonb
+);
+insert into money_board (id) values (1) on conflict (id) do nothing;
