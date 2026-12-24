@@ -2635,3 +2635,31 @@ create table if not exists review_replies (
 -- Dot asking customers for reviews: off until the owners turn it on in Settings (the owner, 21 Dec 2026: Tom's
 -- assistant asks for them today, and a customer must never be asked by both).
 insert into dot_controls (key, value, set_by) values ('review_asks', '{"on": false}'::jsonb, 'The owners, 21 Dec 2026') on conflict (key) do nothing;
+
+-- A visit moved to a time still to come is Booked again (the owner, 24 Dec 2026: Tarnue was moved to Sunday after
+-- his visit time had passed, and his page still said surveyed). lib/auto-surveyed.js marks a survey done by the
+-- clock alone, so the clock must be able to take it back: any way the day or time changes (card, calendar, ChatGPT,
+-- their page), never one with a report. What belonged to the old visit goes too, so On my way, the late report and
+-- the unpaid alerts work for the new one. Verge and CoolRight finish a job by hand, so theirs is left alone.
+create or replace function jobs_visit_again() returns trigger language plpgsql as $$
+declare ends timestamptz;
+begin
+  if new.site in ('roofing', 'ac') or new.job_date is null or not coalesce(new.date_set, false)
+     or (new.job_date is not distinct from old.job_date and new.job_time is not distinct from old.job_time) then return new; end if;
+  -- The same end of visit as SURVEY_END in lib/surveys.js.
+  ends := case when new.job_time is not null then ((new.job_date + new.job_time) at time zone 'Europe/London')
+      + make_interval(mins => coalesce((select r.duration_min from job_rates r where r.key = new.survey_type), 60) + coalesce(new.extra_minutes, 0))
+    else ((new.job_date + 1)::timestamp at time zone 'Europe/London') end;
+  if ends <= now() then return new; end if;
+  new.on_way_at := null; new.report_late_alerted_at := null; new.unpaid_alerted_at := null;
+  -- Marked done in the same edit is a person's word: only one already done goes back.
+  if old.status = 'completed' and new.status = 'completed' and new.report_path is null and new.survey_sent_at is null and new.report_ready_at is null then
+    new.status := 'booked';
+  end if;
+  return new;
+end $$;
+drop trigger if exists jobs_visit_again_trg on jobs;
+create trigger jobs_visit_again_trg before update of job_date, job_time on jobs for each row execute function jobs_visit_again();
+-- Any already caught out by it: done, with no report, on a day still to come.
+update jobs set status = 'booked' where status = 'completed' and site not in ('roofing', 'ac') and date_set
+  and job_date > (now() at time zone 'Europe/London')::date and report_path is null and survey_sent_at is null and report_ready_at is null;

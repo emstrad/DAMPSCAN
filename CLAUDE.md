@@ -464,7 +464,9 @@ checks the mechanical ones.
   (start plus the rate card's minutes and extras) or its report is uploaded,
   with a line in its history (`lib/auto-surveyed.js`, UAT 15 Nov 2026): on staff
   requests, the every-minute texts call, the hourly run and a report upload.
-  Never one waiting on the agent.
+  Never one waiting on the agent. Moved after that to a time still to come, it is Booked again (jobs_visit_again, a
+  database trigger, so every way of moving it counts; the owner, 24 Dec 2026: Tarnue's page still said surveyed),
+  never one with a report; On my way and the late report and unpaid alerts start afresh for the new visit.
 - Timeline cards show survey type and surveyor; cards show phone and email.
 - What's next (`public/staff/todo.html`, `next-up.js`, `lib/next-up.js`, the owner,
   19 Nov 2026: the To-do page becomes "what's going on", replacing "Customers who

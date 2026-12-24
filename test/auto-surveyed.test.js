@@ -49,6 +49,35 @@ test('a visit that is over, or a report uploaded, is Surveyed; nothing else move
   assert.equal(await markSurveyed(), 0, 'once only');
 });
 
+test('a visit moved to a time still to come is Booked again, and their page follows', async () => {
+  const { buildView } = await import('../lib/portal-view.js');
+  const page = async (id) => buildView((await pool.query(`select j.*, j.job_date::text as job_day, to_char(j.job_time, 'HH24:MI') as job_time from jobs j where id = $1`, [id])).rows[0]).state;
+  const row = async (id) => (await pool.query('select status, on_way_at, report_late_alerted_at, unpaid_alerted_at from jobs where id = $1', [id])).rows[0];
+  const missed = await job(-120);
+  await pool.query('update jobs set deposit_paid_at = now(), on_way_at = now(), report_late_alerted_at = now(), unpaid_alerted_at = now() where id = $1', [missed]);
+  await markSurveyed();
+  assert.equal(await page(missed), 'writing', 'the clock marked it done');
+  await pool.query('update jobs set job_date = current_date + 3 where id = $1', [missed]);
+  assert.deepEqual(await row(missed), { status: 'booked', on_way_at: null, report_late_alerted_at: null, unpaid_alerted_at: null });
+  assert.equal(await page(missed), 'booked');
+  assert.equal(await markSurveyed(), 0, 'and it stays booked');
+
+  /* A report in, or a date put right in the past: still done. */
+  const reported = await job(-120, { report: 'leads/2026-11-15/abc-report.pdf' });
+  const past = await job(-120);
+  await markSurveyed();
+  await pool.query('update jobs set job_date = current_date + 3 where id = $1', [reported]);
+  await pool.query('update jobs set job_date = current_date - 3 where id = $1', [past]);
+  for (const id of [reported, past]) assert.equal(await status(id), 'completed');
+
+  /* Any other edit leaves a finished survey alone, as does moving a finished roof. */
+  await pool.query(`update jobs set note = 'x', job_date = job_date where id = $1`, [past]);
+  const roof = await job(-120, { status: 'completed' });
+  await pool.query(`update jobs set site = 'roofing' where id = $1`, [roof]);
+  await pool.query('update jobs set job_date = current_date + 3 where id = $1', [roof]);
+  for (const id of [past, roof]) assert.equal(await status(id), 'completed');
+});
+
 test('the every-minute texts call needs CRON_SECRET', async () => {
   const res = () => ({ statusCode: 200, headers: {}, setHeader(k, v) { this.headers[k] = v; }, end(b) { this.body = b; } });
   process.env.CRON_SECRET = 'texts-cron-secret-long-enough';
