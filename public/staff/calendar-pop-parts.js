@@ -203,6 +203,9 @@
     into.appendChild(p);
   }
 
+  /* Texts rest 9pm to 9am: a visit starting before one could arrive is rung instead (lib/late-text.js). */
+  function tooLate(d, t) { var at = new Date(Date.now() + 120000), h = at.getHours(); if (h >= 21) at.setDate(at.getDate() + 1); if (h >= 21 || h < 9) at.setHours(9, 0, 0, 0); return Boolean(d && t) && new Date(d + 'T' + t) <= at; }
+
   /* The date part of the job sheet: book a survey with no date the Scheduling
      way, move a booked one, Unbook it, or bring a cancelled one back. */
   function dateForm(j, section, changed) {
@@ -249,7 +252,7 @@
       /* The moved text goes by itself (in 2 minutes, stopped by Undo) once texts are on; until then, staff tell them. */
       /* Not "who": a var here would hide the surveyor picker above, and Book it would fail silently. */
       var first = String(j.customerName || '').trim().split(/\s+/)[0] || 'them';
-      if (j.dateSet) W.offerUndo(!j.quoted && j.textsOn ? 'Moved. ' + first + ' gets a text in 2 minutes: Undo stops it.' : 'Moved. Remember to let the customer know.', function () { return U.send('/api/admin/' + (j.quoted ? 'quoted' : 'clients'), W.moveBody(it, j.date, j.time)); }, changed);
+      if (j.dateSet) W.offerUndo(!j.quoted && j.textsOn && tooLate(d.value, t.value) ? 'Moved. Ring ' + first + ' now: too late for a text.' : !j.quoted && j.textsOn ? 'Moved. ' + first + ' gets a text in 2 minutes: Undo stops it.' : 'Moved. Remember to let the customer know.', function () { return U.send('/api/admin/' + (j.quoted ? 'quoted' : 'clients'), W.moveBody(it, j.date, j.time)); }, changed);
       changed();
     });
     s.appendChild(f);
@@ -266,7 +269,6 @@
       s.appendChild(off);
     }
   }
-
 
   /* A booked survey booked as the wrong survey or price: change it here (managers; lib/survey-change.js). */
   function surveyEdit(box, j, changed) {

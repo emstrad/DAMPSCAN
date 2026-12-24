@@ -154,6 +154,8 @@
       X.pictures(j, dg, k.changed);
     }
 
+    /* Marked done by the clock with no report: nobody home, or no way in (lib/no-visit.js). */
+    if (j.status === 'completed' && boss && j.dateSet && j.report && !j.report.file && !j.report.ready && !j.reportSent) k.part('DSPOPMISSED', '/staff/pop-missed.js', function (sec) { global.DSPOPMISSED.render(j, sec, k.changed); });
     if (j.status === 'booked' && boss && !j.postponed) k.part('DSPOPPOSTPONE', '/staff/pop-postpone.js', function (sec) { global.DSPOPPOSTPONE.render(j, sec, k.changed); });
     if (j.status === 'booked' && boss) k.part('DSPOPCLOSE', '/staff/pop-close.js', function (sec) { global.DSPOPCLOSE.render(j, sec, k.changed); });
   }

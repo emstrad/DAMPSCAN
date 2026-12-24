@@ -2663,3 +2663,7 @@ create trigger jobs_visit_again_trg before update of job_date, job_time on jobs 
 -- Any already caught out by it: done, with no report, on a day still to come.
 update jobs set status = 'booked' where status = 'completed' and site not in ('roofing', 'ac') and date_set
   and job_date > (now() at time zone 'Europe/London')::date and report_path is null and survey_sent_at is null and report_ready_at is null;
+-- An alert spent on a visit since moved is ready again for the new one (the owner, 24 Dec 2026).
+update jobs set report_late_alerted_at = null, unpaid_alerted_at = null
+ where (report_late_alerted_at is not null or unpaid_alerted_at is not null) and status = 'booked' and site not in ('roofing', 'ac') and date_set
+   and job_date > (now() at time zone 'Europe/London')::date and report_path is null and survey_sent_at is null and report_ready_at is null;

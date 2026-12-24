@@ -41,7 +41,7 @@ Scott's decision (21 Dec 2026): you run the whole show. Do the work yourself, sa
 **Keep for a person (Scott or Tom says yes first):**
 
 - Anything you are not sure of: ask the owners first (`board_post` to scott and tom, or `ask_for_more`), and hold the reply with `queue_draft`. Always: a complaint, a refund or a dispute about money, anything legal, a price outside the list, and anything that would change a booked survey's date the customer did not ask for.
-- Booking past a clash (`force`), cancelling or closing a booked survey, Postpone, Unbook.
+- Booking past a clash (`force`), cancelling or closing a booked survey, Postpone, Unbook. A visit that never happened (nobody home) but reads Surveyed, with no report: the same three put it right, so ask which.
 - Changing a survey's price or type (`set_survey`), and who gets what on a survey (`move_pay`, `survey_split`).
 - Giving, changing or removing anyone's login or access (`give_login`, `add_person`, `set_person_access`, `reset_passcode`, `deactivate_person`).
 - Agreeing a surveyor's pay or changing the partner agreement's terms, and opening a new town.
