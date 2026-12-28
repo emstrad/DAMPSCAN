@@ -1,6 +1,6 @@
 /**
  * The outreach emails' words (the owner, 28 Dec 2026: sales people hear about keeping the sale moving, property
- * managers about fewer phone calls; the free check opens the door; never the area's housing). Three each: the
+ * managers about fewer phone calls; never the area's housing). Three each: the
  * problem, how it is solved, then a polite last one. {{first_name}}, {{agency}} and {{sender}} are filled in, and
  * {{line}} is one true sentence about the reader where we have one. Prices come from content/prices.js. Blocks:
  * a string is a paragraph (**bold**), { cards }, { steps }, { facts }, { points }, { times } are drawn as pictures
@@ -13,17 +13,17 @@ const PRICE = `It's £${damp('localised')} for one or two rooms, or £${damp('fu
 
 export const SEQUENCES = {
   sales: [
-    { subject: 'The survey says damp. Now what?', preview: 'Send me that paragraph and I\'ll tell you what it means, free.', body: ['Hi {{first_name}},', '{{line}}',
+    { subject: 'The survey says damp. Now what?', preview: 'Book the damp survey in a minute, and see where it is.', body: ['Hi {{first_name}},', '{{line}}',
       'A buyer\'s survey comes back with "further investigation of damp". The buyer goes quiet, and the sale stops moving.',
-      'Send me that survey and I\'ll tell you in plain English what it says about damp, how worried to be, and what to ask next. It\'s free, and if you don\'t need a damp survey I\'ll say so.',
-      'If you do, you can book it in a minute from your own page, and see where every one is without chasing anybody.',
-      '**Have you got one on your desk now? Reply with it, as long as your buyer\'s happy for you to.**'] },
+      'We visit, take readings and photos, and say in plain English what\'s causing it and what needs doing. The report usually follows the day after the visit, so your buyer has an answer to decide on.',
+      'You book it in a minute from your own page, upload the survey they already have so our surveyor reads it first, and see where every one is without chasing anybody.',
+      '**Have you got one on your desk now? Reply with the postcode and I\'ll send you times and a price.**'] },
     { subject: 'What you\'d see for each buyer', preview: 'Booked, visited, paid, report ready. All on one page.', body: ['Hi {{first_name}},', 'This is what {{agency}} would see for each buyer you send us:',
       { cards: [['27 Charlton Lane', 'You have the keys', 'Report ready, balance due', 'warn', [['Buyer', 'Dan'], ['Visit', 'Friday, 11:00'], ['To pay', '£147.50']]], ['3 Rectory Place', 'You have the keys', 'Booked', 'good', [['Buyer', 'Priya'], ['Visit', 'Thursday, 11:00'], ['Paid', 'Deposit in']]]], caption: 'Example properties and buyers.' },
-      { points: [['You can see what\'s holding a sale up', 'An unpaid deposit or a visit waiting on access shows straight away.'], ['Free checks on any survey', 'Send one in and the damp points come back by the next working day.'], ['Buyers stop ringing you for updates', 'They get their own page, and texts from us at each step.']] },
+      { points: [['You can see what\'s holding a sale up', 'An unpaid deposit or a visit waiting on access shows straight away.'], ['Upload the survey they already have', 'Our surveyor reads it before the visit, so they know what it flagged.'], ['Buyers stop ringing you for updates', 'They get their own page, and texts from us at each step.']] },
       { button: ['See how it works', 'agents'] }, 'There\'s no login and no cost to {{agency}}. **Reply "yes" and I\'ll send your page today.**'] },
-    { subject: 'Shall I leave it there?', preview: 'One thing to keep for the next survey that says damp.', body: ['Hi {{first_name}},', 'I won\'t keep emailing. But next time a survey flags damp on one of your sales, send it to me and I\'ll tell you what it means, free.',
-      `If a damp survey is worth having, ${PRICE.charAt(0).toLowerCase()}${PRICE.slice(1)} The buyer pays us direct, and the report usually follows the day after the visit.`,
+    { subject: 'Shall I leave it there?', preview: 'One thing to keep for the next survey that says damp.', body: ['Hi {{first_name}},', 'I won\'t keep emailing. But next time a survey flags damp on one of your sales, reply here with the postcode and I\'ll send you times.',
+      `${PRICE} The buyer pays us direct, and the report usually follows the day after the visit.`,
       'We only survey. We don\'t sell damp treatment, so neither side can say the report was written to win the work.', 'If someone else at {{agency}} looks after sales progression, who\'s best to speak to?'] }
   ],
   lettings: [
@@ -33,7 +33,7 @@ export const SEQUENCES = {
       '**Which one keeps ringing? Reply with the postcode and I\'ll send times and a price.**'] },
     { subject: 'Let the tenant pick the time', preview: 'Send a link. They choose. You see it booked.', body: ['Hi {{first_name}},', 'Arranging access is usually what takes the calls. So we made a link you can send to the tenant:',
       { times: ['Pick a time for your survey', '14 Mill Road', 'Tuesday', ['10:00', '11:00', '14:00']], caption: 'Example. The tenant sees the address and the free times, never the report or the cost.' },
-      { points: [['They choose, you see it', 'The visit shows on your own private page.'], ['Got a survey or a quote already?', 'Send it in and we\'ll tell you the main damp points, free.'], ['The landlord can pay us direct', 'You don\'t have to handle the money.']] },
+      { points: [['They choose, you see it', 'The visit shows on your own private page.'], ['Got a survey already?', 'Upload it when you book and our surveyor reads it before the visit.'], ['The landlord can pay us direct', 'You don\'t have to handle the money.']] },
       'Your page is free and there\'s nothing to install. **Reply "yes" and I\'ll set {{agency}} up today.**'] },
     { subject: 'Awaab\'s Law and private lets', preview: 'Nothing is decided yet. A dated record helps either way.', body: ['Hi {{first_name}},', 'Social landlords in England already have fixed deadlines for investigating damp and mould. The government\'s consultation on bringing private renting under similar rules closed on 18 December 2026.',
       'Nothing is decided yet. But a dated, independent report on each case is worth having on file either way, and your page keeps them all by address.', PRICE, 'This is my last email. When the next mould call comes in, reply here with the postcode and I\'ll send you times.'] }

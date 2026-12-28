@@ -2683,37 +2683,16 @@ create table if not exists money_board (
 );
 insert into money_board (id) values (1) on conflict (id) do nothing;
 
--- The free check on an estate agent's page (lib/agent-checks.js, the owner, 28 Dec 2026): a survey somebody
--- else wrote, the damp points from it drafted by the assistant and sent only once an owner has read them.
--- consent: the agent ticked that the buyer agreed, or the buyer sent it themselves through the link.
-create table if not exists agent_checks (
-  id           bigserial primary key,
-  created_at   timestamptz not null default now(),
-  agent_id     bigint not null references estate_agents (id) on delete cascade,
-  site         text not null,
-  address      text,
-  postcode     text,
-  files        text[] not null default '{}',
-  words        text,
-  pages        jsonb not null default '[]'::jsonb,
-  consent      text check (consent in ('agent', 'buyer')),
-  status       text not null default 'new' check (status in ('asked', 'new', 'need', 'answered')),
-  received_at  timestamptz,
-  due_at       timestamptz,
-  need         text,
-  draft        jsonb,
-  drafted_by   text,
-  answer       jsonb,
-  answered_by  text,
-  answered_at  timestamptz,
-  earlier      jsonb not null default '[]'::jsonb,
-  warned_at    timestamptz,
-  told_agent   boolean not null default false,
-  share_token  text unique,
-  lead_id      bigint references leads (id) on delete set null
-);
-create index if not exists agent_checks_agent_idx on agent_checks (agent_id, created_at desc);
-create index if not exists agent_checks_open_idx on agent_checks (due_at) where status = 'new';
+-- The free check was dropped the day it was built (the owner, 28 Dec 2026): its table goes, once it is certain nobody
+-- sent anything. In its place an agent can upload the buyer's pre-purchase survey (lib/agent-surveys.js), kept with
+-- the customer's own files; agent_surveys counts what came from the agent's page.
+do $$ begin
+  if to_regclass('agent_checks') is not null then
+    if not exists (select 1 from agent_checks) then drop table agent_checks; end if;
+  end if;
+end $$;
+alter table leads add column if not exists agent_surveys int not null default 0;
+alter table jobs add column if not exists agent_surveys int not null default 0;
 
 -- Outreach, put right (the owner, 28 Dec 2026): when Tom should ring next, and what kind of business it is (a
 -- sole trader or partnership is a person in law: never emailed unless they agreed).

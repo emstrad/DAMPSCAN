@@ -26,7 +26,7 @@ const TOKEN = 'checks_e2e_token_0000000000000001';
 let server, base, browser;
 before(async () => {
   await pool.query(await readFile(new URL('../db/schema.sql', import.meta.url), 'utf8'));
-  await pool.query('truncate outreach_contacts, outreach_events, outreach_calls, agent_checks, jobs, leads, todos, notifications, estate_agents, rate_hits restart identity cascade');
+  await pool.query('truncate outreach_contacts, outreach_events, outreach_calls, jobs, leads, todos, notifications, estate_agents, rate_hits restart identity cascade');
   await pool.query(`insert into estate_agents (name, branch, site, phone, email, portal_token) values ('Harbour Homes', 'Woolwich', 'ati-london', '020 7946 0000', 'sam@harbour.example', $1)`, [TOKEN]);
   if (!chromium) return;
   server = createServer(async (req, res) => {
@@ -34,7 +34,7 @@ before(async () => {
     if (u.pathname === '/api/quote') return quote(req, res);
     if (u.pathname.startsWith('/api/admin/')) return admin(req, res);
     if (u.pathname.startsWith('/api/')) { res.writeHead(200, { 'content-type': 'application/json' }); return res.end('{"ok":true}'); }
-    const p = u.pathname.startsWith('/a/') ? '/agent.html' : u.pathname.startsWith('/c/') ? '/check.html' : decodeURIComponent(u.pathname);
+    const p = u.pathname.startsWith('/a/') ? '/agent.html' : decodeURIComponent(u.pathname);
     try { const body = await readFile(join(root, p)); res.writeHead(200, { 'content-type': TYPES[extname(p)] || 'application/octet-stream' }); res.end(body); } catch { res.writeHead(404); res.end(); }
   });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));

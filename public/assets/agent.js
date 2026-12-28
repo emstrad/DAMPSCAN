@@ -64,6 +64,7 @@
     var live = s.kind === 'job' && ['done', 'cancelled'].indexOf(s.stage.key) === -1;
     if (s.access || live) rows.appendChild(line('Getting in', s.access || 'Not arranged yet'));
     if (s.reportDue) rows.appendChild(line('Report due', new Date(s.reportDue).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Europe/London' })));
+    if (s.surveys) rows.appendChild(line('Pre-purchase survey', 'With our surveyor'));
     if (s.onWay) rows.appendChild(line('Today', s.surveyor ? s.surveyor + ' is on the way' : 'On the way'));
     c.appendChild(rows);
     /* No Call or Email: the agent has their own customer's details, and a number they typed was often their own (the owner, 17 Dec 2026). */
@@ -82,6 +83,7 @@
       c.appendChild(btn('pt-btn', '<span class="in">Pick a time</span>', function () { window.AGENTBOOK.pick(s); }));
       c.appendChild(btn('pt-btn ghost', 'Send a link to the tenant', function () { window.AGENTSHARE.tenant(c, s); }));
     }
+    window.AGENTSURVEY.card(c, s);
     if (s.recheck) c.appendChild(btn('pt-btn ghost ag-rebook', '<span class="in">Book a recheck</span>', function () { window.AGENTBOOK.open(s.recheck); }));
     /* A day after the visit: the same property again (a new buyer, a recheck), the address filled in. */
     if (s.rebook) { var again = btn('pt-btn ghost ag-rebook', '<span class="in">Book another visit here</span>', function () { window.AGENTBOOK.open(s.rebook); }); c.appendChild(again); }
@@ -148,7 +150,7 @@
 
   /* Forgiving: each word typed in the address, postcode, buyer's name or number, spaces ignored. */
   var squash = function (x) { return String(x || '').toLowerCase().replace(/[^a-z0-9]/g, ''); };
-  function search(all, checks) {
+  function search(all) {
     var f = h('label', 'pt-field ag-search'), box = t('input'); box.type = 'search'; box.placeholder = 'Search address, postcode or name'; box.setAttribute('aria-label', 'Search your properties');
     f.appendChild(box); main.appendChild(f);
     var out = h('div', 'ag-sec ag-found'); out.hidden = true; main.appendChild(out);
@@ -157,10 +159,8 @@
       main.classList.toggle('ag-searching', words.length > 0); out.textContent = ''; out.hidden = !words.length;
       if (!words.length) return;
       var hits = all.filter(function (s) { var hay = squash([s.address, s.postcode, s.name, s.phone, s.email].join(' ')); return words.every(function (w) { return hay.indexOf(w) !== -1; }); });
-      var seen = checks.filter(function (c) { var hay = squash([c.address, c.postcode].join(' ')); return words.every(function (w) { return hay.indexOf(w) !== -1; }); }), n = hits.length + seen.length;
-      out.appendChild(t('h2', 'pt-label', n ? n + ' found' : 'Nothing found'));
+      out.appendChild(t('h2', 'pt-label', hits.length ? hits.length + ' found' : 'Nothing found'));
       hits.forEach(function (x) { out.appendChild(card(x)); });
-      seen.forEach(function (x) { out.appendChild(window.AGENTCHECK.card(x)); });
     });
   }
 
@@ -178,15 +178,13 @@
     hello.appendChild(t('small', null, (d.agent.branch ? d.agent.branch + ' \u00b7 ' : '') + 'Your properties')); main.appendChild(hello);
     var go = btn('pt-btn ag-book', '<span class="in">Quick book a survey</span>', function () { window.AGENTBOOK.open(); });
     main.appendChild(go);
-    if (window.AGENTCHECK) window.AGENTCHECK.draw(main, d);
-    var all = d.needsYou.concat(d.current, d.finished), checks = d.checks || [];
-    if (all.length + checks.length > 3) search(all, checks);
+    var all = d.needsYou.concat(d.current, d.finished);
+    if (all.length > 3) search(all);
     if (d.needsYou.length) section('Needs you now', d.needsYou);
     /* The page is already "Your properties": a second heading only when Needs you now sits above. */
     if (d.current.length) section(d.needsYou.length ? 'Everything else' : null, d.current);
-    if (!d.needsYou.length && !d.current.length && !checks.length) main.appendChild(t('p', 'ag-empty', 'Nothing on yet. Quick book your first one.'));
+    if (!d.needsYou.length && !d.current.length) main.appendChild(t('p', 'ag-empty', 'Nothing on yet. Quick book your first one.'));
     if (d.finished.length) P.fold(main, 'Finished (' + d.finished.length + ')', function (inner) { d.finished.forEach(function (x) { inner.appendChild(card(x)); }); });
-    if (window.AGENTCHECK) window.AGENTCHECK.older(main);
     if (window.AGENTSHARE) window.AGENTSHARE.notify(main, d.agent.notify || {});
     var foot = h('p', 'ag-foot'); foot.appendChild(document.createTextNode('Questions? ')); var tel = t('a', null, 'Call ' + d.brand.phoneLabel); tel.href = 'tel:' + d.brand.phone; foot.appendChild(tel); main.appendChild(foot);
   }
@@ -203,7 +201,6 @@
   function focus() {
     if (focused) return; focused = true;
     var id = location.hash.slice(1);
-    if (id === 'check') { window.AGENTCHECK.open(); return; }
     if (id === 'book') { window.AGENTBOOK.open(); return; }
     var el = id && document.getElementById(id);
     if (!el) return;
@@ -211,5 +208,5 @@
   }
   load().then(focus);
   /* Fresh on coming back to the tab, never while they are typing. */
-  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && !document.querySelector('.pt-sheet.open, .ag-note, .ck-busy')) load(true); });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && !document.querySelector('.pt-sheet.open, .ag-note')) load(true); });
 })();

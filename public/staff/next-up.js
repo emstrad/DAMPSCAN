@@ -115,23 +115,14 @@
     var now = mine.filter(function (r) { return r.lane === 'now'; });
     /* An area page's findings ready three days and still not approved (lib/area-findings.js). */
     var areas = state.lane === 'us' && !state.q ? d.areas || [] : [];
-    /* Free checks from estate agents waiting for an answer (lib/check-answers.js). */
-    var checks = state.lane === 'us' && !state.q ? d.checks || [] : [];
     var ring = state.lane === 'us' && !state.q ? d.ring || 0 : 0;
-    if ((now.length || areas.length || checks.length || ring) && !state.q) list.appendChild(U.node('li', 'c-label nu-head', 'Needs you now'));
+    if ((now.length || areas.length || ring) && !state.q) list.appendChild(U.node('li', 'c-label nu-head', 'Needs you now'));
     /* Tom's calls to estate agents (lib/outreach-board.js), one line. */
     if (ring) {
       var rl = U.node('li', 'nu-item is-now'), ra = U.node('a', 'c-row nu-row'); ra.href = '/staff/agents.html?area=' + global.DSSURVEY.here() + '#outreach';
       var rs = U.node('span', 'c-l'); rs.appendChild(U.node('b', null, ring + ' estate agent' + (ring === 1 ? '' : 's') + ' to ring')); rs.appendChild(U.node('span', 'nu-next', 'Ring them today'));
       ra.appendChild(rs); ra.appendChild(U.node('span', 'c-chev', '\u203a')); rl.appendChild(ra); list.appendChild(rl);
     }
-    checks.forEach(function (c) {
-      var li = U.node('li', 'nu-item is-now'), link = U.node('a', 'c-row nu-row'); link.href = '/staff/agents.html?area=' + (global.DSSURVEY.of(c.site) || 'damp') + '#check-' + c.id;
-      var l = U.node('span', 'c-l'); l.appendChild(U.node('b', null, c.agent)); l.appendChild(U.node('span', 'nu-next', 'Answer their free check'));
-      l.appendChild(U.node('small', null, 'Due ' + new Date(c.dueAt).toLocaleString('en-GB', { weekday: 'short', hour: 'numeric', timeZone: 'Europe/London' })));
-      link.appendChild(l); var late = Date.parse(c.dueAt) < Date.now() + 3 * 3600000, r = U.node('span', 'c-r'); if (late) r.appendChild(U.node('span', 'c-tag is-warn', Date.parse(c.dueAt) < Date.now() ? 'Late' : 'Due soon'));
-      r.appendChild(U.node('span', 'c-chev', '\u203a')); link.appendChild(r); li.appendChild(link); list.appendChild(li);
-    });
     areas.forEach(function (a) {
       var li = U.node('li', 'nu-item is-now'), link = U.node('a', 'c-row nu-row'); link.href = '/staff/lab.html#area-' + a.slug;
       var l = U.node('span', 'c-l'); l.appendChild(U.node('b', null, a.name + ' area page'));
@@ -143,7 +134,7 @@
     var rest = mine.filter(function (r) { return r.lane !== 'now'; });
     if (now.length && rest.length && !state.q) list.appendChild(U.node('li', 'c-label nu-head', 'Then'));
     rest.forEach(function (r) { list.appendChild(row(r)); });
-    el('nu-empty').hidden = mine.length > 0 || areas.length > 0 || checks.length > 0 || ring > 0;
+    el('nu-empty').hidden = mine.length > 0 || areas.length > 0 || ring > 0;
     el('nu-empty').textContent = state.q ? 'Nobody matches.' : { us: 'Nothing waiting on you.', them: 'Nobody to wait on.', agent: 'No agents to wait on.', booked: 'Nothing booked ahead.' }[state.lane];
     /* Gone cold, folded at the end of Waiting on them: to try again later. */
     var cold = rows.filter(function (r) { return r.lane === 'cold'; });

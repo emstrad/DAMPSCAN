@@ -27,7 +27,7 @@ const quote = (await import('../api/quote.js')).default;
 const root = new URL('../public', import.meta.url).pathname;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
 const TOKEN = 'agent_e2e_token_00000000000000001';
-let server, base, browser;
+let server, base, browser, uploads = 0;
 
 before(async () => {
   await pool.query(await readFile(new URL('../db/schema.sql', import.meta.url), 'utf8'));
@@ -42,6 +42,7 @@ before(async () => {
     const u = new URL(req.url, 'http://x'); req.query = Object.fromEntries(u.searchParams);
     if (u.pathname === '/api/lead') return lead(req, res);
     if (u.pathname === '/api/quote') return quote(req, res);
+    if (u.pathname === '/api/upload') { req.resume(); res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify(u.searchParams.get('mode') ? { ok: false } : { ok: true, path: `leads/2026-12-28/0a1b2c3d-1111-4222-8333-44445555${String(1000 + (uploads += 1))}-${u.searchParams.get('name')}` })); }
     if (u.pathname.startsWith('/api/')) { res.writeHead(200, { 'content-type': 'application/json' }); return res.end('{"ok":true}'); }
     const p = u.pathname.startsWith('/a/') ? '/agent.html' : u.pathname.startsWith('/t/') ? '/tenant.html' : decodeURIComponent(u.pathname);
     try { const body = await readFile(join(root, p)); res.writeHead(200, { 'content-type': TYPES[extname(p)] || 'application/octet-stream' }); res.end(body); }
@@ -163,4 +164,33 @@ test('an enquiry still to book: the tenant\'s link picks a time and shows nothin
   await p.waitForFunction(() => /With us|Booked/.test(document.querySelector('.ag-sheet h2').textContent), null, { timeout: 15000 });
   assert.ok((await pool.query('select pencil_date from leads where id = $1', [agentLead])).rows[0].pencil_date);
   assert.deepEqual(p.errors.concat(q.errors), []);
+});
+
+test('a pre-purchase survey: optional while booking, the buyer\'s yes asked for, and added to from the card', { skip: !chromium && 'no browser' }, async () => {
+  const p = await page(), pdf = (name) => ({ name, mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4') });
+  const files = async (n) => (await pool.query(`select coalesce(l.files, '{}') as files from leads l where l.first_name = 'Ada Moss'`)).rows[0]?.files.length === n;
+  const until = async (f) => { for (let i = 0; i < 40; i += 1) { if (await f()) return true; await new Promise((r) => setTimeout(r, 150)); } return false; };
+  await p.click('.ag-book'); await p.waitForSelector('.ag-sheet.open');
+  await p.fill('#ag-address', '9 Askew Road'); await p.fill('#ag-postcode', 'w12 9ne'); await p.click('.ag-sheet .pt-btn');
+  await p.fill('#ag-name', 'Ada Moss'); await p.fill('#ag-phone', '07700 900777'); await p.fill('#ag-email', 'ada@example.com'); await p.click('.ag-sheet .pt-btn');
+  assert.equal(await p.locator('.ag-sheet .ag-tick').isVisible(), false, 'no tick until there is a file');
+  await p.setInputFiles('.ag-sheet input[type=file]', pdf('homebuyer.pdf'));
+  await p.click('.ag-sheet button:has-text("We have the keys")');
+  assert.match(await sheet(p), /homebuyer\.pdf/, 'kept when the step redraws');
+  if (process.env.SHOT) await p.screenshot({ path: `${process.env.SHOT}/survey-book.png` });
+  assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await p.click('.ag-sheet .pt-btn:not(.ghost)');
+  assert.equal((await pool.query(`select 1 from leads where first_name = 'Ada Moss'`)).rowCount, 0, 'not without the buyer\'s yes');
+  await p.check('.ag-sheet .ag-tick input'); await p.click('.ag-sheet .pt-btn:not(.ghost)');
+  await p.waitForFunction(() => /The survey/.test(document.querySelector('.ag-sheet h2').textContent));
+  assert.ok(await until(() => files(1)), 'on the enquiry');
+  await sizeAndTime(p); await p.click('.ag-sheet .pt-btn');
+  const card = p.locator('.ag-card', { hasText: '9 Askew Road' });
+  await card.locator('text=With our surveyor').waitFor();
+  await card.locator('text=Add to the pre-purchase survey').click();
+  await card.locator('button:has-text("Send it")').click(); assert.match(await card.innerText(), /Choose the survey first/);
+  await card.locator('input[type=file]').setInputFiles(pdf('level-3.pdf')); await card.locator('button:has-text("Send it")').click(); assert.match(await card.innerText(), /Tick to say the buyer/);
+  await card.locator('.ag-tick input').check(); if (process.env.SHOT) await card.screenshot({ path: `${process.env.SHOT}/survey-card.png` });
+  await card.locator('button:has-text("Send it")').click();
+  assert.ok(await until(() => files(2)), 'and the second'); assert.deepEqual(p.errors, []);
 });
