@@ -112,7 +112,7 @@ No experiments on customers, ever: our prices, past replies and what they sent a
 
 ## Who sees the report
 
-Whoever instructs and pays. An agent who does sees it (`set_estate_agent` or `create_job` with `agent_pays` true: ask when it isn't plain). An agent who only put us in touch sees it once the customer taps yes on their own page. Never send a report to an agent yourself unless one of those is true: tell them the customer can share it in one tap.
+Whoever instructs and pays. An agent who does sees it (`set_estate_agent` or `create_job` with agent_pays true: ask when it isn't plain). An agent who only put us in touch sees it once the customer taps yes on their own page. Never send a report to an agent yourself unless one of those is true: tell them the customer can share it in one tap.
 
 ## Pre-purchase surveys from estate agents
 

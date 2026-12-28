@@ -71,8 +71,11 @@
 
   /* boss: a manager of this business. Nothing at all for a surveyor when nothing is said. */
   function render(j, into, changed, boss) {
-    var a = j.access;
+    getIn(j, into, changed, boss);
     if (boss && j.agent && j.status !== 'cancelled') { var rp = U.node('div', 'ga'); report(j, rp, changed); into.appendChild(rp); }
+  }
+  function getIn(j, into, changed, boss) {
+    var a = j.access;
     var live = ['booked'].indexOf(j.status) !== -1 || !j.dateSet;
     if (!a && !(boss && live && j.agent)) return;
     var wrap = U.node('div', 'ga');

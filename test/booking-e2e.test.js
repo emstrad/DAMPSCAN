@@ -165,6 +165,10 @@ test('getting in: keys from the agent set on the card, with the times, and shown
   await p.waitForFunction(() => /Keys from Foxtons, Brockley/.test(document.querySelector('dialog[open]').innerText), null, { timeout: 10000 });
   const r = (await pool.query('select agent_access, access_info from jobs where id = $1', [id])).rows[0];
   assert.deepEqual([r.agent_access, r.access_info], ['agent', { collect: '09:00', back: '17:30' }]);
+  /* Who sees the report: one tap when the agent is the one paying (lib/agent-share.js). */
+  await p.click('dialog[open] >> text="The agent pays us"');
+  await p.waitForFunction(() => /Agent pays us: sees it/.test(document.querySelector('dialog[open]').innerText), null, { timeout: 10000 });
+  assert.equal((await pool.query('select agent_instructs from jobs where id = $1', [id])).rows[0].agent_instructs, true);
   assert.deepEqual(p.errors, []);
 });
 
