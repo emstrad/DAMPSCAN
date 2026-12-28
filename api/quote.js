@@ -38,6 +38,7 @@ import { brandOf, codeOf, buildView } from '../lib/portal-view.js';
 import { messageUs, moveTimes, askToMove, addPhotos } from '../lib/portal-asks.js';
 import { movesItself, moveNow } from '../lib/portal-move.js';
 import { pageTimes, askRebook, rebookNow, rebooksItself } from '../lib/portal-rebook.js';
+import { shareReport } from '../lib/agent-share.js';
 import { addQuote } from '../lib/portal-quotes.js';
 import { startPayment, startWallet, latestOrder, onWebhook } from '../lib/revolut-pay.js';
 import { logEvent, deviceOf } from '../lib/portal-events.js';
@@ -190,6 +191,8 @@ const ASKS = {
   photos: (req, j, b) => addPhotos(req, j, b.paths),
   /* A contractor's quote to check against the report, free (lib/portal-quotes.js). */
   quote: (req, j, b) => addQuote(req, j, b.paths),
+  /* May their estate agent see the report (lib/agent-share.js). */
+  share: (req, j, b) => shareReport(j, b),
   /* A cancelled survey booked again (lib/portal-rebook.js): there and then with Book it straight away on, else a request. */
   rebook_times: (req, j, b) => pageTimes(j, b.survey),
   rebook: async (req, j, b) => ((await rebooksItself(j)) ? rebookNow : askRebook)(req, j, { date: str(b.date, 10), time: str(b.time, 5), survey: b.survey })

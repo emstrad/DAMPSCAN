@@ -752,7 +752,9 @@ checks the mechanical ones.
   sent or let us into, a time to confirm for access first (Confirm, or Another
   time: a request with an owners' to-do, alert and text), then each with its
   stage, buyer, visit, money and report (open once paid in full, as for the
-  buyer). Agents see everything (the owner's choice); nothing about it goes on
+  buyer). Agents see everything but the report (the owner, 28 Dec 2026, `lib/agent-share.js`): who instructs and
+  pays decides. An agent who does (Quick book's Who's paying us, the card, agent_pays, or their own email domain) opens it once paid; one who only
+  put us in touch sees it once the customer taps yes on their page (asked in plain sight, per agent, changed any time); reports already open stay open; nothing about it goes on
   the buyer's page. Per survey (`lib/agent-job-view.js`, the owner, 27 Nov 2026: a
   landlord paying and a tenant letting us in read as "Buyer" and "You have the
   keys"): who lets us in (the agent has the keys, the tenant or the seller with a

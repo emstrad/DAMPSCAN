@@ -63,19 +63,21 @@
     if (s.money) rows.appendChild(line('Money', moneyLine(s.money, s.first)));
     var live = s.kind === 'job' && ['done', 'cancelled'].indexOf(s.stage.key) === -1;
     if (s.access || live) rows.appendChild(line('Getting in', s.access || 'Not arranged yet'));
+    if (live) rows.appendChild(line('Report', s.mayRead ? 'Yours to open once ' + (s.pays ? 'paid' : 'it\'s ready and paid') : (s.first || 'The customer') + ' hasn\'t shared it with you yet'));
     if (s.reportDue) rows.appendChild(line('Report due', new Date(s.reportDue).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Europe/London' })));
     if (s.surveys) rows.appendChild(line('Pre-purchase survey', 'With our surveyor'));
     if (s.onWay) rows.appendChild(line('Today', s.surveyor ? s.surveyor + ' is on the way' : 'On the way'));
     c.appendChild(rows);
     /* No Call or Email: the agent has their own customer's details, and a number they typed was often their own (the owner, 17 Dec 2026). */
     var chips = h('div', 'pt-chips');
-    if (s.page) { var pg = chip('Their page', s.page); pg.target = '_blank'; pg.rel = 'noopener'; chips.appendChild(pg); }
+    if (s.page) { var pg = chip(s.pays && s.money && s.money.due ? 'Pay for this survey' : s.pays ? 'Survey page' : 'Their page', s.page); pg.target = '_blank'; pg.rel = 'noopener'; chips.appendChild(pg); }
     if (chips.children.length) c.appendChild(chips);
     if (s.report) {
       var dl = h('a', 'pt-btn', '<span class="in">' + I.dl + ' Open the report</span>');
       dl.href = api + '&file=report&job=' + s.id; c.appendChild(dl);
       if (s.report2) { var d2 = h('a', 'pt-btn ghost', '<span class="in">' + I.dl + ' Open the second report</span>'); d2.href = api + '&file=report2&job=' + s.id; c.appendChild(d2); }
     }
+    if (s.kind === 'job' && !s.mayRead && ['cancelled', 'arranging'].indexOf(s.stage.key) === -1) askBox(c, s);
     if (s.stage.key === 'confirm') confirmBox(c, s);
     else if (!s.access && live) accessBox(c, s);
     /* Still to book: they pick the time, or send the tenant a link that only picks a time (the owner, 17 Dec 2026). */
@@ -88,6 +90,17 @@
     /* A day after the visit: the same property again (a new buyer, a recheck), the address filled in. */
     if (s.rebook) { var again = btn('pt-btn ghost ag-rebook', '<span class="in">Book another visit here</span>', function () { window.AGENTBOOK.open(s.rebook); }); c.appendChild(again); }
     return c;
+  }
+
+  /* The customer's report, theirs to share: the agent asks them, from their own phone (lib/agent-share.js). */
+  function askBox(c, s) {
+    var who = s.first || 'the customer';
+    if (s.stage.key === 'done') c.appendChild(P.banner('', 'The report is ready. ' + (s.first || 'The customer') + ' needs to say you can see it.'));
+    var open = btn('pt-btn ghost', 'Ask ' + who + ' to share the report', function () {
+      var box = h('div', 'ag-share'); open.replaceWith(box);
+      window.AGENTSHARE.row(box, 'Hi' + (s.first ? ' ' + s.first : '') + ', could you let us see your damp survey report? Open your survey page from the text ' + data.brand.name + ' sent you, and tap \u201cYes, share it\u201d.', null, 'Your damp survey report');
+    });
+    c.appendChild(open);
   }
 
   /* A time we proposed for access: one tap to confirm, or say what suits instead. */

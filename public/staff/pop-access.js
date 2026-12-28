@@ -72,6 +72,7 @@
   /* boss: a manager of this business. Nothing at all for a surveyor when nothing is said. */
   function render(j, into, changed, boss) {
     var a = j.access;
+    if (boss && j.agent && j.status !== 'cancelled') { var rp = U.node('div', 'ga'); report(j, rp, changed); into.appendChild(rp); }
     var live = ['booked'].indexOf(j.status) !== -1 || !j.dateSet;
     if (!a && !(boss && live && j.agent)) return;
     var wrap = U.node('div', 'ga');
@@ -82,6 +83,18 @@
       wrap.appendChild(open);
     }
     into.appendChild(wrap);
+  }
+
+  /* Who sees the report, by who instructs and pays (lib/agent-share.js): the managers' to put right in one tap. */
+  function report(j, into, changed) {
+    var a = j.agent, box = U.node('div', 'j-agent ga-box'), l = U.node('span', 'c-l');
+    l.appendChild(U.node('small', 'c-label', 'Agent and the report')); l.appendChild(U.node('b', null, a.pays ? 'Agent pays us: sees it' : a.sees ? 'Customer said yes: sees it' : 'Not until the customer says yes'));
+    var b = U.node('button', 'c-link ga-change', a.pays ? 'The customer pays us' : 'The agent pays us'), err = U.node('span', 'err'); b.type = 'button';
+    b.addEventListener('click', async function () {
+      b.disabled = true; var r = await U.send('/api/admin/surveys', { op: 'access', id: j.id, instructs: !a.pays });
+      if (!r.ok) { b.disabled = false; err.textContent = 'Not saved.'; return; } changed();
+    });
+    box.appendChild(l); into.appendChild(box); into.appendChild(b); into.appendChild(err);
   }
 
   global.DSPOPACCESS = { render: render };

@@ -82,7 +82,8 @@ test('texts to the agent only when ticked: a time booked and a report ready, onc
   await AL.agentAlerts({ now: NOON, sendImpl: send });
   assert.match(sent[1].body, /is now booked for .* at 10:00/, 'a move is a time booked too');
 
-  await pool.query(`update jobs set report_ready_at = now() where id in ($1, $2)`, [id, before]);
+  /* Theirs to open: they instruct and pay (lib/agent-share.js; not theirs is in agent-share.test.js). */
+  await pool.query(`update jobs set report_ready_at = now(), agent_instructs = true where id in ($1, $2)`, [id, before]);
   assert.equal(await AL.agentAlerts({ now: NOON, sendImpl: send }), 2);
   assert.match(sent[2].body, /the report for 90 Wellington Street is ready\. It opens on your page once paid in full/);
   assert.equal(await AL.agentAlerts({ now: NOON, sendImpl: send }), 0);

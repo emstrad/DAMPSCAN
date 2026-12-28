@@ -21,7 +21,7 @@
     var w = h('div', 'ag-q'); w.appendChild(t('span', 'pt-label', label));
     var c = h('div', 'ag-choices'); c.setAttribute('role', 'group'); c.setAttribute('aria-label', label);
     items.forEach(function (it) {
-      var b = btn('pt-chip', null, function () { form[name] = it[0]; c.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); if (name === 'access') step(); });
+      var b = btn('pt-chip', null, function () { form[name] = it[0]; c.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); if (name === 'access' || name === 'payer') step(); });
       b.textContent = it[1]; b.setAttribute('aria-pressed', String(form[name] === it[0])); c.appendChild(b);
     });
     w.appendChild(c); return w;
@@ -41,10 +41,13 @@
       head('Who it\u2019s for');
       /* Not always a buyer: agents manage lettings too (the owner, 17 Dec 2026). The card reads this word. */
       body.appendChild(choice('role', 'Who\u2019s the survey for?', [['buyer', 'Buyer'], ['tenant', 'Tenant'], ['landlord', 'Landlord'], ['owner', 'Owner']]));
-      body.appendChild(field('name', 'Their name', { auto: 'off' }));
+      /* Whoever instructs and pays gets the report and the updates (the owner, 28 Dec 2026). */
+      body.appendChild(choice('payer', 'Who\u2019s paying us?', [['customer', 'They are'], ['agent', 'We are']]));
+      var ours = form.payer === 'agent';
+      body.appendChild(field('name', ours ? 'Your name' : 'Their name', { auto: 'off' }));
       /* Their own mobile, not the agency's: it is how they get their survey page and updates. */
-      body.appendChild(field('phone', 'Their mobile (for their survey updates)', { type: 'tel', mode: 'tel', auto: 'off' }));
-      body.appendChild(field('email', 'Their email', { type: 'email', mode: 'email', auto: 'off' }));
+      body.appendChild(field('phone', ours ? 'Your mobile (for updates and payment)' : 'Their mobile (for their survey updates)', { type: 'tel', mode: 'tel', auto: 'off' }));
+      body.appendChild(field('email', ours ? 'Your email' : 'Their email', { type: 'email', mode: 'email', auto: 'off' }));
       body.appendChild(next('Next', function () {
         var bad = [];
         if (!String(form.name || '').trim()) bad.push('name');
@@ -169,7 +172,7 @@
 
   /* prefill: the property, from "Book another visit here" on a survey already done. */
   function open(prefill) {
-    form = {}; booked = null; survey = {};
+    form = { payer: 'customer' }; booked = null; survey = {};
     Object.keys(prefill || {}).forEach(function (k) { form[k] = prefill[k]; });
     if (!sheet) {
       scrim = h('div', 'pt-scrim'); scrim.addEventListener('click', close);

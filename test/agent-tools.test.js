@@ -62,6 +62,8 @@ test('no agent on the card, or the buyer\'s page and its payment details, are sa
   const a = await agentByToken(token(url));
   assert.equal((await agentView(a)).current[0].page, null, 'no buyer page (payments) unless chosen');
   await run('agent_portal_settings', BOSS, { agent: 'CA', share_buyer_page: true });
+  assert.equal((await agentView(await agentByToken(token(url)))).current[0].page, null, 'it opens the report too, so not before the customer shares it');
+  await pool.query(`update jobs set agent_share = jsonb_build_object($1::text, true) where estate_agent_id = $1::bigint`, [String(ca)]);
   assert.ok((await agentView(await agentByToken(token(url)))).current[0].page, 'shown once chosen');
   const fresh = (await run('agent_portal_settings', BOSS, { agent: 'CA Services', new_link: true })).data.url;
   assert.notEqual(token(fresh), token(url));
