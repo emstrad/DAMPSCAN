@@ -219,12 +219,15 @@
       if (c.rule === 'kept') card.appendChild(t('p', null, 'If something has happened, call us and we\'ll take a look.'));
       if (card.children.length) main.appendChild(card);
     }
+    /* May their estate agent see the report: asked once, then in the fold. */
+    window.PTSHARE.ask(p, main, token, load);
     if (['requested', 'waiting', 'agent', 'deposit', 'booked'].indexOf(s) !== -1) enquiryFold(p);
     /* Cancelled too: booking again and their messages, theirs and ours, stay, ahead of the payments there (the owner, 22 Nov 2026). */
     var early = s === 'cancelled' || s === 'postponed';
     if (early && window.PTASK) window.PTASK.more(p, main, token, load, api);
     if (s !== 'requested') paymentsFold(p);
     if (!early && window.PTASK) window.PTASK.more(p, main, token, load, api);
+    window.PTSHARE.fold(p, main, token, load);
     helpFold(p);
     main.appendChild(t('p', 'pt-foot', 'Private link, works until ' + when(p.expiresOn) + ' · Damp Surveying Limited'));
   }
@@ -249,7 +252,7 @@
   function gone(text) { var h1 = document.getElementById('title'); main.textContent = ''; main.appendChild(h1); hello(null, 'We can\'t find this page', 'bad', 'Not found'); var c = h('div', 'pt-card'); c.appendChild(t('p', 'pt-msg', text)); main.appendChild(c); }
 
   /* What the customer would notice change: drawn again only when one of these moves. */
-  function sig(p) { return JSON.stringify([p.state, p.onWay, p.money && p.money.paidPence, p.money && p.money.refundedPence, p.report, p.visit, p.move, p.messages && p.messages.length, p.photos]); }
+  function sig(p) { return JSON.stringify([p.state, p.onWay, p.money && p.money.paidPence, p.money && p.money.refundedPence, p.report, p.shares, p.visit, p.move, p.messages && p.messages.length, p.photos]); }
   var last = null;
   function load() {
     var paid = new URLSearchParams(location.search).get('paid') ? '&paid=1' : '';

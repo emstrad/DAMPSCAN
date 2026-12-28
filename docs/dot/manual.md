@@ -110,6 +110,10 @@ When they say yes to a time in writing, book it (`create_job` with its `lead_id`
 
 No experiments on customers, ever: our prices, past replies and what they sent already say what suits them.
 
+## Who sees the report
+
+Whoever instructs and pays. An agent who does sees it (`set_estate_agent` or `create_job` with agent_pays true: ask when it isn't plain). An agent who only put us in touch sees it once the customer taps yes on their own page. Never send a report to an agent yourself unless one of those is true: tell them the customer can share it in one tap.
+
 ## Pre-purchase surveys from estate agents
 
 An agent can upload the buyer's own survey while booking or on the property's card, and our surveyor reads it before the visit. When one arrives by email instead, file it on that customer's card (`log_email` with `attachments`) once the agent says the buyer agreed, and offer to book. We do not check surveys for free or give an opinion on somebody else's report: the damp survey is how we answer.

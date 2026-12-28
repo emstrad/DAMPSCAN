@@ -2722,3 +2722,18 @@ create index if not exists outreach_calls_email_idx on outreach_calls (email, at
 create index if not exists outreach_calls_agent_idx on outreach_calls (agent_id, at desc);
 alter table estate_agents add column if not exists ring_on date;
 alter table estate_agents add column if not exists ring_state text check (ring_state in ('later', 'partner', 'stop'));
+
+-- Who sees the report (lib/agent-share.js, the owner, 28 Dec 2026): an estate agent who instructs and pays us does;
+-- one who only put us in touch does once the customer says yes on their page. agent_share is {agent id: true or false}.
+-- Reports an agent could already open when this came in stay open to them.
+alter table leads add column if not exists agent_instructs boolean;
+alter table jobs add column if not exists agent_instructs boolean;
+do $$ begin
+  if not exists (select 1 from information_schema.columns where table_schema = current_schema() and table_name = 'jobs' and column_name = 'agent_share') then
+    alter table jobs add column agent_share jsonb;
+    update jobs j set agent_share = x.ids from (
+      select k.id, jsonb_object_agg(a.id::text, true) as ids from jobs k left join leads l on l.id = k.lead_id
+        join estate_agents a on a.id in (k.estate_agent_id, l.estate_agent_id, l.referred_by)
+       where (k.survey_sent_at is not null or k.report_ready_at is not null) and k.paid_at is not null group by k.id) x where x.id = j.id;
+  end if;
+end $$;

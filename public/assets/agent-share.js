@@ -26,8 +26,8 @@
     row.appendChild(chip('WhatsApp', 'https://wa.me/?text=' + encodeURIComponent(words)));
     row.appendChild(chip('Text', 'sms:?&body=' + encodeURIComponent(words)));
     row.appendChild(chip('Email', 'mailto:?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(words)));
-    row.appendChild(btn('pt-chip', 'Copy link', function () {
-      (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { P.toast('Link copied.'); }, function () { P.toast(url); });
+    row.appendChild(btn('pt-chip', url ? 'Copy link' : 'Copy', function () {
+      (navigator.clipboard ? navigator.clipboard.writeText(url || words) : Promise.reject()).then(function () { P.toast(url ? 'Link copied.' : 'Copied.'); }, function () { P.toast(url || words); });
     }));
     box.appendChild(row);
   }
