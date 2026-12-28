@@ -67,6 +67,7 @@ test('sent, answered by an owner, read and booked from', { skip: !chromium && 'n
   await s.waitForSelector('#check-1 textarea');
   assert.match(await flat(s, '#check-1'), /Harbour Homes, Woolwich.*To answer/);
   const boxes = s.locator('#check-1 .ck-field textarea');
+  await s.click('#check-1 button:has-text("Yes")'); await s.click('#check-1 button:has-text("Send to their page")'); await s.waitForSelector('text=Say what the survey says about damp.');
   await boxes.nth(0).fill('High readings on the rear wall (page 12).'); await s.click('#check-1 button:has-text("Worth checking")');
   await boxes.nth(1).fill('What is causing it.'); await boxes.nth(2).fill('Has the gutter been checked?'); await s.click('#check-1 button:has-text("Yes")'); await boxes.nth(3).fill('The cause decides the cost.');
   assert.equal(await fits(s), true); if (process.env.SHOT) await s.screenshot({ path: `${process.env.SHOT}/check-staff.png`, fullPage: true });

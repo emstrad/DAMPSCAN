@@ -2720,3 +2720,26 @@ create index if not exists agent_checks_open_idx on agent_checks (due_at) where 
 alter table outreach_contacts add column if not exists call_on date;
 alter table outreach_contacts add column if not exists business_type text;
 alter table outreach_contacts add column if not exists agreed boolean not null default false;
+
+-- Outreach on the Agents page (lib/outreach-board.js, the owner, 28 Dec 2026): who to ring today at a glance, every
+-- email with its words, and every call with what happened. tps: checked against the Telephone Preference Service
+-- lists before a cold call ('listed' is never rung). ring_on and ring_state are for agents we already work with.
+alter table outreach_contacts add column if not exists phone text;
+alter table outreach_contacts add column if not exists role text;
+alter table outreach_contacts add column if not exists line text;
+alter table outreach_contacts add column if not exists tps text check (tps in ('clear', 'listed'));
+alter table outreach_events add column if not exists body text;
+create table if not exists outreach_calls (
+  id       bigserial primary key,
+  at       timestamptz not null default now(),
+  site     text,
+  email    text,
+  agent_id bigint references estate_agents (id) on delete cascade,
+  outcome  text not null check (outcome in ('no_answer', 'spoke', 'call_back', 'yes', 'not_now', 'stop')),
+  note     text,
+  by_name  text
+);
+create index if not exists outreach_calls_email_idx on outreach_calls (email, at desc);
+create index if not exists outreach_calls_agent_idx on outreach_calls (agent_id, at desc);
+alter table estate_agents add column if not exists ring_on date;
+alter table estate_agents add column if not exists ring_state text check (ring_state in ('later', 'partner', 'stop'));

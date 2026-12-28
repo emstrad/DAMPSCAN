@@ -820,6 +820,14 @@ checks the mechanical ones.
   never softened for a sale; a correction keeps what was said; something dangerous is at the top and makes a to-do to ring. One of our own reports is
   opened, not checked. Waiting ones are on What's next, and one nearly due warns once. Free for sales and letting agents alike; no referral fees, gifts or contracts,
   and their records are never held back. A survey stays on an agent's page for good (the 400 day limit is gone: their history is why they stay).
+- Outreach (the owner, 28 Dec 2026: "color code the actual pill of the agent to quickly glance if they need a call or not, because Tom can do that")
+  (`lib/outreach-board.js`, `lib/partners.js`, `lib/outreach-emails.js` with its words in `content/outreach-emails.js`, `public/staff/agent-outreach.js`): a switch
+  on the Agents page, Partners or Outreach. Anyone emailed is there by themselves; a cold agent joins Partners only on a yes, and an agency on file
+  is that agent, never a second. Pills: Call today amber, Reply waiting blue, the next date grey, Partner green, Knows us (agents who have used us, rung first).
+  Three emails (day 1, 5, 12) in Tom's name from ATi's own address and Tom rings two working days after the first; after a call one tap says what happened
+  and what follows is always the same; any reply stops the next email; a cold number is checked against the TPS and CTPS lists before Call shows (the law).
+  New agents wait while Tom has five calls to catch up on or nobody is free in the next week; one person at a branch at a time; nothing on a bank holiday or
+  over Christmas. Sales people hear about keeping the sale moving, property managers about fewer calls, never the area's housing. How many a day stays the owners' limit in Settings.
 - The money board (`/staff/money-board.html`, Company's More, the owner, 24 Dec 2026: "a proper flex board that's great to
   have on a wall, big number and sound"; `lib/money-board.js`, `lib/board-stats.js`, `/api/admin/board`, `money-board.js`,
   `mb-*.js`, how to put it on a wall in docs/money-board.md): what the company has right now, Stripe's live balance (with

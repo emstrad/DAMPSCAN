@@ -220,9 +220,16 @@ a.pill{display:inline-flex;align-items:center;text-decoration:none}
 .ck-item>summary,.ck-done>summary{list-style:none}
 .ck-item>summary::-webkit-details-marker,.ck-done>summary::-webkit-details-marker{display:none}
 .ck-item[open]>summary .c-chev{transform:rotate(90deg)}
-.ck-body{align-items:stretch;gap:10px}
+.ck-body{display:flex;flex-direction:column;align-items:stretch;gap:12px}
 .ck-field{display:flex;flex-direction:column;gap:4px}
 .ck-field textarea{width:100%;min-height:64px;padding:12px;border-radius:12px;border:1px solid var(--line-strong);background:var(--panel);color:var(--text);font:inherit;font-size:16px;line-height:1.45;resize:vertical}
 .ck-msg{margin:0;color:var(--warn);font-weight:600}
 .ck-msg:empty{display:none}
 .ck-ask>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--muted);font-weight:600}
+/* Outreach on the Agents page (agent-outreach.js). */
+.or-switch{margin-bottom:16px}
+.or-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 12px}
+.or-top b{font-size:20px}
+.ck-log>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:14px}
+#ag-outreach h2{margin:24px 0 8px;font-size:18px}
+#ag-outreach .sv-input{width:100%;min-height:44px}

@@ -5,6 +5,8 @@
   'use strict';
   var U = global.DSUI, node = U.node, box = document.getElementById('ag-checks'), AREA = function () { return global.DSSURVEY.here(); };
   if (!box) return;
+  /* A refusal comes back as words, not an error: said, never taken as done. */
+  var ask = async function (body) { var r = await U.send('/api/admin/agents?area=' + AREA(), body); if (!r.ok) throw new Error((r.data && r.data.message) || 'That didn\u2019t go through. Try again.'); return r.data; };
   var LINES = [['says', 'What the survey says about damp, with the page number'], ['missing', 'What it doesn\u2019t tell them'], ['ask', 'What to ask next'], ['why', 'Why a damp survey is, or isn\u2019t, worth it']];
   var when = function (iso) { return new Date(iso).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Europe/London' }); };
 
@@ -39,16 +41,16 @@
       if (v.survey === null) { msg.textContent = 'Say whether a damp survey is worth it.'; return; }
       go.disabled = true; msg.textContent = '';
       try {
-        var r = await U.send('/api/admin/agents?area=' + AREA(), Object.assign({ op: 'answer', id: c.id }, v));
+        var r = await ask(Object.assign({ op: 'answer', id: c.id }, v));
         body.textContent = ''; body.appendChild(node('p', null, 'On their page.')); if (r.email) body.appendChild(emailLink(r.email)); setTimeout(load, r.email ? 20000 : 1200);
       } catch (e) { go.disabled = false; msg.textContent = e.message; }
     });
     body.appendChild(msg); body.appendChild(go);
     if (c.status === 'new') {
-      var ask = node('details', 'ck-ask'); ask.appendChild(node('summary', null, 'Can\u2019t read it?')); var need = '';
-      ask.appendChild(text('Which part, in words they\u2019ll see', '', function (x) { need = x; }, 2));
-      var b = node('button', 'btn', 'Ask for a clearer copy'); b.type = 'button'; b.addEventListener('click', async function () { try { await U.send('/api/admin/agents?area=' + AREA(), { op: 'clearer', id: c.id, need: need }); load(); } catch (e) { msg.textContent = e.message; } });
-      ask.appendChild(b); body.appendChild(ask);
+      var again = node('details', 'ck-ask'); again.appendChild(node('summary', null, 'Can\u2019t read it?')); var need = '';
+      again.appendChild(text('Which part, in words they\u2019ll see', '', function (x) { need = x; }, 2));
+      var b = node('button', 'btn', 'Ask for a clearer copy'); b.type = 'button'; b.addEventListener('click', async function () { try { await ask({ op: 'clearer', id: c.id, need: need }); load(); } catch (e) { msg.textContent = e.message; } });
+      again.appendChild(b); body.appendChild(again);
     }
   }
 
