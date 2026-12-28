@@ -214,3 +214,15 @@ a.pill{display:inline-flex;align-items:center;text-decoration:none}
 #rc-show{margin:8px 0 16px}
 /* Fields on the Recruits and Payouts forms, dark like every staff field. */
 .rc-move select,.rc-move input,.rc-note input{box-sizing:border-box;padding:0 12px;border-radius:12px;border:1px solid var(--line-strong);background:var(--navy-2);color:var(--text);font:inherit;font-size:16px;color-scheme:dark}
+/* Free checks on the Agents page (agent-checks.js). */
+.ck-sec:empty{display:none}
+.ck-sec{margin-bottom:24px}
+.ck-item>summary,.ck-done>summary{list-style:none}
+.ck-item>summary::-webkit-details-marker,.ck-done>summary::-webkit-details-marker{display:none}
+.ck-item[open]>summary .c-chev{transform:rotate(90deg)}
+.ck-body{align-items:stretch;gap:10px}
+.ck-field{display:flex;flex-direction:column;gap:4px}
+.ck-field textarea{width:100%;min-height:64px;padding:12px;border-radius:12px;border:1px solid var(--line-strong);background:var(--panel);color:var(--text);font:inherit;font-size:16px;line-height:1.45;resize:vertical}
+.ck-msg{margin:0;color:var(--warn);font-weight:600}
+.ck-msg:empty{display:none}
+.ck-ask>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--muted);font-weight:600}

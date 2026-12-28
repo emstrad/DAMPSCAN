@@ -811,6 +811,15 @@ checks the mechanical ones.
   (as Website), Insights and Records are no longer damp section tabs: they sit
   in Company's tab row (`company-hub.js` draws the same row on those pages),
   reached through ALSO in area.js; Verge and CoolRight keep their own.
+- The free check (the owner, 28 Dec 2026: "every agent gets a free check on their page", no retainer: the plan is the owners' Estate agents master plan)
+  (`lib/agent-checks.js`, `lib/check-answers.js`, `lib/check-share.js`, `agent-check.js`, `check-parts.js`, `public/check.html`, staff `agent-checks.js`, `/api/admin/agents`):
+  an agent sends a survey they have received (files, photos or pasted words) from their page and gets five lines back by 5pm on the next working day
+  (`lib/working-days.js`, bank holidays by rule): what it says about damp, how worried, what it doesn't say, what to ask, and whether a damp survey is worth it.
+  The buyer has to have agreed (a tick) or sends it themselves on the agent's link (/c/<token>, copied from the agent's phone), which shows the answer
+  and a booking link, never the file. Dot drafts (free_checks, draft_free_check); only an owner signed in sends one, on the Agents page; never "no damp",
+  never softened for a sale; a correction keeps what was said; something dangerous is at the top and makes a to-do to ring. One of our own reports is
+  opened, not checked. Waiting ones are on What's next, and one nearly due warns once. Free for sales and letting agents alike; no referral fees, gifts or contracts,
+  and their records are never held back. A survey stays on an agent's page for good (the 400 day limit is gone: their history is why they stay).
 - The money board (`/staff/money-board.html`, Company's More, the owner, 24 Dec 2026: "a proper flex board that's great to
   have on a wall, big number and sound"; `lib/money-board.js`, `lib/board-stats.js`, `/api/admin/board`, `money-board.js`,
   `mb-*.js`, how to put it on a wall in docs/money-board.md): what the company has right now, Stripe's live balance (with
@@ -1587,7 +1596,7 @@ checks the mechanical ones.
   every outreach send passes one gate (maySend, then recordSent; outreach_record's sends too): the pause switch, a cap a
   day per audience across every mailbox (dot_controls caps: agents 2, surveyors 10, other 5, firms to buy 0), each
   mailbox's warm-up (10 a day, 10 more a week, up to its cap) and its pause at 3 or more bounces over 5% in 7 days,
-  weekdays 8 to 6 London (OUTREACH_HOURS=off only in tests), three touches four then seven days apart, never an opt-out,
+  weekdays 8 to 6 London (OUTREACH_HOURS=off only in tests), never a sole trader, partnership or personal address that has not agreed (28 Dec 2026), three touches four then seven days apart, never an opt-out,
   a stopped firm or a customer, one brand per firm for 180 days. A reply's outcome is applied the same way each time (a
   complaint stops the firm and makes an owners' to-do). Experiments are on outreach only, agents or surveyors, one at a
   time per audience, variants handed out in turn and counted by the server (outreach_results), never on customer
