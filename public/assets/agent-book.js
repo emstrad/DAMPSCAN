@@ -5,7 +5,7 @@
 (function (global) {
   'use strict';
   var P = global.PT, h = P.h, t = P.t, btn = P.btn, money = P.money;
-  var scrim, sheet, body, form, booked;
+  var scrim, sheet, body, form, booked, survey;
 
   function field(name, label, opts) {
     opts = opts || {};
@@ -60,7 +60,9 @@
       body.appendChild(choice('access', 'Who lets us in?', [['agent', 'We have the keys'], ['vendor', 'The vendor'], ['tenant', 'The tenant']]));
       if (form.access && form.access !== 'agent') body.appendChild(field('contact', 'Their name and number (optional)'));
       body.appendChild(field('note', 'Anything we should know (optional)'));
-      body.appendChild(next('Next', function () { if (!form.reason) form.reason = 'other'; if (!form.access) form.access = 'agent'; send(); }));
+      /* The buyer's own survey, if they have one: our surveyor reads it first (the owner, 28 Dec 2026). */
+      var up = h('div', 'ag-q'); up.appendChild(t('span', 'pt-label', 'Pre-purchase survey (optional)')); global.AGENTSURVEY.picker(up, survey); body.appendChild(up);
+      body.appendChild(next('Next', function () { var no = global.AGENTSURVEY.problem(survey); if (no) return P.toast(no); if (!form.reason) form.reason = 'other'; if (!form.access) form.access = 'agent'; send(); }));
     }
   ];
 
@@ -75,13 +77,16 @@
 
   /* The enquiry is made now, so leaving at the time step still leaves it with us. */
   function send() {
-    var b = body.querySelector('.pt-btn'); b.classList.add('busy'); b.disabled = true;
+    var b = [].slice.call(body.querySelectorAll('.pt-btn')).pop(); b.classList.add('busy'); b.disabled = true;
     var x = {}; Object.keys(form).forEach(function (k) { x[k] = form[k]; }); x.op = 'book';
     global.AGENT.post(x).then(function (r) {
       if (!r.ok) { b.classList.remove('busy'); b.disabled = false; if (r.errors) { var k = Object.keys(r.errors)[0]; P.toast(r.errors[k]); go(['address', 'postcode', 'town'].indexOf(k) !== -1 ? 0 : ['name', 'phone', 'email'].indexOf(k) !== -1 ? 1 : 2); shake([k]); } else P.toast('That didn\'t go through. Try again.'); return; }
       /* Already booked at this property: said, never a second survey. */
       if (r.already) return already(r.already);
-      booked = { leadId: r.leadId, sessionId: r.sessionId, texts: r.texts !== false }; if (r.name) form.name = r.name; global.AGENT.reload();
+      booked = { leadId: r.leadId, sessionId: r.sessionId, texts: r.texts !== false }; if (r.name) form.name = r.name;
+      /* Behind the booking, never holding it up: if it fails, the card still offers it. */
+      if ((survey.files || []).length) global.AGENTSURVEY.send(survey, { lead: r.leadId }).then(function () { global.AGENT.reload(true); }, function () { P.toast('The survey didn\u2019t upload. Add it from the card.'); });
+      global.AGENT.reload();
       /* A recheck keeps the survey they had (the owner, 17 Dec 2026): straight to the times, at today's price for it. */
       if (form.choice) { head('The survey'); lead('survey', { choice: form.choice }).then(function (x) { if (x.ok) times(); else size(); }); }
       else size();
@@ -164,7 +169,7 @@
 
   /* prefill: the property, from "Book another visit here" on a survey already done. */
   function open(prefill) {
-    form = {}; booked = null;
+    form = {}; booked = null; survey = {};
     Object.keys(prefill || {}).forEach(function (k) { form[k] = prefill[k]; });
     if (!sheet) {
       scrim = h('div', 'pt-scrim'); scrim.addEventListener('click', close);

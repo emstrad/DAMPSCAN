@@ -90,7 +90,7 @@ export default async function handler(req, res) {
      body is read once and left on the request for the route to read again. */
   const action = actionFrom(req.url);
   /* A signed report link (lib/report-file.js, for the final email) has no sign-in; the route checks its signature itself. */
-  const signedReport = action === 'attachment' && /[?&](report|check)=\d+/.test(req.url) && /[?&]sig=/.test(req.url);
+  const signedReport = action === 'attachment' && /[?&]report=\d+/.test(req.url) && /[?&]sig=/.test(req.url);
   if (req.method === 'GET' && !signedReport && !['mcp', 'oauth', 'push', 'usage', 'quick'].includes(action)) {
     const scope = await requireScope(req, res);
     if (!scope) return;

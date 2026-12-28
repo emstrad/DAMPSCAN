@@ -57,15 +57,19 @@
   <div class="state" id="state">Loading…</div>
   <div id="content" hidden>
     <section class="ck-sec" id="ag-checks"></section>
+    <div class="c-seg or-switch" id="ag-switch" role="group" aria-label="Partners or outreach" hidden><button type="button" data-v="partners" aria-pressed="true">Partners</button><button type="button" data-v="outreach" aria-pressed="false">Outreach<span></span></button></div>
+    <section class="ck-sec" id="ag-outreach" hidden></section>
+    <div id="ag-partners">
     <section class="sv-top" id="top"></section>
     <label class="sr-only" for="ag-q">Search agents</label>
     <input id="ag-q" class="sv-input" type="search" placeholder="Search agents" />
     <div class="ag-list" id="ag-list"></div>
     <div class="c-rows ag-add" id="ag-add"></div>
+    </div>
   </div>
 </main>
 
 <script src="/staff/ui.js"></script><script src="/staff/area.js"></script>
-<script src="/staff/survey-common.js"></script><script src="/staff/company-agents.js"></script><script src="/staff/agents.js"></script><script src="/staff/agent-checks.js"></script>
+<script src="/staff/survey-common.js"></script><script src="/staff/company-agents.js"></script><script src="/staff/agents.js"></script><script src="/staff/agent-outreach.js"></script>
 </body>
 </html>
