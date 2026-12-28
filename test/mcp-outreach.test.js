@@ -152,3 +152,15 @@ test('experiments on outreach only, each variant in turn, counted by the server;
   const card = (await call(me, 'partner_scorecard', { brand: 'bh' })).structuredContent.partners;
   assert.deepEqual(card.map((c) => [c.name, c.sent, c.quiet]), [['Poole Homes', 0, 'never sent anyone yet']]);
 });
+
+test('a sole trader or a personal address is never emailed unless they agreed; an interested agent comes back to ring (28 Dec 2026)', async () => {
+  const me = await owners();
+  await call(me, 'outreach_mailbox', { address: 'hello@bhdampsurvey.co.uk', brand: 'bh', started_on: '2026-01-01' });
+  const r = (await call(me, 'outreach_prospect', { prospects: [prospect('jo@jolettings.co.uk', 'letting agent', { business_type: 'sole trader' }), prospect('jo@gmail.com'), prospect('ann@annlettings.co.uk', 'letting agent', { business_type: 'sole trader', agreed: true }), prospect('sam@ltdhomes.co.uk', 'estate agent', { business_type: 'company' })] })).structuredContent;
+  assert.deepEqual(r.added, ['ann@annlettings.co.uk', 'sam@ltdhomes.co.uk']);
+  assert.match((await call(me, 'outreach_sent', { email: 'jo@gmail.com', mailbox: 'hello@bhdampsurvey.co.uk', kind: 'estate agent' })).content[0].text, /personal address/);
+  await call(me, 'outreach_sent', { email: 'sam@ltdhomes.co.uk', mailbox: 'hello@bhdampsurvey.co.uk' });
+  await call(me, 'outreach_log_reply', { email: 'sam@ltdhomes.co.uk', outcome: 'interested' });
+  const due = (await pool.query(`select call_on > current_date as ahead from outreach_contacts where email = 'sam@ltdhomes.co.uk'`)).rows[0];
+  assert.equal(due.ahead, true, 'never lost');
+});

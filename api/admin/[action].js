@@ -58,11 +58,12 @@ import recruits from '../../lib/routes/admin/recruits.js';
 import payouts from '../../lib/routes/admin/payouts.js';
 import team from '../../lib/routes/admin/team.js';
 import account from '../../lib/routes/admin/account.js';
+import agents from '../../lib/routes/admin/agents.js';
 import board from '../../lib/routes/admin/board.js';
 
 export const config = { runtime: 'nodejs' };
 
-const ROUTES = { board, pay, quick, conversions, hours, scheduling, attachment, bank, business, calendar, clients, contracts, coolright, due, insights, jobs, leads, mcp, me, oauth, people, photos, pricebook, push, quoted, rates, roofing, search, snooze, summary, surveys, texts, todos, usage, recruits, payouts, team, account };
+const ROUTES = { agents, board, pay, quick, conversions, hours, scheduling, attachment, bank, business, calendar, clients, contracts, coolright, due, insights, jobs, leads, mcp, me, oauth, people, photos, pricebook, push, quoted, rates, roofing, search, snooze, summary, surveys, texts, todos, usage, recruits, payouts, team, account };
 
 export default async function handler(req, res) {
   if (!requireMethod(req, res, ['GET', 'POST', 'DELETE'])) return;
@@ -89,7 +90,7 @@ export default async function handler(req, res) {
      body is read once and left on the request for the route to read again. */
   const action = actionFrom(req.url);
   /* A signed report link (lib/report-file.js, for the final email) has no sign-in; the route checks its signature itself. */
-  const signedReport = action === 'attachment' && /[?&]report=\d+/.test(req.url) && /[?&]sig=/.test(req.url);
+  const signedReport = action === 'attachment' && /[?&](report|check)=\d+/.test(req.url) && /[?&]sig=/.test(req.url);
   if (req.method === 'GET' && !signedReport && !['mcp', 'oauth', 'push', 'usage', 'quick'].includes(action)) {
     const scope = await requireScope(req, res);
     if (!scope) return;

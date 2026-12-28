@@ -16,16 +16,20 @@
       if (!r.ok) { box.appendChild(t('p', null, 'That didn\u2019t work. Refresh and try again.')); return; }
       var words = 'Please pick a time for the damp survey at ' + r.line1 + ': ' + r.url;
       box.appendChild(t('small', null, 'Only picks a time. They never see the report or the money.'));
-      var row = h('div', 'pt-chips');
-      if (navigator.share) row.appendChild(btn('pt-chip', 'Share', function () { navigator.share({ text: words }).catch(function () {}); }));
-      row.appendChild(chip('WhatsApp', 'https://wa.me/?text=' + encodeURIComponent(words)));
-      row.appendChild(chip('Text', 'sms:?&body=' + encodeURIComponent(words)));
-      row.appendChild(chip('Email', 'mailto:?subject=' + encodeURIComponent('Pick a time for the damp survey') + '&body=' + encodeURIComponent(words)));
-      row.appendChild(btn('pt-chip', 'Copy link', function () {
-        (navigator.clipboard ? navigator.clipboard.writeText(r.url) : Promise.reject()).then(function () { P.toast('Link copied.'); }, function () { P.toast(r.url); });
-      }));
-      box.appendChild(row);
+      shareRow(box, words, r.url, 'Pick a time for the damp survey');
     });
+  }
+  /* The ways an agent passes a link on from their own phone: nothing is sent by us. */
+  function shareRow(box, words, url, subject) {
+    var row = h('div', 'pt-chips');
+    if (navigator.share) row.appendChild(btn('pt-chip', 'Share', function () { navigator.share({ text: words }).catch(function () {}); }));
+    row.appendChild(chip('WhatsApp', 'https://wa.me/?text=' + encodeURIComponent(words)));
+    row.appendChild(chip('Text', 'sms:?&body=' + encodeURIComponent(words)));
+    row.appendChild(chip('Email', 'mailto:?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(words)));
+    row.appendChild(btn('pt-chip', 'Copy link', function () {
+      (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { P.toast('Link copied.'); }, function () { P.toast(url); });
+    }));
+    box.appendChild(row);
   }
 
   /* Off until they tick it; a mobile of their own to tick it. */
@@ -48,5 +52,5 @@
     });
   }
 
-  window.AGENTSHARE = { tenant: tenant, notify: notify };
+  window.AGENTSHARE = { tenant: tenant, notify: notify, row: shareRow };
 })();
