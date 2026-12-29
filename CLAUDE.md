@@ -1589,7 +1589,13 @@ checks the mechanical ones.
   Today's enquiries (`lib/end-of-day.js`, `enquiries-today.js`): everyone since 5pm yesterday and any older one
   untouched, not contacted first, by whom and who has them, folded at the top of What's next, and one 5pm alert a day
   per survey business from the every-minute run. Tools: claim, let_go, todays_enquiries (`lib/mcp/claim-tools.js`,
-  `test/claims.test.js`). Each job moves from Tom's personal Dot only when Tom says "switch".
+  `test/who-has-it.test.js`). Each job moves from Tom's personal Dot only when Tom says "switch".
+- The leaderboard (Company's Leaderboard tab, the owner, 29 Dec 2026: "a little fun leaderboard between me and Tom... employee of
+  the month"; `lib/leaderboard.js`, `company-leaderboard.js`, tool leaderboard): a point is a customer a person took ("I've got
+  this", by a tap or through their Dot for them) whose ATi or DampScan survey was then booked: the last person who had them,
+  within 60 days, once per survey (claim_log.won_job_id); a Dot's own claims score for nobody; one cancelled before the month
+  ends gives the point back. A finished month is kept as it ended (month_winners), and both owners are told once, the first
+  morning after. Counts only, never pay (`test/leaderboard.test.js`).
 - The team space (`lib/mcp/team-space-tools.js`, the owner, 21 Dec 2026: "me, Tom, Dot, and you into an
   interconnected space"), owners only: one board for Scott, Tom, each Dot and Claude Code (`board_post`,
   `board_read`, `board_update`; a claim holds 24 hours), and the outreach record every Dot and mailbox shares

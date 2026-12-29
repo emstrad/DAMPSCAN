@@ -2756,3 +2756,28 @@ create table if not exists claims (
   until       timestamptz not null
 );
 create index if not exists claims_until_idx on claims (until);
+
+-- The leaderboard (lib/leaderboard.js, the owner, 29 Dec 2026): every customer a person took ("I've got this"), and the
+-- survey it became. won_job_id is set once, so a survey counts for one person in one month however often it moves.
+-- month_winners keeps each finished month as it ended.
+create table if not exists claim_log (
+  id          bigserial primary key,
+  key         text not null,
+  site        text not null,
+  lead_id     bigint,
+  job_id      bigint,
+  person      text not null,
+  taken_at    timestamptz not null default now(),
+  let_go_at   timestamptz,
+  won_job_id  bigint,
+  won_at      timestamptz
+);
+create unique index if not exists claim_log_won_idx on claim_log (won_job_id) where won_job_id is not null;
+create index if not exists claim_log_key_idx on claim_log (key, taken_at desc);
+create table if not exists month_winners (
+  month      text primary key,
+  winner     text,
+  scores     jsonb not null,
+  closed_at  timestamptz not null default now(),
+  told_at    timestamptz
+);

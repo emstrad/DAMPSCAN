@@ -233,3 +233,17 @@ a.pill{display:inline-flex;align-items:center;text-decoration:none}
 .ck-log>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:14px}
 #ag-outreach h2{margin:24px 0 8px;font-size:18px}
 #ag-outreach .sv-input{width:100%;min-height:44px}
+
+/* The leaderboard: two sides level with each other, gold for whoever is ahead. */
+.lb-say{margin:0 0 12px;color:var(--muted)}
+.lb-race{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.lb-side{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 12px;border:1px solid var(--line);border-radius:16px;background:var(--panel);text-align:center;min-width:0}
+.lb-side.is-ahead{border-color:#d9a93a}
+.lb-crown{height:26px;color:#f0c14b}
+.lb-name{font-size:18px}
+.lb-n{font-size:56px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.lb-side.is-ahead .lb-n{color:#f0c14b}
+.lb-bar{display:block;width:100%;height:8px;margin:8px 0;border-radius:99px;background:var(--navy-2);overflow:hidden}
+.lb-bar i{display:block;height:100%;border-radius:99px;background:var(--accent)}
+.lb-side.is-ahead .lb-bar i{background:#d9a93a}
+.lb-past{cursor:default}
