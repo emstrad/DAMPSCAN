@@ -1577,8 +1577,8 @@ checks the mechanical ones.
   standard partner agreement and quality. Money, buying firms, contracts and legal matters stay with the owners.
   Two assistants on one login are two (`scopeFromToken` adds the ChatGPT client: agentKey, and agentName from
   `name_me`), so the brain marks what each has read and the board says who acted.
-- Two Dots in sync (the owners, 29 Dec 2026: "it should not be one over another"): Scott's Dot and Tom's Dot (Jarvis)
-  are equals on the same cards, brain and board. Who has each customer (`lib/claims.js`, one row per customer in claims,
+- Two Dots in sync (the owners, 29 Dec 2026: "it should not be one over another"): Charvis (Scott's Dot) and Jarvis
+  (Tom's; `dotOwner` in lib/owner-names.js) are equals on the same cards, brain and board. Who has each customer (`lib/claims.js`, one row per customer in claims,
   kept under their enquiry so it follows them once booked): the first to claim gets it, however close together, and
   everyone else is told who. A person's lasts 24 hours, a Dot's two; taken over only by a person (asked first) or by a Dot
   on its person's word. "I've got this" (`public/staff/claims.js`) sits on What's next, each to-do, today's enquiries,

@@ -34,7 +34,7 @@ beforeEach(async () => {
   await pool.query("insert into grants (person_id, business_slug, level) values ($1, 'dampscan', 'manage'), ($1, 'ati-london', 'manage')", [id]);
   scott = await scopeFor({ person: false, name: 'Owners' });
   tom = await scopeFor({ person: true, sub: id });
-  scottDot = { ...scott, viaAssistant: true, agentKey: 's1', agentName: "Scott's Dot" };
+  scottDot = { ...scott, viaAssistant: true, agentKey: 's1', agentName: 'Charvis' };
   jarvis = { ...tom, viaAssistant: true, agentKey: 't1', agentName: 'Jarvis' };
 });
 after(async () => { await pool.query(RESET); await pool.end(); });
@@ -86,6 +86,9 @@ test('a Dot claims in its own name, its person takes it straight over, and it ru
   assert.equal((await post(scott, { op: 'claim', kind: 'lead', id })).status, 200, 'run out, so free');
   const unnamed = await dot({ ...tom, viaAssistant: true, agentKey: 'n1', agentName: null }, 'claim', { ref: `lead:${id}` });
   assert.match(text(unnamed), /name_me/);
+  /* On the owners' shared login Charvis is Scott's; Jarvis there is nobody's, so never claims in Scott's name. */
+  const lost = await dot({ ...scott, viaAssistant: true, agentKey: 'j2', agentName: 'Jarvis' }, 'claim', { ref: `lead:${id}`, for_person: true, take_over: true });
+  assert.match(text(lost), /their own sign in/);
 });
 
 test('the claim follows the customer once booked or folded into a second form, and shows on every list', async () => {
