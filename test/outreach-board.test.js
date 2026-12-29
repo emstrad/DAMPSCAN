@@ -120,6 +120,7 @@ test('the emails: every one filled, the brand\'s own, the first plain, and never
     if (touch === 1) assert.doesNotMatch(e.html, /border-radius:99px|bgcolor="#1/, 'no pictures or button in the first');
   }
   assert.match(outreachEmail({ site: 'dampscan', kind: 'estate agent', touch: 1 }).html, />DAMP<span style="color:#1f6fae">SCAN<\/span><\/span><br><span[^>]*>SURVEY SPECIALISTS</, 'the site\'s own logo');
+  assert.doesNotMatch(outreachEmail({ site: 'bh', kind: 'estate agent', touch: 1 }).html, />BH<|BHDAMP/, 'a name in three words stays as it is');
   assert.match(outreachEmail({ site: 'ati-london', kind: 'estate agent', role: 'Lettings manager', touch: 1 }).subject, /calls/, 'property managers hear about the calls');
   assert.doesNotMatch(JSON.stringify(SEQUENCES), /older housing|Victorian|\u2014/, 'never the area\'s housing');
 });
