@@ -2737,3 +2737,22 @@ do $$ begin
        where (k.survey_sent_at is not null or k.report_ready_at is not null) and k.paid_at is not null group by k.id) x where x.id = j.id;
   end if;
 end $$;
+
+-- Who has each customer (lib/claims.js, the owner, 29 Dec 2026: two Dots, Scott and Tom, and nobody contacted twice).
+-- One live row per customer (key: the enquiry they came from, else the job; or a to-do about no customer), so the
+-- first to claim gets it, however close together. It runs out by itself (until). side is whose assistant it is.
+create table if not exists claims (
+  key         text primary key,
+  site        text,
+  lead_id     bigint,
+  job_id      bigint,
+  todo_id     bigint,
+  holder      text not null,
+  side        text,
+  by_name     text not null,
+  is_person   boolean not null default false,
+  what        text,
+  claimed_at  timestamptz not null default now(),
+  until       timestamptz not null
+);
+create index if not exists claims_until_idx on claims (until);

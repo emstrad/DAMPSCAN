@@ -56,6 +56,7 @@
       : 'nobody in touch yet, ' + ago(c.since).replace(' ago', '') + ' waiting')));
     var flags = [];
     var add = function (text, tone) { flags.push([text, tone || '']); };
+    if (c.claim) add(c.claim.mine ? 'You have this' : c.claim.by + ' has this', c.claim.mine ? 'is-good' : 'is-info');
     if (c.awaitingAgent) add('Waiting on ' + (c.agent || 'the agent'), 'is-info');
     else if (c.agent) add('Agent: ' + c.agent, 'is-info');
     if (c.deadline) add('Report by ' + c.deadline, 'is-warn');

@@ -49,6 +49,7 @@
     var right = U.node('span', 'c-r');
     if (r.owedPence) right.appendChild(U.node('span', 'c-tag is-warn', pounds(r.owedPence)));
     if (r.oldMoney) right.appendChild(U.node('span', 'c-tag', 'Old money'));
+    var has = global.DSCLAIM.tag(r.claim); if (has) right.appendChild(has);
     if (r.postponed) right.appendChild(U.node('span', 'c-tag', 'Postponed'));
     right.appendChild(U.node('span', 'c-chev', '›'));
     b.appendChild(l); b.appendChild(right);
@@ -58,6 +59,10 @@
     chips.appendChild(U.node('span', 'c-sub', NAME[r.site] || ''));
     if (r.phone) { var a = U.node('a', 'chip', 'Call'); a.href = 'tel:' + String(r.phone).replace(/[^\d+]/g, ''); chips.appendChild(a); }
     if (r.email) { var m = U.node('a', 'chip', 'Email'); m.href = 'mailto:' + r.email; chips.appendChild(m); }
+    /* Who is on it: one tap, and the other owner's phone hears (claims.js). */
+    if ((r.claim || r.lane === 'now' || r.lane === 'us') && (r.jobId || r.leadId)) {
+      chips.appendChild(global.DSCLAIM.control({ kind: r.leadId && !r.jobId ? 'lead' : 'job', id: r.jobId || r.leadId, site: r.site, name: r.name }, r.claim, load, { bare: true }));
+    }
     li.appendChild(chips);
     /* The brain read something in an email and asks before doing it. */
     if (r.ask) {
@@ -200,6 +205,7 @@
     try {
       state.data = await U.get('/api/admin/todos?view=next');
       el('nu-state').hidden = true;
+      global.DSENQTODAY.draw(state.data.enquiries, { ago: ago, open: open, load: load });
       drawDay(state.data.last24);
       drawMoney(state.data.moneyIn);
       draw();

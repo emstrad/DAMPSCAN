@@ -618,3 +618,10 @@ dialog{color-scheme:dark}
 .sheet:focus{outline:none}
 .sheet-fold .sheet-note{white-space:pre-line}
 .sheet-foot:empty{display:none}
+
+/* Who has each customer (claims.js): a tag and one soft button. */
+.cl{display:inline-flex;align-items:center;flex-wrap:wrap;gap:8px}
+.cl-b{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line-strong);background:none;color:var(--accent-hi);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.cl-b.is-quiet{color:var(--text);font-weight:600}
+.cl-err{color:var(--warn)}
+.scc-claim,.j-claim{margin:4px 0 8px}

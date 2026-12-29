@@ -92,10 +92,10 @@
       s.appendChild(acts);
       s.appendChild(U.node('p', 'meta', r.held ? 'Locked on their page until let go.' : r.ready ? (j.paid ? 'Unlocked on their page.' : 'On their page, unlocked once paid in full.') : 'Not on their page until Report ready.'));
     }
-    /* A surveyor's tick is "done, for an owner to check" (lib/report-check.js); the owners see who finished it. */
-    if (!boss) s.appendChild(tick(j, 'surveySent', 'Report done (an owner checks it, then it goes to them)', Boolean(r.submittedBy), 'Sent to the owners to check.'));
+    /* A surveyor's tick releases their own checked report (lib/report-check.js); the owners see who finished it. */
+    if (!boss) s.appendChild(tick(j, 'surveySent', 'Report done: I\'ve checked it', Boolean(r.submittedBy), r.held ? 'Done. It is on hold, so nothing goes yet.' : 'Done. On their page, unlocked once paid.'));
     else {
-      if (r.submittedBy && !r.ready) s.insertBefore(U.node('p', 'sheet-ask', r.submittedBy + ' has finished this report: check it, then Report ready.'), s.children[1] || null);
+      if (r.submittedBy) s.insertBefore(U.node('p', 'meta', 'Checked by ' + r.submittedBy + '.'), s.children[1] || null);
       s.appendChild(tick(j, 'surveySent', 'Report sent', j.reportSent, 'Report marked sent.'));
       /* Sent another way (emailed, handed over): marked sent, no texts about the report. */
       if (!j.reportSent) s.appendChild(btn('Mark sent, no text', 'btn btn--ghost btn--sm', async function () {

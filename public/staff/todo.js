@@ -66,6 +66,10 @@
       e.href = '/staff/schedule.html?area=' + (global.DSSURVEY ? global.DSSURVEY.of(t.site) || 'damp' : 'damp') + '#lead-' + t.leadId;
       body.appendChild(e);
     }
+    /* Who has it, or take it (claims.js): the customer it is about, else the to-do itself. */
+    if (!t.doneAt && t.source !== 'failed' && global.DSCLAIM) {
+      body.appendChild(global.DSCLAIM.control({ kind: t.jobId ? 'job' : t.leadId ? 'lead' : 'todo', id: t.jobId || t.leadId || t.id, site: t.site, name: t.customer || t.text.slice(0, 40) }, t.claim, function () { load(); if (global.DSNEXTUP) global.DSNEXTUP.load(); }));
+    }
     li.appendChild(box);
     li.appendChild(body);
     return li;

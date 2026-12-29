@@ -45,7 +45,7 @@
     tags.appendChild(U.node('span', 'c-tag ' + (s.paid ? 'is-good' : 'is-warn'), s.paid ? 'Paid' : 'Not paid in full'));
     if (s.reportReady) tags.appendChild(U.node('span', 'c-tag is-good', 'Ready'));
     if (s.reportHeld) tags.appendChild(U.node('span', 'c-tag is-warn', 'On hold'));
-    if (s.submittedBy && !s.reportReady) tags.appendChild(U.node('span', 'c-tag is-info', s.submittedBy + ' finished it: check it'));
+    if (s.submittedBy) tags.appendChild(U.node('span', 'c-tag is-info', 'Checked by ' + s.submittedBy));
     li.appendChild(tags);
     var status = U.node('p', 'rs-say', '');
     var first = s.firstName || 'them';
