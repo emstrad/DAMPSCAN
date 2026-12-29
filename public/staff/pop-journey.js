@@ -80,6 +80,8 @@
     var live = j.status === 'booked' || !j.dateSet;
     /* Every part below is its own card, so what a fold holds sits inside it (the owner, 18 Nov 2026). */
     k.body.classList.add('j-cards');
+    /* Who has them, or take them, before anyone rings (claims.js). */
+    if (boss) { var cl = U.node('div', 'j-claim'); k.body.appendChild(cl); need('DSCLAIM', '/staff/claims.js', function () { cl.appendChild(global.DSCLAIM.control({ kind: 'job', id: j.id, site: j.site, name: j.customerName }, j.claim, null)); }); }
     quick(j, k);
     /* Getting in, with the agent: keys, who meets us, who lets us in (lib/access-info.js). */
     var gi = U.node('div'); k.body.appendChild(gi);

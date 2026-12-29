@@ -17,7 +17,7 @@ const run = (name, scope, args) => TOOLS.find((t) => t.name === name).run(scope,
 const BOSS = { isAdmin: true, name: 'Owners', businesses: ['dampscan', 'ati-london'], levels: { dampscan: 'manage', 'ati-london': 'manage' } };
 const TOM_ATI = { isAdmin: false, personId: 3, name: 'Tom', businesses: ['ati-london'], levels: { 'ati-london': 'manage' } };
 const BEN = { isAdmin: false, personId: 9, name: 'Ben', businesses: ['dampscan'], levels: { dampscan: 'work' } };
-const NAMES = ['company_overview', 'company_money', 'pay_book', 'paying_yourselves', 'accountant_view', 'growth_view', 'company_week'];
+const NAMES = ['leaderboard', 'company_overview', 'company_money', 'pay_book', 'paying_yourselves', 'accountant_view', 'growth_view', 'company_week'];
 
 let saved;
 before(async () => { saved = (await pool.query('select tax_bp, lead_bp, shares from job_settings')).rows[0]; await pool.query(await readFile(new URL('../db/schema.sql', import.meta.url), 'utf8')); });

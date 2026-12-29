@@ -54,3 +54,4 @@
 .nu-draft summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--accent, #6aa9ff)}
 .nu-draft-text{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
 .nu-draft-checks{margin:4px 0 8px;padding-left:20px}
+.nu-today-list{padding:4px 0 14px}

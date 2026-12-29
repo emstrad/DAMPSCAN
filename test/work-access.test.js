@@ -142,14 +142,22 @@ test('a work surveyor can mark surveyed and report sent, and nothing that touche
     assert.match(res.json().message, /whoever manages/);
   }
   assert.equal((await api(ronnie, 'DELETE', '/api/admin/jobs', { id })).statusCode, 403);
-  const paid = (await pool.query('select paid_at, deposit_paid_at, survey_sent_at, report_submitted_by, status from jobs where id = $1', [id])).rows[0];
+  const paid = (await pool.query('select paid_at, deposit_paid_at, survey_sent_at, report_submitted_by, report_ready_at, status from jobs where id = $1', [id])).rows[0];
   assert.equal(paid.paid_at, null);
   assert.equal(paid.deposit_paid_at, null);
-  /* The owner's choice, 13 Nov 2026: a surveyor's report waits for an owner's Report ready, so nothing is sent yet. */
+  /* The owners' choice, 29 Dec 2026: the surveyor checks their own report and it goes, as Report ready does. */
   assert.equal(paid.survey_sent_at, null);
   assert.equal(paid.report_submitted_by, 'Ronnie');
-  assert.equal((await pool.query("select count(*)::int as n from sms_outbox where job_id = $1 and kind in ('ready', 'ready_paid', 'report')", [id])).rows[0].n, 0, 'no report text to the customer');
-  assert.match((await pool.query('select text from todos where job_id = $1 and for_owners', [id])).rows[0].text, /^Ronnie has finished Sam's report \(ME14\): check it and press Report ready/);
+  assert.equal((await pool.query("select count(*)::int as n from sms_outbox where job_id = $1 and kind in ('ready', 'ready_paid', 'report')", [id])).rows[0].n, 1, 'the report text, once');
+  assert.ok(paid.report_ready_at, 'on their page');
+  assert.equal((await pool.query('select count(*)::int as n from todos where job_id = $1', [id])).rows[0].n, 0, 'no owner check, no reminder');
+  /* Taken back at once; a report a manager made ready is never undone by it. */
+  await api(ronnie, 'POST', '/api/admin/clients', { id, surveySent: false });
+  assert.equal((await pool.query('select report_ready_at from jobs where id = $1', [id])).rows[0].report_ready_at, null);
+  await pool.query("update jobs set report_ready_at = now() - interval '1 hour' where id = $1", [id]);
+  await api(ronnie, 'POST', '/api/admin/clients', { id, surveySent: true });
+  await api(ronnie, 'POST', '/api/admin/clients', { id, surveySent: false });
+  assert.ok((await pool.query('select report_ready_at from jobs where id = $1', [id])).rows[0].report_ready_at);
 });
 
 test('a work surveyor\'s ChatGPT lists only reads (and mark_report_sent) and refuses a write called by name', async () => {

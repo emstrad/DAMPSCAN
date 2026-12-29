@@ -85,6 +85,8 @@
     var x = btn('×', 'scc-x', shut); x.setAttribute('aria-label', 'Close');
     top.appendChild(x);
     d.appendChild(top);
+    /* Who has them, or take them, before anyone rings (claims.js). */
+    if (opts.act && global.DSCLAIM) { var cl = U.node('div', 'scc-claim'); cl.appendChild(global.DSCLAIM.control({ kind: c.kind, id: c.id, site: c.site, name: c.name }, c.claim, opts.reload)); d.appendChild(cl); }
 
     if (!(c.log || []).some(function (e) { return e.dir !== 'in' && ['Website', 'Inbox', 'Their page', 'Brain'].indexOf(e.by) === -1; })) d.appendChild(U.node('div', 'scc-step is-due', c.page === 'email' ? 'Nobody in touch yet: reply to their email' : 'Nobody in touch yet: call them'));
     else if (N && opts.act) { var step = N.status(c, redo, shut); if (step) d.appendChild(step); }

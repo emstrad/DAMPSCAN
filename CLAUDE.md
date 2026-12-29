@@ -243,10 +243,12 @@ enforces the mechanical ones in CI.
   but every customer's contact details are open to them, so a survey handed
   over at short notice can be reached before it is reassigned. They may
   only mark Surveyed and Report sent (on their own surveys, never a money
-  step), attach a report and tap On my way; their Report sent ("Report done")
-  never reaches the customer: it is submitted for an owner to check, with one
-  owners' to-do and an alert, and goes only when a manager presses Report
-  ready (`lib/report-check.js`, the owner's choice, 13 Nov 2026); ChatGPT read-only
+  step), attach a report and tap On my way; their Report done
+  is their own check of the finished file and releases it, as a manager's Report
+  ready does: on the customer's page (unlocked once paid) and texted two minutes
+  later, the newest file on the card, no owner check and no reminder; a manager's
+  Hold still stops it (`lib/report-check.js`, the owners' choice, 29 Dec 2026, replacing
+  the owner check of 13 Nov); ChatGPT read-only
   plus those marks; no owners' alerts, only their own diary (below).
 - Every filter lives on the server (`lib/figures.js`, `lib/work-only.js`),
   never only in the page. A work-level person reads only what their own pages
@@ -1575,6 +1577,25 @@ checks the mechanical ones.
   standard partner agreement and quality. Money, buying firms, contracts and legal matters stay with the owners.
   Two assistants on one login are two (`scopeFromToken` adds the ChatGPT client: agentKey, and agentName from
   `name_me`), so the brain marks what each has read and the board says who acted.
+- Two Dots in sync (the owners, 29 Dec 2026: "it should not be one over another"): Charvis (Scott's Dot) and Jarvis
+  (Tom's; `dotOwner` in lib/owner-names.js) are equals on the same cards, brain and board. Who has each customer (`lib/claims.js`, one row per customer in claims,
+  kept under their enquiry so it follows them once booked): the first to claim gets it, however close together, and
+  everyone else is told who. A person's lasts 24 hours, a Dot's two; taken over only by a person (asked first) or by a Dot
+  on its person's word. "I've got this" (`public/staff/claims.js`) sits on What's next, each to-do, today's enquiries,
+  the Scheduling card and the customer card, with "Tom has this" as a tag on each and on Scheduling's board; a person
+  taking one tells the other owner's phone (first name and district). Claiming is not contact: it never moves a card or
+  ends "nobody in touch yet". A Dot is refused any booking, report or draft for a customer another side has
+  (`heldFrom`), and must be named (name_me) to claim; a card's history names the Dot itself (`byName` in lib/actor.js).
+  Today's enquiries (`lib/end-of-day.js`, `enquiries-today.js`): everyone since 5pm yesterday and any older one
+  untouched, not contacted first, by whom and who has them, folded at the top of What's next, and one 5pm alert a day
+  per survey business from the every-minute run. Tools: claim, let_go, todays_enquiries (`lib/mcp/claim-tools.js`,
+  `test/who-has-it.test.js`). Each job moves from Tom's personal Dot only when Tom says "switch".
+- The leaderboard (Company's Leaderboard tab, the owner, 29 Dec 2026: "a little fun leaderboard between me and Tom... employee of
+  the month"; `lib/leaderboard.js`, `company-leaderboard.js`, tool leaderboard): a point is a customer a person took ("I've got
+  this", by a tap or through their Dot for them) whose ATi or DampScan survey was then booked: the last person who had them,
+  within 60 days, once per survey (claim_log.won_job_id); a Dot's own claims score for nobody; one cancelled before the month
+  ends gives the point back. A finished month is kept as it ended (month_winners), and both owners are told once, the first
+  morning after. Counts only, never pay (`test/leaderboard.test.js`).
 - The team space (`lib/mcp/team-space-tools.js`, the owner, 21 Dec 2026: "me, Tom, Dot, and you into an
   interconnected space"), owners only: one board for Scott, Tom, each Dot and Claude Code (`board_post`,
   `board_read`, `board_update`; a claim holds 24 hours), and the outreach record every Dot and mailbox shares

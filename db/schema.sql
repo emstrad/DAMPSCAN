@@ -2737,3 +2737,47 @@ do $$ begin
        where (k.survey_sent_at is not null or k.report_ready_at is not null) and k.paid_at is not null group by k.id) x where x.id = j.id;
   end if;
 end $$;
+
+-- Who has each customer (lib/claims.js, the owner, 29 Dec 2026: two Dots, Scott and Tom, and nobody contacted twice).
+-- One live row per customer (key: the enquiry they came from, else the job; or a to-do about no customer), so the
+-- first to claim gets it, however close together. It runs out by itself (until). side is whose assistant it is.
+create table if not exists claims (
+  key         text primary key,
+  site        text,
+  lead_id     bigint,
+  job_id      bigint,
+  todo_id     bigint,
+  holder      text not null,
+  side        text,
+  by_name     text not null,
+  is_person   boolean not null default false,
+  what        text,
+  claimed_at  timestamptz not null default now(),
+  until       timestamptz not null
+);
+create index if not exists claims_until_idx on claims (until);
+
+-- The leaderboard (lib/leaderboard.js, the owner, 29 Dec 2026): every customer a person took ("I've got this"), and the
+-- survey it became. won_job_id is set once, so a survey counts for one person in one month however often it moves.
+-- month_winners keeps each finished month as it ended.
+create table if not exists claim_log (
+  id          bigserial primary key,
+  key         text not null,
+  site        text not null,
+  lead_id     bigint,
+  job_id      bigint,
+  person      text not null,
+  taken_at    timestamptz not null default now(),
+  let_go_at   timestamptz,
+  won_job_id  bigint,
+  won_at      timestamptz
+);
+create unique index if not exists claim_log_won_idx on claim_log (won_job_id) where won_job_id is not null;
+create index if not exists claim_log_key_idx on claim_log (key, taken_at desc);
+create table if not exists month_winners (
+  month      text primary key,
+  winner     text,
+  scores     jsonb not null,
+  closed_at  timestamptz not null default now(),
+  told_at    timestamptz
+);
