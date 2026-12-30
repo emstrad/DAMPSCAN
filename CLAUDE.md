@@ -1650,8 +1650,11 @@ checks the mechanical ones.
   building).
 - "Strictly ChatGPT, no extra parts on the site" for assistant features.
 - Tools take the customer's words (name and/or postcode), never job numbers.
-  The version hash follows the tool list; tell the owner to refresh the
-  connector after any tool change. Keep `lib/mcp/guide-tools.js` (every tool
+  The version hash follows the tool list. No refresh needed for a new tool (the owner, 30 Dec 2026): `look` and `do`
+  (`lib/mcp/any-tools.js`) run any read or change by its name, their own forms never changing, each handed on as if it
+  had been called itself (same rights, claims, history and failed list), its arguments checked first; a tool marked
+  destructive only by its own name. my_setup's newTools names what was added or changed in 60 days (tool_forms,
+  `test/any-tools.test.js`). Keep `lib/mcp/guide-tools.js` (every tool
   listed) and the instructions in `lib/routes/admin/mcp.js` in step.
 - Every answer about an ATi or DampScan customer carries `scheduler` (stage
   and where it sits on Scheduling, `whereNow` in lib/journey.js), and a
