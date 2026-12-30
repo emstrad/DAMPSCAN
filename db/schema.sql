@@ -2781,3 +2781,38 @@ create table if not exists month_winners (
   closed_at  timestamptz not null default now(),
   told_at    timestamptz
 );
+
+-- Replies to customers, each fact checked before it may go (lib/replies.js, the owner, 30 Dec 2026). practice: an old
+-- email answered again for the owners to mark, never sent. live: waiting for an owner, or clear to go. The switch and
+-- the kinds of fact put back to asking after a mistake are dot_controls 'replies'.
+create table if not exists checked_replies (
+  id           bigserial primary key,
+  site         text not null,
+  job_id       bigint references jobs (id) on delete cascade,
+  lead_id      bigint references leads (id) on delete cascade,
+  live         boolean not null default false,
+  message_id   text,
+  to_email     text not null,
+  subject      text not null default '',
+  words        text not null,
+  first_words  text,
+  their_words  text not null default '',
+  questions    jsonb not null default '[]',
+  we_sent      text,
+  verdict      text not null,
+  checks       jsonb not null default '[]',
+  kinds        text[] not null default '{}',
+  status       text not null check (status in ('practice', 'waiting', 'approved', 'going', 'sent', 'back', 'dropped')),
+  mark         text check (mark in ('right', 'wrong')),
+  mark_kinds   text[] not null default '{}',
+  mark_note    text,
+  by_name      text,
+  decided_by   text,
+  decided_at   timestamptz,
+  going_at     timestamptz,
+  sent_at      timestamptz,
+  created_at   timestamptz not null default now()
+);
+create unique index if not exists checked_replies_message_idx on checked_replies (message_id) where live and message_id is not null and status in ('waiting', 'approved', 'going', 'sent');
+create index if not exists checked_replies_open_idx on checked_replies (status, created_at);
+insert into dot_controls (key, value, set_by) values ('replies', '{"live": false, "asking": {}}'::jsonb, 'The owners, 30 Dec 2026') on conflict (key) do nothing;
