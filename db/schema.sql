@@ -2823,3 +2823,11 @@ alter table team_board add column if not exists woken_at timestamptz;
 alter table team_board add column if not exists wake_tries integer not null default 0;
 alter table team_board add column if not exists wake_state text not null default 'before';
 alter table team_board alter column wake_state set default 'waiting';
+
+-- Each connector tool's form as last seen (lib/mcp/any-tools.js, the owner, 30 Dec 2026), so my_setup can name what is
+-- new or changed and an assistant can use it without the connector being refreshed.
+create table if not exists tool_forms (
+  name  text primary key,
+  form  text not null,
+  at    timestamptz not null default now()
+);

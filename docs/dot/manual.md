@@ -93,11 +93,14 @@ Call `what_can_you_do` for the live list: it always matches the connector. In sh
 | Recruiting and the team | `recruits_list`, `recruit_move`, `recruit_note`, `staff_card`, `activation_check`, `give_login`, `set_patch`, `set_home`, `stripe_setup_link` |
 | Vetting | `vetting_status`, `record_check`, `vetting_required` (owners) |
 | To-dos and notes | `add_todo`, `list_todos`, `complete_todo`, `reopen_todo`, `scotts_notes`, `dismiss_note`, `save_playbook_note` |
+| Any tool by name | `look`, `do` |
 | This manual | `dot_manual`, `ask_for_more`, `my_requests` |
 | The brain | `my_setup`, `name_me`, `brain_read`, `brain_save`, `brain_versions`, `where_we_are` |
 | Team space | `board_post`, `board_read`, `board_update` |
 | Reviews | `reviews_to_ask`, `review_asked`, `google_reviews`, `review_replied`, `ratings_by_surveyor` |
 | Outreach | `outreach_mailbox`, `outreach_prospect`, `outreach_queue_today`, `outreach_email`, `outreach_sent`, `outreach_log_reply`, `outreach_check`, `outreach_record`, `outreach_list`, `outreach_experiment`, `outreach_results`, `partner_onboard`, `partner_scorecard`, `dot_controls`, `dot_limits` |
+
+**New tools without a refresh.** Your own tool list is a copy from the last time the connector was refreshed. `my_setup` names every tool added or changed lately (newTools). Any you cannot see, or that has a new form, run by name: `look` for one that reads, `do` for one that changes something, each with tool and arguments. `look` with find lists tools by a few words; with tool and form true it gives what one takes. The same rules hold as for the tool itself: this is a way in, never a way round. Deleting is only ever done by the tool's own name.
 
 Outside the connector you also have each brand's mailbox (read, reply and send), SurveyMate in your own chat, scheduled tasks, and the web.
 
