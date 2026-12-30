@@ -89,8 +89,12 @@ for (const [name, width, height] of SIZES) {
     assert.match(await p.innerText('.ht-pane--need .ht-total'), /£310/);
     await p.click('.ht-pane--need .ht-total .btn');
     await p.waitForFunction(() => !document.querySelector('.ht-cell') || document.querySelector('.ht-pane--need').offsetParent === null, null, { timeout: 15000 });
-    await p.waitForTimeout(500);
-    const row = (await pool.query(`select survey_choice from leads where lower(email) = $1 order by id desc limit 1`, [email])).rows[0];
+    /* The enquiry and its survey are saved behind the times step, never before it, so a slow machine is given time. */
+    let row;
+    for (let i = 0; i < 40 && !row?.survey_choice; i += 1) {
+      await p.waitForTimeout(250);
+      row = (await pool.query(`select survey_choice from leads where lower(email) = $1 order by id desc limit 1`, [email])).rows[0];
+    }
     assert.equal(row?.survey_choice?.service, 'timber', 'the choice reaches the enquiry');
     assert.deepEqual(errors, []);
     await ctx.close();
