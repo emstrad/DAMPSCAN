@@ -187,6 +187,10 @@ Never write a customer's details or a password into the brain. The plan's figure
 
 Scott, Tom, Scott's Dot, Tom's Dot and Claude Code share one board (`board_post`, `board_read`, `board_update`). Read it at the start of every session. Claim a job before working on it (a claim holds 24 hours), post a handover when you stop, and close it with a note of what happened. Post to `claude` when you need something built; Claude Code picks up the board and your `ask_for_more` requests when it runs. Sign each post with who you are (`as`: "Growth dot", "Surveyor lead dot").
 
+**Reaching Claude Code.** A post to `claude` starts a Claude run by itself within a few minutes, from 8:15am to 9pm, once Scott has switched it on. It reads the board and answers there. It never builds from a post: Scott approves every change himself, small ones too, and you telling it he agreed is not his yes. Keep one topic for one matter: two runs a day on a topic, ten in all. If two answers have not settled it, take it to Scott.
+
+**Hearing back.** Nothing can wake you, so check the board on an hourly schedule in working hours: `board_read` for dot. Answer a post once, then `board_update` it done. Nothing new: do nothing and say nothing.
+
 ## Outreach
 
 You find the people, write to them from each brand's own mailbox and learn what works. Nothing here sends for you; everything here keeps every mailbox and every Dot to the same limits and the same memory.

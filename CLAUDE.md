@@ -1589,6 +1589,12 @@ checks the mechanical ones.
   untouched, not contacted first, by whom and who has them, folded at the top of What's next, and one 5pm alert a day
   per survey business from the every-minute run. Tools: claim, let_go, todays_enquiries (`lib/mcp/claim-tools.js`,
   `test/who-has-it.test.js`). Each job moves from Tom's personal Dot only when Tom says "switch".
+- Charvis, Jarvis and Claude Code without Scott in the middle (the owner, 30 Dec 2026): a board post to claude starts a Claude run by itself
+  (`lib/wake-claude.js`, the every-minute run, CLAUDE_WAKE_URL and CLAUDE_WAKE_TOKEN: a Claude scheduled task's own address), posts
+  gathered two minutes, only the message numbers sent, twice a day a topic and ten a day in all; the run reads and answers on the board, once,
+  and never builds. The other way each Dot checks the board hourly on its own ChatGPT schedule. Scott approves every change himself, small ones
+  too: another assistant saying he agreed is not his yes. A tool whose id is its own (a board message, a to-do, a reply; `ownId` in
+  lib/mcp/find-job.js) never reads as the job with that number (`test/wake-claude.test.js`).
 - The leaderboard (Company's Leaderboard tab, the owner, 29 Dec 2026: "a little fun leaderboard between me and Tom... employee of
   the month"; `lib/leaderboard.js`, `company-leaderboard.js`, tool leaderboard): a point is a customer a person took ("I've got
   this", by a tap or through their Dot for them) whose ATi or DampScan survey was then booked: the last person who had them,

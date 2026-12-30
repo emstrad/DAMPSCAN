@@ -2816,3 +2816,10 @@ create table if not exists checked_replies (
 create unique index if not exists checked_replies_message_idx on checked_replies (message_id) where live and message_id is not null and status in ('waiting', 'approved', 'going', 'sent');
 create index if not exists checked_replies_open_idx on checked_replies (status, created_at);
 insert into dot_controls (key, value, set_by) values ('replies', '{"live": false, "asking": {}}'::jsonb, 'The owners, 30 Dec 2026') on conflict (key) do nothing;
+
+-- A board post for Claude Code starts a run by itself (lib/wake-claude.js, the owner, 30 Dec 2026). What was on the
+-- board before this came in never does.
+alter table team_board add column if not exists woken_at timestamptz;
+alter table team_board add column if not exists wake_tries integer not null default 0;
+alter table team_board add column if not exists wake_state text not null default 'before';
+alter table team_board alter column wake_state set default 'waiting';
