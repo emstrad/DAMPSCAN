@@ -1,5 +1,5 @@
 /* A survey company's own Company tab (BH Damp Survey first, the owner, 20 Dec 2026, and each company
-   after it in lib/survey-brands.js): its own Growth and Week, Payouts where it pays out through Stripe,
+   after it in lib/survey-brands.js): its own Growth, Week and SEO, Payouts where it pays out through Stripe,
    and its Website, Insights and Records. The company's money, tax and bank check are Damp Surveying
    Limited's, on ATi and DampScan's Company. Runs before the tabs are drawn as a switch. */
 (function (global) {
@@ -8,7 +8,7 @@
   var S = global.DSSURVEY;
   if (!A || !S || !S.own(A.area)) return;
   var pays = S.businesses[A.area].payouts;
-  var KEEP = ['growth', 'week', 'payouts'];
+  var KEEP = ['growth', 'week', 'payouts', 'seo'];
   document.querySelectorAll('.co-tabs [data-tab]').forEach(function (b) {
     if (KEEP.indexOf(b.dataset.tab) !== -1) return;
     var panel = document.getElementById('tab-' + b.dataset.tab);

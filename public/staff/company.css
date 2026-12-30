@@ -247,3 +247,18 @@ a.pill{display:inline-flex;align-items:center;text-decoration:none}
 .lb-bar i{display:block;height:100%;border-radius:99px;background:var(--accent)}
 .lb-side.is-ahead .lb-bar i{background:#d9a93a}
 .lb-past{cursor:default}
+/* SEO (company-seo.js): a change to say yes or no to, and each site's pages. */
+.seo-change{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:16px;margin:0 0 12px;border:1px solid var(--line-strong);border-radius:14px;background:var(--panel)}
+.seo-change .c-summary{width:100%;padding:0;background:none}
+.seo-change .panel-note:empty{display:none}
+.seo-why{margin:0;color:var(--muted);overflow-wrap:anywhere}
+.seo-words{width:100%}
+.seo-words summary{display:flex;align-items:center;min-height:44px;color:var(--accent-hi);font-weight:600;cursor:pointer}
+.seo-words p{margin:0 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.seo-btns{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+.seo-btns button{flex:1 1 130px}
+.seo-fold{margin:0}
+.seo-fold > .seo-change{margin-top:12px}
+.seo-row{padding:4px 0 12px;border-bottom:1px solid var(--line)}
+.seo-page{display:flex;align-items:center;min-height:44px;color:var(--accent-hi);font-weight:600;text-decoration:none;overflow-wrap:anywhere}
+.seo-list{margin:6px 0 0;padding-left:18px;color:var(--muted);font-size:14px}

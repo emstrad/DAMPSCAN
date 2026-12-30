@@ -2831,3 +2831,40 @@ create table if not exists tool_forms (
   form  text not null,
   at    timestamptz not null default now()
 );
+
+-- The SEO tool (lib/seo.js, lib/seo-changes.js, the owner, 30 Dec 2026): what Google said of each site, once a day;
+-- whether it lists each page; and every change proposed, said yes to, made and measured four weeks on.
+create table if not exists seo_sites (
+  site   text primary key,
+  at     timestamptz,
+  data   jsonb not null default '{}',
+  error  text
+);
+create table if not exists seo_pages (
+  site        text not null,
+  path        text not null,
+  listed      boolean,
+  state       text,
+  copy_of     text,
+  read_at     timestamptz,
+  checked_at  timestamptz,
+  primary key (site, path)
+);
+create table if not exists seo_changes (
+  id          bigserial primary key,
+  site        text not null,
+  path        text not null,
+  title       text not null,
+  what        text not null,
+  why         text not null,
+  new_page    boolean not null default false,
+  status      text not null default 'proposed' check (status in ('proposed', 'approved', 'declined', 'live', 'kept', 'undo', 'undone')),
+  by_name     text,
+  decided_by  text,
+  decided_at  timestamptz,
+  live_on     date,
+  result      jsonb,
+  measured_at timestamptz,
+  created_at  timestamptz not null default now()
+);
+create unique index if not exists seo_changes_open_idx on seo_changes (site, path) where status in ('proposed', 'approved', 'live', 'undo');
