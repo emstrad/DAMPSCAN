@@ -137,9 +137,8 @@ enforces the mechanical ones in CI.
 - Nothing is ever sent to a customer automatically: messages are words with
   tap-to-send links, emails are drafts the person checks and sends.
   Two exceptions the owners chose. Dot's replies (the owner, 21 Dec 2026: "it should auto-reply because it will be
-  learning itself each day"): Dot, the owners' ChatGPT, answers customer emails itself from each brand's own mailbox
-  through its own mail connector, never from this server (docs/dot/manual.md, Answering customers), asking the owners
-  first when unsure (a complaint, a refund, anything legal, a price outside the list). The other, the first
+  learning itself each day"): Dot, the owners' ChatGPT, answers customer emails itself through its own mail connector,
+  never from this server, and only with words the reply check cleared (see Replies to customers, below). The other, the first
   (11 Nov 2026): customer texts through
   Twilio (`lib/texts.js`, `lib/text-words.js`, `lib/text-pick.js`,
   `lib/text-nudges.js`), seven steps, each worded for the situation as it
@@ -1683,6 +1682,21 @@ checks the mechanical ones.
   read with customer_report_pages; the orphan sweep keeps its file. free_slots
   (`lib/mcp/slot-tools.js`) gives a surveyor's free mornings and afternoons from the website
   picker's engine and the customer's postcode: every date offered comes from it.
+- Replies to customers, checked (the owner, 30 Dec 2026: "how can we get it so it gets 100% correct"; ten approved per type of email
+  dropped, as no two emails are the same): what is judged is what a reply says, never the type of email it answers. `check_reply`
+  (`lib/mcp/answer-tools.js`, `lib/reply-check.js`, `lib/reply-figures.js`, the facts read fresh by `lib/reply-facts.js`) looks up every
+  price, date, time, link, number, postcode, payment, booking and promise, whose customer they are and who it goes to, and answers send,
+  fix (Dot puts it right), ask (advice on a report, a cause, anything not in our records, any number nothing accounted for) or person (a
+  complaint, a refund, anything legal, a lower price, a cancellation). Practice first (old emails answered again, marked Right or Not
+  right, never sent), then live: an owner reads the first 20 (one they changed does not count), then fully checked ones send themselves
+  and the rest always wait; a reply marked wrong puts that kind of fact back to asking until an owner lets it go. All on What's next's
+  "Replies to customers" (`public/staff/replies.js`, `/api/admin/replies`, `lib/replies.js`, checked_replies, dot_controls 'replies'):
+  Send it, Change it, Don't send, This was wrong, Go live and Stop replies, never through an assistant. The server cannot send email: Dot
+  sends exactly what `check_reply` or `replies_to_send` gives back, once, then `reply_sent` files it; one cleared and not confirmed in
+  half an hour is shown. There is one mailbox, ATi's (registry `mailbox`), and every brand's replies go from it; somebody new is the
+  company they wrote to (`siteOfEmailer`, add_enquiry's wrote_to), unless their postcode is a separate company's own patch, and a reply
+  names only the customer's own company. The inbox sweep not running, or stopping, is one owners' alert (`lib/sweep-alarm.js`, hourly)
+  (`test/reply-check.test.js`, `test/replies.test.js`, `test/replies-e2e.test.js`).
 - Answering customers (`lib/mcp/reply-tools.js`, `lib/mail-attach.js`, `lib/email-html.js`, the owner, 21 Dec 2026):
   log_email's attachments keeps every photo, PDF or Word file a customer emails on their card (fetched once from
   Dot's short-lived link, https on a public host only, no redirects, known by its first bytes, 25MB and twelve files

@@ -1,0 +1,127 @@
+/**
+ * Replies to customers from checked to sent (lib/replies.js, the owner, 30 Dec
+ * 2026): practice only until switched on, the first twenty read by an owner,
+ * then by themselves, a mistake putting that kind of fact back to asking, and
+ * the yes never given through an assistant.
+ */
+import { test, before, beforeEach, after, mock } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import pg from 'pg';
+
+const TEST_DATABASE_URL = process.env.TEST_DATABASE_URL || 'postgresql://dampscan@127.0.0.1:55432/dampscan';
+Object.assign(process.env, { SESSION_SECRET: 'replies-secret-long-enough-xxxxxxxxx', IP_SALT: 'replies-salt-long-enough' });
+const pool = new pg.Pool({ connectionString: TEST_DATABASE_URL, max: 4 });
+mock.module('../lib/db.js', { namedExports: { sql: () => { throw new Error('not used'); }, query: async (t, p = []) => (await pool.query(t, p)).rows, queryOne: async (t, p = []) => (await pool.query(t, p)).rows[0] || null, ping: async () => true } });
+const { callTool } = await import('../lib/routes/admin/mcp.js');
+const { scopeFor } = await import('../lib/access.js');
+const { callRoute } = await import('../lib/mcp/shared.js');
+const { decide, replyState, replyBoard } = await import('../lib/replies.js');
+const { sweepAlarm } = await import('../lib/sweep-alarm.js');
+const { addEnquiry } = await import('../lib/mcp/add-enquiry.js');
+const repliesRoute = (await import('../lib/routes/admin/replies.js')).default;
+const SITES = ['ati-london', 'dampscan'];
+const owners = async () => scopeFor({ person: false, name: 'Owners' });
+const dot = async (key = 'a', name = 'Charvis') => ({ ...(await owners()), viaAssistant: true, agentKey: key, agentName: name });
+const tap = async (b) => decide(await owners(), SITES, b, { owner: true });
+const q = async (t, p) => (await pool.query(t, p)).rows;
+let n = 0;
+const ask = async (over = {}, who) => (await callTool(who || await dot(), { name: 'check_reply', arguments: { enquiry: 'Kim SE3 7AA', to: ['kim@x.com'], subject: 'Re: Damp', words: 'Hello Kim,\n\nOur Full House Damp Survey is £295 in total.\n\nTom', their_words: 'How much is a full house survey', message_id: `m${n += 1}`, ...over } }));
+const approved = (c) => pool.query(`insert into checked_replies (site, lead_id, live, to_email, words, verdict, status, decided_at) select 'ati-london', 1, true, 'kim@x.com', 'x', 'send', 'sent', now() from generate_series(1, $1)`, [c]);
+
+before(async () => { await pool.query(await readFile(new URL('../db/schema.sql', import.meta.url), 'utf8')); });
+beforeEach(async () => {
+  await pool.query('truncate checked_replies, claims, leads, jobs, todos, audit, notifications, check_runs, cron_beats restart identity cascade');
+  await pool.query(`update dot_controls set value = '{"live": false, "asking": {}}' where key = 'replies'`);
+  await pool.query("insert into leads (site, stage, first_name, email, phone, postcode, session_id) values ('ati-london', 'complete', 'Kim', 'kim@x.com', '07700900123', 'SE3 7AA', gen_random_uuid())");
+});
+after(async () => { await pool.end(); });
+
+test('practice: nothing live goes, and the owners mark it', async () => {
+  assert.equal((await ask()).structuredContent.verdict, 'practice_only');
+  assert.equal((await q('select 1 from checked_replies')).length, 0);
+  const p = (await ask({ practice: true, at: '2026-12-10', we_sent: 'It is £295.' })).structuredContent;
+  assert.equal(p.verdict, 'send'); assert.equal(p.send_now, undefined, 'practice never hands back an email to send');
+  assert.equal((await tap({ op: 'mark', id: p.id })).error, 'Say what was wrong.');
+  assert.ok((await tap({ op: 'mark', id: p.id, right: true })).ok);
+  const s = await replyState(); assert.deepEqual([s.marked, s.right, s.live], [1, 1, false]);
+});
+
+test('live: an owner reads the first twenty, each is given out once and kept on the card', async () => {
+  assert.ok((await tap({ op: 'live', on: true })).ok);
+  const r = (await ask()).structuredContent;
+  assert.equal(r.verdict, 'send'); assert.equal(r.send_now, undefined, 'the first twenty wait');
+  assert.match((await q("select message from notifications where kind = 'reply_waiting'"))[0].message, /Kim, SE3/);
+  assert.equal((await callTool(await dot(), { name: 'replies_to_send', arguments: {} })).structuredContent.send.length, 0, 'not before a yes');
+  await tap({ op: 'approve', id: r.id });
+  const s = (await callTool(await dot(), { name: 'replies_to_send', arguments: {} })).structuredContent.send;
+  assert.equal(s.length, 1); assert.match(s[0].html, /£295/); assert.equal(s[0].to, 'kim@x.com');
+  assert.equal((await callTool(await dot('b', 'Jarvis'), { name: 'replies_to_send', arguments: {} })).structuredContent.send.length, 0, 'given out once');
+  assert.equal((await callTool(await dot(), { name: 'reply_sent', arguments: { id: r.id } })).isError, false);
+  assert.equal((await callTool(await dot(), { name: 'reply_sent', arguments: { id: r.id } })).isError, true);
+  const l = (await q('select sched_log, sched_stage from leads where id = 1'))[0];
+  assert.equal(l.sched_log.filter((e) => e.how === 'email' && e.dir === 'out').length, 1); assert.equal(l.sched_stage, 'contacted');
+  assert.equal((await replyState()).approved, 1);
+});
+
+test('after twenty: checked ones go by themselves, the rest still wait, and a mistake puts that kind back', async () => {
+  await tap({ op: 'live', on: true }); await approved(19);
+  assert.equal((await ask()).structuredContent.send_now, undefined, 'nineteen is not twenty');
+  await approved(1);
+  const r = (await ask()).structuredContent;
+  assert.match(r.send_now.text, /£295/);
+  assert.equal((await ask({ words: 'This sounds like condensation.' })).structuredContent.verdict, 'ask');
+  assert.equal((await ask({ their_words: 'I want a refund.' })).structuredContent.verdict, 'person');
+  const wrong = (await ask({ words: 'The Full House Damp Survey is £215.' })).structuredContent;
+  assert.equal(wrong.verdict, 'fix'); assert.match(wrong.put_right[0], /£295/);
+  await callTool(await dot(), { name: 'reply_sent', arguments: { id: r.send_now.id } });
+  await tap({ op: 'wrong', id: r.send_now.id, kinds: ['price'], note: 'Said full house, theirs is a flat' });
+  await approved(1);
+  const again = (await ask()).structuredContent;
+  assert.equal(again.send_now, undefined); assert.match(again.why.join(), /Prices: asking first/);
+  assert.match(JSON.stringify((await callTool(await dot(), { name: 'reply_lessons', arguments: {} })).structuredContent.lessons), /theirs is a flat/);
+  await tap({ op: 'trust', kinds: ['price'] });
+  assert.ok((await ask()).structuredContent.send_now, 'trusted again');
+});
+
+test('one reply per email, words the owner changed are the ones sent, and a no comes back with why', async () => {
+  await tap({ op: 'live', on: true });
+  const a = (await ask({ message_id: 'same' })).structuredContent;
+  assert.equal((await ask({ message_id: 'same' }, await dot('b', 'Jarvis'))).structuredContent.verdict, 'already');
+  await tap({ op: 'approve', id: a.id, words: 'Hello Kim, our Full House Damp Survey is £295. Scott' });
+  assert.match((await callTool(await dot(), { name: 'replies_to_send', arguments: {} })).structuredContent.send[0].text, /Scott/);
+  assert.equal((await replyState()).approved, 0, 'one that was changed does not count towards the twenty');
+  const b = (await ask()).structuredContent;
+  await tap({ op: 'back', id: b.id, note: 'Ask how many bedrooms' });
+  assert.equal((await callTool(await dot(), { name: 'replies_to_send', arguments: {} })).structuredContent.back[0].put_right, 'Ask how many bedrooms');
+});
+
+test('a time taken after the yes is not offered: it comes back instead', async () => {
+  await tap({ op: 'live', on: true });
+  await pool.query(`insert into checked_replies (site, lead_id, live, message_id, to_email, words, their_words, verdict, status, decided_at) values ('ati-london', 1, true, 'z', 'kim@x.com', 'We can come on 4 March at 10am.', 'When?', 'ask', 'approved', now())`);
+  const out = (await callTool(await dot(), { name: 'replies_to_send', arguments: {} })).structuredContent;
+  assert.equal(out.send.length, 0); assert.match(out.back[0].put_right, /nobody is free/);
+});
+
+test('a customer somebody else has is left alone, and no assistant can say yes', async () => {
+  await tap({ op: 'live', on: true });
+  await pool.query("insert into claims (key, site, lead_id, holder, side, by_name, until) values ('lead-1', 'ati-london', 1, 'c:b', 'p9', 'Jarvis', now() + interval '1 hour')");
+  assert.equal((await ask()).isError, true);
+  assert.equal((await callRoute(repliesRoute, await dot(), { method: 'POST', url: '/api/admin/replies', body: { op: 'live', on: true } })).status, 403);
+  assert.match((await decide(await owners(), SITES, { op: 'live', on: true }, { owner: false })).error, /owner/);
+  assert.equal((await replyBoard(SITES)).waiting.length, 0);
+});
+
+test('somebody new is the company they wrote to, wherever they live', async () => {
+  const s = await owners(), site = async (o) => (await q('select site from leads where id = $1', [o.data.card.id]))[0].site;
+  assert.equal(await site(await addEnquiry(s, { name: 'Ann Ray', postcode: 'ME19 4AA', email: 'a@x.com', wrote_to: 'tom@atidampsurvey.co.uk', said: 'Damp' })), 'ati-london');
+  assert.equal(await site(await addEnquiry(s, { name: 'Bob Ray', postcode: 'ME19 5AA', email: 'b@x.com', said: 'Damp' })), 'dampscan', 'a caller still goes by postcode');
+  assert.equal(await site(await addEnquiry(s, { name: 'Cat Ray', postcode: 'BH1 1AA', email: 'c@x.com', wrote_to: 'tom@atidampsurvey.co.uk', said: 'Damp' })), 'bh', 'a separate company keeps its own patch');
+});
+
+test('the inbox sweep stopping is said once', async () => {
+  assert.equal(await sweepAlarm(9), 0, 'never ran, never set up');
+  await pool.query("insert into check_runs (name, at, ok, said) values ('inbox_sweep', now() - interval '2 days', true, 'ok')");
+  assert.equal(await sweepAlarm(7), 0); assert.equal(await sweepAlarm(9), 1); assert.equal(await sweepAlarm(10), 0);
+  assert.match((await q("select message from notifications where kind = 'sweep_alarm'"))[0].message, /did not run/);
+});

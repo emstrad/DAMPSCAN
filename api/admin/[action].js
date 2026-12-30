@@ -60,10 +60,11 @@ import team from '../../lib/routes/admin/team.js';
 import account from '../../lib/routes/admin/account.js';
 import agents from '../../lib/routes/admin/agents.js';
 import board from '../../lib/routes/admin/board.js';
+import replies from '../../lib/routes/admin/replies.js';
 
 export const config = { runtime: 'nodejs' };
 
-const ROUTES = { agents, board, pay, quick, conversions, hours, scheduling, attachment, bank, business, calendar, clients, contracts, coolright, due, insights, jobs, leads, mcp, me, oauth, people, photos, pricebook, push, quoted, rates, roofing, search, snooze, summary, surveys, texts, todos, usage, recruits, payouts, team, account };
+const ROUTES = { agents, board, replies, pay, quick, conversions, hours, scheduling, attachment, bank, business, calendar, clients, contracts, coolright, due, insights, jobs, leads, mcp, me, oauth, people, photos, pricebook, push, quoted, rates, roofing, search, snooze, summary, surveys, texts, todos, usage, recruits, payouts, team, account };
 
 export default async function handler(req, res) {
   if (!requireMethod(req, res, ['GET', 'POST', 'DELETE'])) return;
