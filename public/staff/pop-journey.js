@@ -111,6 +111,7 @@
     noteFold(j, v, boss);
     /* Moving, unbooking and the agent's tick are the managers' (a surveyor's login cannot save them). */
     if (boss && j.status !== 'paid') X.dateForm(j, function (t, f) { return k.section(t, f, v); }, k.changed);
+    if (boss && j.status === 'booked' && j.dateSet) { var sw = U.node('div'); v.appendChild(sw); need('DSPOPSURVEYOR', '/staff/pop-surveyor.js', function () { global.DSPOPSURVEYOR.render(j, sw, k.changed); }); }
     if (boss && live) v.appendChild(k.tick(j, 'awaitingAgent', 'Awaiting estate agent', j.awaitingAgent, 'Marked awaiting the agent.'));
 
     /* Money (the managers'): how the price is made up, what is paid and due, the ticks, their page, and who gets what. */

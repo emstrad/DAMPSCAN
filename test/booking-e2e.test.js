@@ -172,6 +172,46 @@ test('getting in: keys from the agent set on the card, with the times, and shown
   assert.deepEqual(p.errors, []);
 });
 
+test('change surveyor: everyone who surveys offered, a clash asked first, then saved with the date left alone', { skip: !chromium && 'no browser' }, async () => {
+  const day = new Date(Date.now() + 11 * 86400000); while ([0, 6].includes(day.getUTCDay())) day.setUTCDate(day.getUTCDate() + 1);
+  const d = day.toISOString().slice(0, 10);
+  const id = Number((await pool.query(`insert into jobs (site, status, customer_name, customer_postcode, survey_type, survey_price_pence, surveyor, surveyor_fee_pence, date_set, job_date, job_time, tax_bp, lead_bp, lead_earner, partner_a, partner_b, surveyor_told)
+    values ('ati-london', 'booked', 'Ruth Swap', 'SE4 1PE', 'full-house', 29500, 'tom', 13000, true, $1::date, '12:00', 2000, 0, 'scott', 'tom', 'ben', 'tom|' || $1 || '|12:00') returning id`, [d])).rows[0].id);
+  const p = await page();
+  const asked = []; let yes = false;
+  p.on('dialog', (x) => { asked.push(x.message()); x[yes ? 'accept' : 'dismiss'](); });
+  await p.goto(base + '/staff/calendar.html'); await p.waitForFunction(() => window.DSPOP);
+  const openIt = async () => {
+    await p.waitForFunction(() => [...document.querySelectorAll('dialog[open] summary')].some((s) => s.textContent === 'Change surveyor'));
+    await p.evaluate(() => document.querySelectorAll('dialog[open] details').forEach((x) => { x.open = true; }));
+    await p.waitForFunction(() => document.querySelectorAll('select[aria-label="Who is going now"] option').length > 1);
+  };
+  /* The Visit line itself, never the picker, whose options name everyone. */
+  const reads = (name) => p.waitForFunction((n) => [...document.querySelectorAll('dialog[open] .j-group summary small')].some((x) => x.textContent.includes('12:00') && x.textContent.endsWith(n)), name, { timeout: 10000 });
+  await p.evaluate((x) => window.DSPOP.open(x, {}), id);
+  await openIt();
+  const who = p.locator('dialog[open] select[aria-label="Who is going now"]');
+  const names = await who.locator('option').allTextContents();
+  assert.ok(['Scott', 'Ben', 'Ronnie'].every((n) => names.includes(n)) && !names.includes('Tom'), 'everyone but whoever has it: ' + names);
+  const tap = await who.evaluate((x) => [x.offsetHeight, parseFloat(getComputedStyle(x).fontSize), document.documentElement.scrollWidth <= 390]);
+  assert.ok(tap[0] >= 44 && tap[1] >= 16 && tap[2], 'a full tap, no zoom, no sideways scroll: ' + tap);
+  /* Scott has no hours that day: said, and nothing saved on a no. */
+  await who.selectOption('scott'); await who.locator('xpath=..').locator('button').click();
+  await p.waitForFunction(() => document.querySelector('dialog[open] select[aria-label="Who is going now"]').closest('details').querySelector('.panel-note').textContent);
+  assert.match(asked[0], /Scott.*Change it anyway\?/);
+  assert.equal((await pool.query('select surveyor from jobs where id = $1', [id])).rows[0].surveyor, 'tom');
+  await who.selectOption('ben'); await who.locator('xpath=..').locator('button').click();
+  await reads('Ben');
+  const j = (await pool.query('select surveyor, job_date::text as d, to_char(job_time, \'HH24:MI\') as t from jobs where id = $1', [id])).rows[0];
+  assert.deepEqual([j.surveyor, j.d, j.t], ['ben', d, '12:00']);
+  assert.equal(asked.length, 1, 'no clash, nothing asked');
+  yes = true; await openIt();
+  await who.selectOption('scott'); await who.locator('xpath=..').locator('button').click();
+  await reads('Scott');
+  assert.equal((await pool.query('select surveyor from jobs where id = $1', [id])).rows[0].surveyor, 'scott', 'past the clash on a yes');
+  assert.deepEqual(p.errors, []);
+});
+
 test('postpone: tapped on the card, off the diary, and the card says so', { skip: !chromium && 'no browser' }, async () => {
   const p = await page();
   await p.goto(base + '/staff/calendar.html'); await p.waitForFunction(() => window.DSPOP);

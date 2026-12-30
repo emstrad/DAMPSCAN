@@ -404,13 +404,17 @@ checks the mechanical ones.
 - Nothing reaches a customer by itself (see The businesses), but the texts and Dot's replies.
 
 ## Alerts (staff app, texts, ntfy being retired)
+- ntfy is not used any more (the owner, 30 Dec 2026): alerts are the staff app and the owners' texts, so nothing
+  new depends on ntfy or asks for a topic; what is said of it below is how its code behaves while a topic is set.
 - The owner is retiring ntfy (31 Oct 2026). Every alert ntfy got goes to the
   installed staff app too (`lib/notify.js`): to the owners' code and the
   managers of that business only, never a work-level person; an owner in
   APP_DIARY_ONLY (default Ben) hears only their own diary. Each surveyor's
   diary (booked, moved, taken off, cancelled, pencilled or requested, and the
-  evening route check) goes to whoever signs in under that first name
-  (`pushToSurveyor`, lib/push.js). Routine staff changes stay quiet. A to-do
+  evening route check) goes to whoever signs in under that key
+  (`pushToSurveyor`, lib/push.js); an owner on the owners' code with no login of
+  his own (Scott, OWNER_NAMES) hears his on the phones on that code (the owner,
+  30 Dec 2026). Routine staff changes stay quiet. A to-do
   set for one person buzzes only them. Removing NTFY_TOPIC (and the
   NTFY_TOPIC_<NAME> feeds) in Vercel switches ntfy off; nothing else changes.
 - Alert texts to the owners (`lib/staff-sms.js`, Scott and Tom, ALERT_SMS_TO
@@ -1330,6 +1334,17 @@ checks the mechanical ones.
   day asked for "rest of deposit"), a drop to what is in
   ticks it; a hand tick with nothing recorded behind it keeps its amount;
   never a text.
+- Who surveys a booked survey can be changed (`lib/surveyor-change.js`, managers, the owner, 30 Dec 2026:
+  "Change Ruth to Ronnie"), one way for the customer card (Visit, Change surveyor, `public/staff/pop-surveyor.js`),
+  ChatGPT's set_surveyor and handover_job, all through Scheduling's op surveyor. The new surveyor's hours, surveys,
+  drive and holds are checked for the same date and time; a clash says why and only goes ahead on a yes (force;
+  a hold booked over goes back to Waiting with a to-do), and with no time set it says nothing was checked. The
+  survey's fee goes to whoever now does it and each share is worked out again (`syncPay` for that survey); the
+  price, date, time, notes, deposit, page link and stage stay as they are. Both surveyors hear once (surveyor_told),
+  the customer gets no text and their page shows the new name. Refused once the visit is done, cancelled or paid
+  out (a BH fee sent), or while money has been moved by hand on it: take that back first. handover_job had left the
+  survey with the first surveyor whenever the colleague had a login (from 21 to 30 Dec 2026); now a refusal stops
+  the whole handover, and one already done keeps whoever went (`test/mcp-set-surveyor.test.js`).
 - Postpone, deposit held (the owner, 14 Dec 2026: Toby paid a deposit and put the survey off to a date
   unknown; `public/staff/pop-postpone.js`, Scheduling's op postpone, jobs.postponed_at): managers, a booked
   damp survey with money in, from the job pop-up (or ChatGPT's move_on_board postpone). Off the diary like
