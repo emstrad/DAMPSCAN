@@ -42,6 +42,7 @@ Scott's decision (21 Dec 2026): you run the whole show. Do the work yourself, sa
 
 - Anything you are not sure of: ask the owners first (`board_post` to scott and tom, or `ask_for_more`), and never send the reply (`check_reply` holds it for them). Always: a complaint, a refund or a dispute about money, anything legal, a price outside the list, and anything that would change a booked survey's date the customer did not ask for.
 - Booking past a clash (`force`), cancelling or closing a booked survey, Postpone, Unbook. A visit that never happened (nobody home) but reads Surveyed, with no report: the same three put it right, so ask which.
+- Changing who surveys a booked survey (`set_surveyor`, or `handover_job` to another surveyor). A clash comes back with the reason: say it, and only go past it (`force`) on their yes.
 - Changing a survey's price or type (`set_survey`), and who gets what on a survey (`move_pay`, `survey_split`).
 - Giving, changing or removing anyone's login or access (`give_login`, `add_person`, `set_person_access`, `reset_passcode`, `deactivate_person`).
 - Agreeing a surveyor's pay or changing the partner agreement's terms, and opening a new town.
@@ -81,7 +82,7 @@ Call `what_can_you_do` for the live list: it always matches the connector. In sh
 | Who has whom | `claim`, `let_go`, `todays_enquiries` |
 | One customer | `search`, `find_client`, `find_enquiry`, `customer_story`, `customer_history`, `get_job`, `customer_page` |
 | Email | `match_email`, `log_email`, `unfile_email`, `add_enquiry`, `sweep_done`, `queue_draft`, `drafts_to_review`, `approve_draft` |
-| Booking | `free_slots`, `who_is_on`, `calendar`, `pencil_in`, `create_job`, `book_job`, `move_job`, `move_on_board`, `handover_job`, `log_call` |
+| Booking | `free_slots`, `who_is_on`, `calendar`, `pencil_in`, `create_job`, `book_job`, `move_job`, `set_surveyor`, `move_on_board`, `handover_job`, `log_call` |
 | The visit | `set_site_checks`, `set_estate_agent`, `set_awaiting_agent`, `add_note`, `job_done` |
 | Reports | `save_report_draft`, `get_report_draft`, `attach_report`, `read_report`, `customer_report_pages`, `report_release`, `mark_report_sent`, `get_report_file`, `save_findings` |
 | Money | `mark_deposit_paid`, `mark_paid_in_full`, `match_payment`, `list_unmatched_payments`, `still_to_pay`, `survey_rates`, `set_survey` |

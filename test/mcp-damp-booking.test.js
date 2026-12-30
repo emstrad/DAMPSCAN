@@ -144,7 +144,10 @@ test('update_client fixes a card at any stage: not booked in, no surveyor, and c
 });
 
 test('a survey handed to Ben with no login of his own makes him the surveyor, on the owners\' list', async () => {
-  await callTool(await owners(), { name: 'create_job', arguments: ASKED });
+  /* A day still to come, in Ben's hours: a visit already over keeps whoever went (test/mcp-set-surveyor.test.js). */
+  const day = new Date(Date.now() + 9 * 86400000).toISOString().slice(0, 10);
+  await pool.query("insert into surveyor_hours (surveyor, on_date, start_time, end_time) values ('ben', $1, '09:00', '20:00') on conflict do nothing", [day]);
+  await callTool(await owners(), { name: 'create_job', arguments: { ...ASKED, job_date: day } });
   const r = await callTool(await owners(), { name: 'handover_job', arguments: { id: 'John Nicholls SW2 2JX', to: 'Ben', note: 'Surveyor changed from Tom to Ben.' } });
   assert.equal(r.isError, false, JSON.stringify(r.content));
   assert.equal((await pool.query('select surveyor from jobs')).rows[0].surveyor, 'ben');
