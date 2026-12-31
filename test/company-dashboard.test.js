@@ -35,7 +35,7 @@ before(async () => {
   if (!chromium) return;
   server = createServer(async (req, res) => {
     const u = new URL(req.url, 'http://x'); req.query = Object.fromEntries(u.searchParams);
-    if (/^\/api\/admin\/(seo|me|pay|run-sheet)$/.test(u.pathname)) { req.query.action = u.pathname.split('/')[3]; return admin(req, res); }
+    if (/^\/api\/admin\/(seo|me|pay|run-sheet|replies)$/.test(u.pathname)) { req.query.action = u.pathname.split('/')[3]; return admin(req, res); }
     if (u.pathname.startsWith('/api/')) { res.writeHead(200, { 'content-type': 'application/json' }); return res.end('{"ok":true}'); }
     try { const body = await readFile(join(root, decodeURIComponent(u.pathname))); res.writeHead(200, { 'content-type': TYPES[extname(u.pathname)] || 'application/octet-stream' }); res.end(body); } catch { res.writeHead(404); res.end(); }
   });
@@ -125,6 +125,18 @@ for (const [name, width, height] of [['phone', 390, 844], ['desktop', 1366, 900]
     await page.locator('.cd-hero.is-diary').click(); assert.equal(await pop.locator('.cd-person').count(), 3);
     if (process.env.SHOT) { await page.waitForTimeout(500); await page.screenshot({ path: `${process.env.SHOT}/dash-diary-${name}.png` }); }
     await pop.locator('.cd-pop-x').click(); await page.waitForTimeout(200);
+    /* Charvis's replies, read here one at a time: marked wrong with why, marked right, then all marked and nothing live by one tap. */
+    await q("update checked_replies set their_words = 'Do you cover SE3?', words = 'Yes, we cover SE3.', by_name = 'Charvis'");
+    await q("insert into checked_replies (site, lead_id, to_email, their_words, words, verdict, status, by_name, checks) values ('ati-london', 2, 'y@x.com', 'How much for a full house?', 'It is £215.', 'ask', 'practice', 'Charvis', '[{\"ok\": false, \"say\": \"A full house is £295\"}]')");
+    await page.goto(`${base}/staff/company.html?area=damp&open=replies`); await pop.locator('.cr-letter.is-ours', { hasText: 'Yes, we cover SE3.' }).waitFor(); assert.match(await pop.locator('.cr-head').textContent(), /Blerim, SE3.*1 of 2/);
+    if (process.env.SHOT) { await page.waitForTimeout(500); await page.screenshot({ path: `${process.env.SHOT}/dash-replies-${name}.png` }); }
+    await pop.getByRole('button', { name: 'Right', exact: true }).click(); await pop.locator('.cr-why', { hasText: 'A full house is £295' }).waitFor(); assert.match(await pop.locator('.cr-head').textContent(), /2 of 2/);
+    await pop.getByRole('button', { name: 'Not right' }).click(); await pop.getByRole('button', { name: 'Save' }).click(); await pop.locator('.cr-note', { hasText: 'Say what was wrong.' }).waitFor();
+    await pop.locator('.cr-kinds input').first().check(); await pop.locator('.cr-wrong textarea').fill('£295'); if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/dash-wrong-${name}.png` });
+    await pop.getByRole('button', { name: 'Save' }).click(); await pop.locator('.cr-end', { hasText: '1 of 2 right' }).waitFor();
+    assert.deepEqual((await q('select mark, mark_note from checked_replies order by id')).rows, [{ mark: 'right', mark_note: null }, { mark: 'wrong', mark_note: '£295' }]);
+    await pop.getByRole('button', { name: 'Go live' }).click(); await pop.getByRole('button', { name: 'Yes, go live' }).waitFor(); assert.equal((await q("select 1 from dot_controls where key = 'replies' and value->>'live' = 'true'")).rows.length, 0, 'one tap is never enough');
+    assert.ok(await pop.evaluate((e) => e.scrollWidth <= e.clientWidth + 1)); await pop.locator('.cd-pop-x').click(); await page.waitForTimeout(300); assert.match(await page.locator('.cd-replies').textContent(), /nothing to mark/);
     /* The connection drops: the figures stay, and it says when they are from. */
     await page.route(/view=dashboard/, (r) => r.abort());
     await page.evaluate(() => window.dispatchEvent(new Event('online'))); await page.waitForSelector('#cd-stale:not([hidden])');

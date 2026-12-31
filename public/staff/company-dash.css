@@ -46,7 +46,7 @@
 .cd-bars .is-now small{color:var(--text);font-weight:800}
 .cd-bars .is-now i{background:var(--accent-hi)}
 .cd-steps{display:flex;flex-direction:column}
-.cd-step{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 20px;border-top:1px solid var(--line);color:var(--warn);font-size:14px;font-weight:700}
+.cd-step{width:100%;border:0;background:none;font:inherit;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 20px;border-top:1px solid var(--line);color:var(--warn);font-size:14px;font-weight:700}
 .cd-step:hover{color:var(--warn);background:rgba(255,255,255,.04)}
 .cd-step span:first-child{flex:1;min-width:0}
 .cd-step small{display:block;color:var(--muted);font-size:13px;font-weight:500}
@@ -82,8 +82,9 @@
 .cd-pop-go{position:sticky;bottom:0;display:flex;align-items:center;justify-content:center;min-height:54px;margin:0;border-top:1px solid var(--line);background:#14304e;color:var(--accent-hi);font-weight:700}
 .cd-pop-go:hover{color:var(--text)}
 @keyframes cd-open{from{opacity:0;transform:scale(.72)}to{opacity:1;transform:none}}
-.cd-strips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:16px;margin-bottom:16px}
+.cd-strips{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));grid-auto-rows:1fr;gap:16px;margin-bottom:16px}
 .cd-night{position:relative;display:flex;flex-wrap:wrap;align-items:center;align-content:center;gap:4px 18px;width:100%;min-height:82px;margin:0;padding:12px 44px 12px 20px;border:0;border-radius:18px;background:var(--slate);color:var(--muted);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.cd-night.is-todo strong,.cd-night.is-todo span:not(.c-chev){color:var(--warn);font-weight:700}
 .cd-night b{flex-basis:100%;font-size:15px}
 .cd-night .c-chev{position:absolute;right:20px;top:50%;transform:translateY(-50%)}
 /* For Scott and Tom, in the pop-up. */
