@@ -34,7 +34,8 @@ async function person(name) {
 }
 const notes = async (scope, tool = 'whoami') => (await callTool(scope, { name: tool, arguments: {} })).structuredContent.notes_from_scott || [];
 
-before(async () => { await pool.query(SCHEMA); });
+/* The house style is put in once and another test empties the playbook: put in afresh, so the order never matters. */
+before(async () => { await pool.query(SCHEMA); await pool.query("delete from playbook_notes where added_by = 'The owners'"); await pool.query("delete from cron_beats where name = 'playbook_house_style_2026_12_14'"); await pool.query(SCHEMA); });
 beforeEach(async () => {
   await pool.query('truncate owner_notes, people, audit restart identity cascade');
   await pool.query("delete from cron_beats where name = 'owner_note_tom_brief_2026_12_14'");
