@@ -1,5 +1,4 @@
 /* Company, Pay (company-pay.js): the five cards, then the logbook. Calm and compact. */
-.co-tabs{margin:4px 0 16px}
 .pay-cards{display:flex;flex-direction:column;gap:16px;margin-bottom:16px}
 .pay-surveys{margin:8px 0 16px}
 .pay-surveys > summary{list-style:none}

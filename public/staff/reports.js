@@ -28,10 +28,10 @@
   }
 
   /* One survey as one tile (the owner's calmer screens, 16 Nov 2026): the name and countdown open
-     its customer card; then the one next step as the big button (upload, Report ready, Report sent),
-     and everything else as small soft chips beneath. */
+     its customer card; then the one next step as the big button (upload, Report ready, Report sent) beside it,
+     and everything else folded under More, so a screen holds many (the owner, 31 Dec 2026). */
   function row(s) {
-    var li = U.node('li', 'rs-card');
+    var li = U.node('li', 'rs-card'), more = U.node('details', 'rs-more'); more.appendChild(U.node('summary', null, 'More'));
     var head = U.node('button', 'rs-head'); head.type = 'button';
     var l = U.node('span', 'c-l');
     l.appendChild(U.node('b', null, [s.name || s.firstName || 'No name', s.postcode].filter(Boolean).join(', ')));
@@ -46,13 +46,13 @@
     if (s.reportReady) tags.appendChild(U.node('span', 'c-tag is-good', 'Ready'));
     if (s.reportHeld) tags.appendChild(U.node('span', 'c-tag is-warn', 'On hold'));
     if (s.submittedBy) tags.appendChild(U.node('span', 'c-tag is-info', 'Checked by ' + s.submittedBy));
-    li.appendChild(tags);
+    more.appendChild(tags);
     var status = U.node('p', 'rs-say', '');
     var first = s.firstName || 'them';
     var chips = U.node('div', 'rs-chips');
     var chip = function (text, fn) { var c = U.node('button', 'rs-chip', text); c.type = 'button'; c.addEventListener('click', fn); return c; };
     var sentBtn = function (cls) {
-      var b = U.node('button', cls, 'Report sent' + (textsOn && !s.reportReady ? ' (texts ' + first + ' in 2 min)' : '')); b.type = 'button';
+      var b = U.node('button', cls, 'Report sent'); b.type = 'button';
       b.addEventListener('click', async function () {
         b.disabled = true;
         try { await U.send('/api/admin/clients', { id: s.id, surveySent: true }); load(); } catch (e) { b.disabled = false; status.textContent = 'Could not tick it. Try again.'; }
@@ -71,7 +71,7 @@
       lab.appendChild(input);
       li.appendChild(lab);
     } else if (!s.reportReady) {
-      var ready = U.node('button', 'rs-next', 'Report ready (texts ' + first + ' in 2 min)'); ready.type = 'button';
+      var ready = U.node('button', 'rs-next', 'Report ready'); ready.type = 'button';
       ready.addEventListener('click', function () { report(s, { ready: true }, ready, status, s.reportHeld ? 'Ready, on hold: nothing sent.' : 'Ready. ' + first + ' gets a text in 2 minutes.'); });
       li.appendChild(ready);
     } else li.appendChild(sentBtn('rs-next'));
@@ -87,7 +87,7 @@
     }));
     var draft = U.node('a', 'rs-chip', 'Draft email'); draft.href = draftLink(s); draft.target = '_blank'; draft.rel = 'noopener'; chips.appendChild(draft);
     if (!s.reportReady && s.reportFile) chips.appendChild(sentBtn('rs-chip'));
-    li.appendChild(chips);
+    more.appendChild(chips); li.appendChild(more);
     li.appendChild(status);
     return li;
   }

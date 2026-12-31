@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0c1a2b" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" /><link rel="manifest" href="/staff/manifest.webmanifest" /><link rel="apple-touch-icon" href="/staff/icon-180.png" /><meta name="apple-mobile-web-app-capable" content="yes" /><meta name="mobile-web-app-capable" content="yes" />
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/plus-jakarta-sans-var.woff2" crossorigin />
-<link rel="stylesheet" href="/staff/staff.css" /><link rel="stylesheet" href="/staff/area.css" /><link rel="stylesheet" href="/staff/shell.css" /><link rel="stylesheet" href="/staff/history.css" /><link rel="stylesheet" href="/staff/board.css" /><link rel="stylesheet" href="/staff/company.css" /><link rel="stylesheet" href="/staff/schedule.css" /><link rel="stylesheet" href="/staff/charvis-replies.css" /><link rel="stylesheet" href="/staff/company-dash.css" />
+<link rel="stylesheet" href="/staff/staff.css" /><link rel="stylesheet" href="/staff/area.css" /><link rel="stylesheet" href="/staff/shell.css" /><link rel="stylesheet" href="/staff/history.css" /><link rel="stylesheet" href="/staff/board.css" /><link rel="stylesheet" href="/staff/company.css" /><link rel="stylesheet" href="/staff/schedule.css" /><link rel="stylesheet" href="/staff/charvis-replies.css" /><link rel="stylesheet" href="/staff/company-dash.css" /><link rel="stylesheet" href="/staff/tiles.css" />
 <script>
 /* Both sites share this staff area, so the hostname decides whose name is on
    it. This runs in the head, before anything is painted, so neither brand ever
@@ -42,7 +42,6 @@
   <nav class="tabs" aria-label="Sections">
     <a href="/staff/due.html">Due</a>
     <a href="/staff/dashboard.html">Dashboard</a>
-    <a href="/staff/jobs.html">Jobs</a>
     <a href="/staff/quoted.html">Quotes</a>
     <a href="/staff/clients.html">Clients</a>
     <a href="/staff/company.html">Company</a>
@@ -55,22 +54,6 @@
 
 <main class="wrap">
   <h1 class="sr-only">Company</h1>
-  <div class="pills co-tabs" role="tablist" aria-label="Company">
-    <button class="pill" type="button" role="tab" data-tab="overview" aria-pressed="true">Dashboard</button>
-    <button class="pill" type="button" role="tab" data-tab="pay" aria-pressed="false">Pay</button>
-    <button class="pill" type="button" role="tab" data-tab="money" aria-pressed="false">Money</button>
-    <button class="pill" type="button" role="tab" data-tab="bank" aria-pressed="false">Bank check</button>
-    <button class="pill" type="button" role="tab" data-tab="growth" aria-pressed="false">Growth</button>
-    <button class="pill" type="button" role="tab" data-tab="week" aria-pressed="false">Week</button>
-    <button class="pill" type="button" role="tab" data-tab="seo" aria-pressed="false">SEO</button>
-    <button class="pill" type="button" role="tab" data-tab="accountant" aria-pressed="false">Accountant</button>
-    <button class="pill" type="button" role="tab" data-tab="leaderboard" aria-pressed="false">Leaderboard</button>
-    <a class="pill" href="/staff/dashboard.html?area=damp">Website</a>
-    <a class="pill" href="/staff/insights.html?area=damp">Insights</a>
-    <a class="pill" href="/staff/records.html?area=damp">Records</a>
-    <a class="pill" href="/staff/run-sheet.html">Run sheet</a>
-    <a class="pill" href="/staff/money-board.html">Money board</a>
-  </div>
   <div id="tab-overview"></div>
   <div id="tab-money" hidden></div>
   <div id="tab-bank" hidden></div>
@@ -79,11 +62,12 @@
   <div id="tab-seo" hidden></div>
   <div id="tab-accountant" hidden></div>
   <div id="tab-leaderboard" hidden></div>
+  <div id="tab-replies" class="cr-page" hidden></div>
   <div id="tab-pay" hidden>
   <div class="state" id="state">Loading…</div>
   <div id="content" hidden>
     <div class="pay-books" id="books"></div>
-    <div class="pay-cards" id="cards"></div>
+    <div id="cards"></div>
     <details class="pay-surveys" id="surveys"><summary class="c-row" id="surveys-sum"><span class="c-l"><b>Surveys</b></span><span class="c-r"><span class="c-chev">›</span></span></summary>
     <div class="pills pay-range" role="group" aria-label="Period" id="range"></div>
     <div class="pay-book" id="book"></div>
@@ -95,8 +79,8 @@
   </div>
 </main>
 
-<script src="/staff/ui.js"></script><script src="/staff/area.js"></script><script src="/staff/company-own.js"></script>
+<script src="/staff/ui.js"></script><script src="/staff/survey-nav.js"></script><script src="/staff/area.js"></script><script src="/staff/company-own.js"></script>
 <script src="/staff/messages.js"></script><script src="/staff/calendar-actions.js"></script><script src="/staff/calendar-pop-parts.js"></script><script src="/staff/job-todos.js"></script><script src="/staff/calendar-pop.js"></script><script src="/staff/pop-history.js"></script>
-<script src="/staff/company-pay.js"></script><script src="/staff/company-pay-self.js"></script><script src="/staff/company-tide.js"></script><script src="/staff/company-money-parts.js"></script><script src="/staff/company-money.js"></script><script src="/staff/claims.js"></script><script src="/staff/sched-detail.js"></script><script src="/staff/sched-next.js"></script><script src="/staff/sched-card.js"></script><script src="/staff/sched-extras.js"></script><script src="/staff/sched-book.js"></script><script src="/staff/lead-pop.js"></script><script src="/staff/company-do.js"></script><script src="/staff/charvis-replies.js"></script><script src="/staff/company-decide.js"></script><script src="/staff/company-overview.js"></script><script src="/staff/company-plan.js"></script><script src="/staff/company-growth.js"></script><script src="/staff/company-agents.js"></script><script src="/staff/company-week.js"></script><script src="/staff/company-seo.js"></script><script src="/staff/company-accountant.js"></script><script src="/staff/company-leaderboard.js"></script><script src="/staff/seg-tabs.js"></script><script src="/staff/company-payouts.js"></script><script src="/staff/company-tabs.js"></script>
+<script src="/staff/tiles.js"></script><script src="/staff/money-in.js"></script><script src="/staff/company-pay.js"></script><script src="/staff/company-pay-self.js"></script><script src="/staff/company-tide.js"></script><script src="/staff/company-money-parts.js"></script><script src="/staff/company-money.js"></script><script src="/staff/claims.js"></script><script src="/staff/sched-detail.js"></script><script src="/staff/sched-next.js"></script><script src="/staff/sched-card.js"></script><script src="/staff/sched-extras.js"></script><script src="/staff/sched-book.js"></script><script src="/staff/lead-pop.js"></script><script src="/staff/company-do.js"></script><script src="/staff/charvis-replies.js"></script><script src="/staff/company-decide.js"></script><script src="/staff/company-overview.js"></script><script src="/staff/company-plan.js"></script><script src="/staff/company-growth.js"></script><script src="/staff/company-agents.js"></script><script src="/staff/company-week.js"></script><script src="/staff/company-seo.js"></script><script src="/staff/company-accountant.js"></script><script src="/staff/company-leaderboard.js"></script><script src="/staff/company-payouts.js"></script><script src="/staff/company-tabs.js"></script>
 </body>
 </html>

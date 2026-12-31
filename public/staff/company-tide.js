@@ -23,6 +23,7 @@
   function draw() {
     state.drawn = true;
     var b = box(); b.textContent = '';
+    if (!state.data) checked(b);
     var top = node('div', 'rec-top');
     var pick = node('label', 'btn ' + (state.text ? 'btn--ghost' : 'btn--primary') + ' tide-pick');
     var file = document.createElement('input'); file.type = 'file'; file.accept = '.csv,text/csv'; file.className = 'sr-only';
@@ -36,6 +37,18 @@
       state.text = await f.text(); state.name = f.name; run(msg);
     });
     if (state.data) result(b, state.data);
+  }
+
+  /* How far the statements reach, before one is picked: what is done and which month is next. */
+  function checked(b) {
+    var box = node('div'); b.appendChild(box);
+    U.get('/api/admin/pay?view=bank').then(function (r) {
+      var to = r.checkedTo, month = function (d) { return d.toLocaleDateString('en-GB', { month: 'long', timeZone: 'UTC' }); };
+      var next = new Date((to || '2026-11-14') + 'T12:00:00Z'); next.setUTCDate(next.getUTCDate() + 1);
+      var end = new Date(Date.UTC(next.getUTCFullYear(), next.getUTCMonth() + 1, 0, 12)), over = Date.now() > end.getTime() + 43200000;
+      global.DSTILES.draw(box, [{ label: 'Checked up to', figure: to ? day(to) : 'Not yet', sub: over ? month(next) + ' is still to check' : 'Up to date', tone: over ? 'todo' : 'good' },
+        { label: 'Next statement', figure: month(next), sub: 'From ' + day(next.toISOString().slice(0, 10)) + (over ? ', ready now' : ', once the month is over') }]);
+    }).catch(function () { /* only a reminder */ });
   }
 
   async function run(msg) {

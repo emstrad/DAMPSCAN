@@ -1,3 +1,6 @@
+/* On its own page (Assistants, Replies) the actions sit under the reply. */
+.cr-page .cr{max-width:980px;margin:0 auto;padding:0 0 24px}
+.cr-page .cr-acts{margin:16px 0 0;padding:14px 0;background:none}
 /* Charvis's replies, one at a time in the dashboard's pop-up (charvis-replies.js). */
 .cd-pop.is-replies{width:min(980px,calc(100vw - 16px))}
 .cr{padding:0 24px 24px}

@@ -175,7 +175,7 @@
     el('c-postcode').value = c.address.postcode || '';
     el('c-phone').value = c.phone || '';
     el('c-email').value = c.email || '';
-    el('c-edit').href = '/staff/jobs.html#job-' + c.id;
+    el('c-edit').href = '/staff/' + (global.DSSURVEY.of(c.site) ? 'surveys' : 'quoted') + '.html#job-' + c.id;
     el('client-error').classList.remove('is-shown');
     el('c-saved').textContent = '';
   }

@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0c1a2b" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" /><link rel="manifest" href="/staff/manifest.webmanifest" /><link rel="apple-touch-icon" href="/staff/icon-180.png" /><meta name="apple-mobile-web-app-capable" content="yes" /><meta name="mobile-web-app-capable" content="yes" />
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/plus-jakarta-sans-var.woff2" crossorigin />
-<link rel="stylesheet" href="/staff/staff.css" /><link rel="stylesheet" href="/staff/area.css" /><link rel="stylesheet" href="/staff/shell.css" /><link rel="stylesheet" href="/staff/history.css" /><link rel="stylesheet" href="/staff/board.css" /><link rel="stylesheet" href="/staff/next-up.css" />
+<link rel="stylesheet" href="/staff/staff.css" /><link rel="stylesheet" href="/staff/area.css" /><link rel="stylesheet" href="/staff/shell.css" /><link rel="stylesheet" href="/staff/history.css" /><link rel="stylesheet" href="/staff/board.css" /><link rel="stylesheet" href="/staff/tiles.css" /><link rel="stylesheet" href="/staff/next-up.css" /><link rel="stylesheet" href="/staff/schedule.css" /><link rel="stylesheet" href="/staff/charvis-replies.css" /><link rel="stylesheet" href="/staff/customers.css" />
 <script>
 /* Both sites share this staff area, so the hostname decides whose name is on
    it. This runs in the head, before anything is painted, so neither brand ever
@@ -42,7 +42,6 @@
   <nav class="tabs" aria-label="Sections">
     <a href="/staff/due.html">Due</a>
     <a href="/staff/dashboard.html">Dashboard</a>
-    <a href="/staff/jobs.html">Jobs</a>
     <a href="/staff/quoted.html">Quotes</a>
     <a href="/staff/clients.html">Clients</a>
     <a href="/staff/company.html">Company</a>
@@ -55,25 +54,11 @@
 
 <main class="wrap nu-wrap">
   <h1 class="sr-only">What's next</h1>
-  <div class="c-summary nu-summary">
-    <div><span class="c-label">You</span><b id="nu-big">0</b><span class="c-sub" id="nu-big-sub"></span></div>
-    <div><span class="c-label">Them</span><b id="nu-them">0</b></div>
-    <div><span class="c-label">Agent</span><b id="nu-agent">0</b></div>
-    <div><span class="c-label">Booked</span><b id="nu-booked">0</b></div>
-  </div>
   <details class="c-fold nu-fold nu-day" id="nu-today" hidden><summary class="c-row"><span class="c-l"><b>Today's enquiries</b><small id="nu-today-sub"></small></span><span class="c-r"><span class="c-tag" id="nu-today-tag"></span><span class="c-chev">›</span></span></summary>
     <ul class="nu-list nu-today-list" id="nu-today-list"></ul>
   </details>
-  <details class="c-fold nu-fold nu-day" id="nu-replies" hidden><summary class="c-row"><span class="c-l"><b>Replies to customers</b><small id="nu-replies-sub"></small></span><span class="c-r"><span class="c-tag" id="nu-replies-tag"></span><span class="c-chev">›</span></span></summary>
-    <ul class="nu-list nu-today-list" id="nu-replies-list"></ul>
-  </details>
-  <details class="c-fold nu-fold nu-day" id="nu-day" hidden><summary class="c-row"><span class="c-l"><b>Last 24 hours</b><small id="nu-day-sub"></small></span><span class="c-r"><span class="c-tag" id="nu-day-tag"></span><span class="c-chev">›</span></span></summary>
-    <ul class="nu-day-list" id="nu-day-lines"></ul>
-    <p class="c-label nu-day-h">Checks</p>
-    <ul class="nu-day-list" id="nu-day-checks"></ul>
-  </details>
-  <details class="c-fold nu-fold nu-day nu-money" id="nu-money" hidden><summary class="c-row"><span class="c-l"><b>Money in</b><small id="nu-money-sub"></small></span><span class="c-r"><span class="c-tag is-good" id="nu-money-tag"></span><span class="c-chev">›</span></span></summary>
-    <div id="nu-money-list"></div>
+  <details class="c-fold nu-fold nu-day" id="nu-replies" hidden><summary class="c-row"><span class="c-l"><b>Charvis's replies</b></span><span class="c-r"><span class="c-tag" id="nu-replies-tag"></span><span class="c-chev">›</span></span></summary>
+    <div class="cr-page" id="nu-replies-box"></div>
   </details>
   <label class="nu-search"><span class="sr-only">Find a customer</span><input id="nu-q" type="search" placeholder="Find a customer" autocomplete="off" /></label>
   <div class="c-seg nu-lanes" id="nu-lanes" role="group" aria-label="Whose move">
@@ -87,6 +72,14 @@
   <p class="c-sub nu-empty" id="nu-empty" hidden></p>
   <details class="c-fold nu-fold" id="nu-cold" hidden><summary class="c-row"><span class="c-l"><b>Gone cold</b><small>To try again later</small></span><span class="c-r"><span class="c-amt" id="nu-cold-n"></span><span class="c-chev">›</span></span></summary><ul class="nu-list" id="nu-cold-list"></ul></details>
   <details class="c-fold nu-fold" id="nu-miss" hidden><summary class="c-row"><span class="c-l"><b>Missing payments</b><small>Settled at what they paid, the rest still owed</small></span><span class="c-r"><span class="c-amt" id="nu-miss-n"></span><span class="c-chev">›</span></span></summary><ul class="nu-list" id="nu-miss-list"></ul></details>
+  <details class="c-fold nu-fold nu-day" id="nu-day" hidden><summary class="c-row"><span class="c-l"><b>Last 24 hours</b><small id="nu-day-sub"></small></span><span class="c-r"><span class="c-tag" id="nu-day-tag"></span><span class="c-chev">›</span></span></summary>
+    <ul class="nu-day-list" id="nu-day-lines"></ul>
+    <p class="c-label nu-day-h">Checks</p>
+    <ul class="nu-day-list" id="nu-day-checks"></ul>
+  </details>
+  <details class="c-fold nu-fold nu-day nu-money" id="nu-money" hidden><summary class="c-row"><span class="c-l"><b>Money in</b><small id="nu-money-sub"></small></span><span class="c-r"><span class="c-tag is-good" id="nu-money-tag"></span><span class="c-chev">›</span></span></summary>
+    <div id="nu-money-list"></div>
+  </details>
   <details class="c-fold nu-fold"><summary class="c-row"><span class="c-l"><b>All to-dos</b><small>Add one, or see yours, set by you, failed and done</small></span><span class="c-r"><span class="c-chev">›</span></span></summary>
     <form id="add" class="todo-add">
       <label class="todo-text">What needs doing <textarea id="text" rows="2" maxlength="2000" required></textarea></label>
@@ -106,7 +99,7 @@
   </details>
 </main>
 
-<script src="/staff/ui.js"></script><script src="/staff/area.js"></script>
-<script src="/staff/messages.js"></script><script src="/staff/calendar-actions.js"></script><script src="/staff/calendar-pop-parts.js"></script><script src="/staff/claims.js"></script><script src="/staff/enquiries-today.js"></script><script src="/staff/job-todos.js"></script><script src="/staff/calendar-pop.js"></script><script src="/staff/sched-next.js"></script><script src="/staff/sched-card.js"></script><script src="/staff/pop-history.js"></script><script src="/staff/calendar-ac.js"></script><script src="/staff/todo.js"></script><script src="/staff/next-up.js"></script><script src="/staff/replies.js"></script>
+<script src="/staff/ui.js"></script><script src="/staff/survey-nav.js"></script><script src="/staff/area.js"></script>
+<script src="/staff/messages.js"></script><script src="/staff/calendar-actions.js"></script><script src="/staff/calendar-pop-parts.js"></script><script src="/staff/claims.js"></script><script src="/staff/sched-detail.js"></script><script src="/staff/sched-next.js"></script><script src="/staff/sched-card.js"></script><script src="/staff/sched-extras.js"></script><script src="/staff/sched-book.js"></script><script src="/staff/lead-pop.js"></script><script src="/staff/enquiries-today.js"></script><script src="/staff/job-todos.js"></script><script src="/staff/calendar-pop.js"></script><script src="/staff/pop-history.js"></script><script src="/staff/calendar-ac.js"></script><script src="/staff/todo.js"></script><script src="/staff/money-in.js"></script><script src="/staff/next-up.js"></script><script src="/staff/charvis-replies.js"></script>
 </body>
 </html>
