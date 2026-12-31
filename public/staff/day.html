@@ -4,11 +4,11 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="robots" content="noindex, nofollow" />
-<title>Day sheet | DampScan</title>
+<title>Day plan | DampScan</title>
 <meta name="theme-color" content="#0c1a2b" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" /><link rel="manifest" href="/staff/manifest.webmanifest" /><link rel="apple-touch-icon" href="/staff/icon-180.png" /><meta name="apple-mobile-web-app-capable" content="yes" /><meta name="mobile-web-app-capable" content="yes" />
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/plus-jakarta-sans-var.woff2" crossorigin />
-<link rel="stylesheet" href="/staff/staff.css" /><link rel="stylesheet" href="/staff/area.css" /><link rel="stylesheet" href="/staff/shell.css" /><link rel="stylesheet" href="/staff/board.css" /><link rel="stylesheet" href="/staff/survey.css" />
+<link rel="stylesheet" href="/staff/staff.css" /><link rel="stylesheet" href="/staff/area.css" /><link rel="stylesheet" href="/staff/shell.css" /><link rel="stylesheet" href="/staff/board.css" /><link rel="stylesheet" href="/staff/history.css" /><link rel="stylesheet" href="/staff/survey.css" />
 <script>
 /* Both sites share this staff area, so the hostname decides whose name is on
    it. This runs in the head, before anything is painted, so neither brand ever
@@ -52,10 +52,10 @@
 </header>
 
 <main class="wrap">
-  <h1 class="sv-h1 tab-h1">Day sheet</h1>
+  <h1 class="sv-h1 tab-h1">Day plan</h1>
   <div class="sv-bar">
     <label class="sr-only" for="day-surveyor">Surveyor</label>
-    <select id="day-surveyor" class="sv-input"><option value="">Every surveyor</option><option value="tom">Tom</option><option value="ben">Ben</option><option value="scott">Scott</option><option value="ronnie">Ronnie</option></select>
+    <select id="day-surveyor" class="sv-input"><option value="">Every surveyor</option></select>
     <label class="sr-only" for="day-date">Date</label>
     <input id="day-date" class="sv-input" type="date" />
     <button type="button" class="btn btn--ghost btn--sm" id="day-prev" aria-label="Previous day">&lsaquo;</button>
@@ -67,6 +67,6 @@
 </main>
 
 <script src="/staff/ui.js"></script><script src="/staff/survey-nav.js"></script><script src="/staff/area.js"></script>
-<script src="/staff/survey-common.js"></script><script src="/staff/day.js"></script>
+<script src="/staff/survey-common.js"></script><script src="/staff/messages.js"></script><script src="/staff/calendar-actions.js"></script><script src="/staff/calendar-pop-parts.js"></script><script src="/staff/job-todos.js"></script><script src="/staff/calendar-pop.js"></script><script src="/staff/pop-history.js"></script><script src="/staff/day.js"></script>
 </body>
 </html>

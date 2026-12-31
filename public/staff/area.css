@@ -75,3 +75,14 @@ html.has-menu:not(.is-worker) .shell-todo{display:none}
 /* A page whose tab already names it shows no second heading (the owner, 16 Nov
    2026); surveyors have no tab row, so theirs stays. Kept for screen readers. */
 html:not(.is-worker) .tab-h1{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* Every page of a survey company, and Settings, in the dashboard's look (the owner, 31 Dec 2026): soft panels, no outlines. */
+:is(.has-menu,.is-soft) main .panel{border:0;border-radius:24px;background:var(--panel)}
+.has-menu main .panel .tile{border:0;background:rgba(255,255,255,.06)}
+.has-menu main .panel .tile.is-key{background:rgba(255,255,255,.11)}
+.has-menu main>[id^="tab-"]>.mn-sec{margin:0 0 16px;padding:16px 20px;border-radius:24px;background:var(--panel)}
+.has-menu main>[id^="tab-"]>.mn-sec .c-summary{padding:8px 0;background:none}
+/* Recruits and team: the menu above is its switch; its lists are panels. */
+.has-menu #rc-view,.has-menu .sv-h1{display:none}
+.has-menu #tm-list,.has-menu #rc-list:not(:empty){padding:4px 20px;border-radius:24px;background:var(--panel)}
+.has-menu #tm-list .c-summary{padding:12px 0;background:none}

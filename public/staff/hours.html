@@ -55,6 +55,11 @@
   <h1 class="records-title tab-h1">My hours</h1>
   <div class="ranges" id="who-row" hidden><label for="who">Hours for</label> <select id="who"></select></div>
   <p class="panel-note" id="note" role="status" aria-live="polite"></p>
+  <section class="panel hrs-all" id="everyone" aria-labelledby="h-all" hidden>
+    <h2 id="h-all">Everyone, next two weeks</h2>
+    <div class="hrs-wide" id="all-grid"></div>
+  </section>
+  <div id="one">
   <section class="panel" aria-labelledby="h-days">
     <h2 id="h-days">Calendar</h2>
     <div class="hrs-pick">
@@ -75,8 +80,9 @@
     <p class="panel-note" id="learn-row" hidden>No usual week yet. <button class="btn btn--sm" id="learn" type="button">Remember the hours I have been setting</button></p>
     <ol class="hrs-week" id="usual"></ol>
   </section>
+  </div>
 </main>
 <script src="/staff/ui.js"></script><script src="/staff/survey-nav.js"></script><script src="/staff/area.js"></script>
-<script src="/staff/hours.js"></script>
+<script src="/staff/hours-everyone.js"></script><script src="/staff/hours.js"></script>
 </body>
 </html>

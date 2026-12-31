@@ -17,14 +17,8 @@
   global.DSPLAN = function (box, p) {
     if (!p) return;
     var s = node('section', 'mn-sec pl-sec'); s.appendChild(node('h2', null, 'The plan'));
-    var head = node('div', 'pl-head');
-    var hero = node('div', 'ps-hero');
-    hero.appendChild(node('small', null, p.next ? 'Next milestone: ' + p.next.target + ' a week' : 'Every milestone reached'));
-    hero.appendChild(node('b', null, p.avg + ' a week'));
-    hero.appendChild(node('span', null, p.next ? p.gap + ' to go · ' + p.next.say : 'Last reached ' + on(p.last.reached)));
-    head.appendChild(hero);
-    if (p.hire.now) head.appendChild(node('span', 'c-tag is-warn', 'Time to hire: ' + p.hire.say));
-    s.appendChild(head);
+    /* The figure itself and the hire signal are the tiles above (company-growth.js). */
+    s.appendChild(node('p', 'mn-say', p.next ? 'Next, ' + p.next.target + ' a week: ' + p.next.say : 'Last reached ' + on(p.last.reached)));
 
     /* Surveys a week, the target as a line across; this week so far drawn open. */
     var out = node('div', 'ps-read'); out.setAttribute('aria-live', 'polite');

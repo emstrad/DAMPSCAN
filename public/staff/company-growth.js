@@ -1,4 +1,4 @@
-/* Company, Growth (the owners' plan, 15 Nov 2026): what Google Ads costs
+/* Growth, Plan (the owners' plan, 15 Nov 2026; one story in the dashboard's look, 31 Dec 2026): what Google Ads costs
    against what it brings, the funnel month by month and every source over
    the company year. Figures from lib/company-growth.js; ad spend is what is
    logged on Money (Add cost, Google Ads). */
@@ -62,45 +62,35 @@
     return f;
   }
 
-  async function load() {
-    var box = document.getElementById('tab-growth');
-    var d;
-    try { d = await U.get('/api/admin/pay?view=growth'); } catch (e) { box.textContent = 'Growth is for the owners.'; return; }
-    loaded = true; box.textContent = '';
-    var sec = function (title) { var s = node('section', 'mn-sec'); s.appendChild(node('h2', null, title)); box.appendChild(s); return s; };
-    /* The plan first: where we are against the phase, each surveyor's load, and when to hire. */
-    if (global.DSPLAN) global.DSPLAN(box, d.plan);
-    var tile = function (into, label, value, sub, cls) { var t = node('div', 'mn-tile' + (cls ? ' ' + cls : '')); t.appendChild(node('small', null, label)); t.appendChild(node('b', null, value)); if (sub) t.appendChild(node('span', null, sub)); into.appendChild(t); };
+  var tile = function (into, label, value, sub, cls) { var t = node('div', 'mn-tile' + (cls ? ' ' + cls : '')); t.appendChild(node('small', null, label)); t.appendChild(node('b', null, value)); if (sub) t.appendChild(node('span', null, sub)); into.appendChild(t); };
+  function line(into, words, figure, share, cls) {
+    var r = node('div', 'mn-cost' + (cls ? ' ' + cls : '')), bar = node('div', 'mn-bar mn-bar--thin'), fill = node('i');
+    r.appendChild(node('span', null, words)); r.appendChild(node('b', null, figure)); fill.style.width = Math.round(100 * share) + '%'; bar.appendChild(fill); r.appendChild(bar); into.appendChild(r);
+  }
 
-    /* Google Ads, with the period picked by pill: this month, last month, the year. BH runs no Ads (yet). */
-    if (!(global.DSAREA && global.DSSURVEY.own(global.DSAREA.area))) {
-      var ads = sec('Google Ads');
-      var pills = node('div', 'c-seg'), body = node('div');
-      ads.appendChild(pills); ads.appendChild(body);
-      var show = function (key) {
-        pills.querySelectorAll('button').forEach(function (p) { p.setAttribute('aria-pressed', String(p.dataset.k === key)); });
-        var a = d.googleAds[key], t = node('div', 'mn-tiles'); body.textContent = '';
-        tile(t, 'Spent', money(a.spend));
-        tile(t, 'Enquiries', String(a.enquiries), a.perEnquiry !== null ? money(a.perEnquiry) + ' each' : '');
-        tile(t, 'Booked', String(a.booked), a.perBooked !== null ? money(a.perBooked) + ' each' : '');
-        tile(t, 'Paid', money(a.money), a.back !== null ? '£' + a.back.toFixed(2) + ' back per £1' : '', a.back !== null && a.back < 1 ? 'is-bad' : '');
-        body.appendChild(t);
-        if (!a.spend) body.appendChild(node('p', 'mn-say', 'Log the spend on Money (Add cost, Google Ads) to see the cost per booking.'));
-      };
-      [['month', 'This month'], ['last', 'Last month'], ['year', 'This year']].forEach(function (k) {
-        var b = node('button', null, k[1]); b.type = 'button'; b.dataset.k = k[0]; b.addEventListener('click', function () { show(k[0]); }); pills.appendChild(b);
-      });
-      show('last');
-      ads.appendChild(feedFold(d.adsFeed || []));
-    }
+  /* Google Ads, with the period picked: this month, last month, the year. */
+  function ads(box, d) {
+    var body = node('div'), bar = node('div'); box.appendChild(bar); box.appendChild(body);
+    var show = function (key) {
+      var a = d.googleAds[key], t = node('div', 'mn-tiles'); body.textContent = ''; bar.textContent = '';
+      bar.appendChild(global.DSTILES.choose([['month', 'This month'], ['last', 'Last month'], ['year', 'This year']], key, show, 'Period'));
+      tile(t, 'Spent', money(a.spend));
+      tile(t, 'Enquiries', String(a.enquiries), a.perEnquiry !== null ? money(a.perEnquiry) + ' each' : '');
+      tile(t, 'Booked', String(a.booked), a.perBooked !== null ? money(a.perBooked) + ' each' : '');
+      tile(t, 'Paid', money(a.money), a.back !== null ? '\u00a3' + a.back.toFixed(2) + ' back per \u00a31' : '', a.back !== null && a.back < 1 ? 'is-bad' : '');
+      body.appendChild(t);
+      if (a.spend || key !== 'last') return;
+      /* The box to log it, on the right month. */
+      var end = new Date(); end.setUTCDate(0); var name = end.toLocaleDateString('en-GB', { month: 'long', timeZone: 'UTC' });
+      var b = node('button', 'btn btn--primary', 'Log what ' + name + ' cost'); b.type = 'button';
+      b.addEventListener('click', function () { global.DSDO.ads({ sub: name, day: end.toISOString().slice(0, 10), done: load }); }); body.appendChild(b);
+    };
+    show('last'); box.appendChild(feedFold(d.adsFeed || []));
+  }
 
-    /* Estate agents, one brand at a time (company-agents.js). */
-    if (global.DSAGENTS) global.DSAGENTS.mount(box);
-
-    /* The funnel, month by month: how many came, asked, booked and paid. */
-    var f = sec('Month by month');
-    var table = node('div', 'gr-table');
-    var head = node('div', 'gr-row gr-head');
+  /* How many came, asked, booked and paid, a month to a row. */
+  function months(box, d) {
+    var table = node('div', 'gr-table'), head = node('div', 'gr-row gr-head');
     ['', 'Visitors', 'Enquiries', 'Booked', 'Paid', 'Money'].forEach(function (h) { head.appendChild(node('span', null, h)); });
     table.appendChild(head);
     d.months.forEach(function (m) {
@@ -108,42 +98,53 @@
       [mon(m.month), String(m.visitors), String(m.enquiries), m.booked + ' (' + pc(m.booked, m.enquiries) + ')', String(m.paid), money(m.money)].forEach(function (c) { r.appendChild(node('span', null, c)); });
       table.appendChild(r);
     });
-    f.appendChild(table);
+    box.appendChild(table);
+  }
 
-    /* The booking form step by step, last 30 days: who reached each step and how many left there. */
-    var fs = sec('Booking form, last 30 days');
-    var form = d.form || { steps: [], sent: 0 };
-    /* The four-step form: sent goes with the survey step, and an agent or outside our area has no time step. */
+  /* The booking form step by step: who reached each step and how many left there. The four-step form: sent goes with the
+     survey step, and an agent or outside our area has no time step. */
+  function steps(box, form) {
     var NAMES = { 1: 'Opened the form', 2: 'Details done', 3: 'Survey chosen, sent', 4: 'Time picked' };
     var rungs = form.steps.filter(function (x) { return NAMES[x.step]; }).map(function (x) { return [NAMES[x.step], x.n]; });
     var opened = (form.steps[0] || {}).n || 0, b = form.before || {};
-    if (b.opened) fs.appendChild(node('p', 'mn-say', 'Opened to sent: ' + pc(form.sent, opened) + ' now, ' + pc(b.sent, b.opened) + ' on the old form (' + b.sent + ' of ' + b.opened + ').'));
-    if (!form.steps.length) fs.appendChild(node('p', 'mn-say', 'None yet.'));
-    else {
-      var top = rungs[0][1] || 1;
-      rungs.forEach(function (r, i) {
-        var nextN = i + 1 < rungs.length ? rungs[i + 1][1] : null, left = nextN === null ? 0 : Math.max(0, r[1] - nextN);
-        var row = node('div', 'mn-cost' + (left && r[1] && left / r[1] >= 0.4 ? ' is-bad' : ''));
-        row.appendChild(node('span', null, r[0] + ': ' + r[1] + (left ? ', ' + left + ' left here (' + pc(left, r[1]) + ')' : '')));
-        row.appendChild(node('b', null, pc(r[1], top)));
-        var bar = node('div', 'mn-bar mn-bar--thin'), fill = node('i'); fill.style.width = Math.round(100 * r[1] / top) + '%'; bar.appendChild(fill); row.appendChild(bar);
-        fs.appendChild(row);
-      });
-    }
-
-    /* What went wrong on the websites (lib/site-errors.js): each kind with its count, the latest folded beneath. */
-    if (d.problems) fs.appendChild(problemsFold(d.problems));
-
-    /* Every source this company year, best money first. */
-    var s = sec('Where enquiries came from this year');
-    if (!d.sources.length) s.appendChild(node('p', 'mn-say', 'None yet.'));
-    var max = Math.max.apply(null, d.sources.map(function (x) { return x.enquiries; }).concat([1]));
-    d.sources.forEach(function (x) {
-      var r = node('div', 'mn-cost');
-      r.appendChild(node('span', null, x.name + ': ' + x.enquiries + ' enquir' + (x.enquiries === 1 ? 'y' : 'ies') + ', ' + x.booked + ' booked'));
-      r.appendChild(node('b', null, money(x.money)));
-      var bar = node('div', 'mn-bar mn-bar--thin'), fill = node('i'); fill.style.width = Math.round(100 * x.enquiries / max) + '%'; bar.appendChild(fill); r.appendChild(bar);
-      s.appendChild(r);
+    if (b.opened) box.appendChild(node('p', 'mn-say', 'Opened to sent: ' + pc(form.sent, opened) + ' now, ' + pc(b.sent, b.opened) + ' on the old form (' + b.sent + ' of ' + b.opened + ').'));
+    if (!rungs.length) { box.appendChild(node('p', 'mn-say', 'None yet.')); return; }
+    var top = rungs[0][1] || 1;
+    rungs.forEach(function (r, i) {
+      var nextN = i + 1 < rungs.length ? rungs[i + 1][1] : null, left = nextN === null ? 0 : Math.max(0, r[1] - nextN);
+      line(box, r[0] + ': ' + r[1] + (left ? ', ' + left + ' left here (' + pc(left, r[1]) + ')' : ''), pc(r[1], top), r[1] / top, left && r[1] && left / r[1] >= 0.4 ? 'is-bad' : '');
     });
+  }
+
+  function sources(box, list) {
+    if (!list.length) box.appendChild(node('p', 'mn-say', 'None yet.'));
+    var max = Math.max.apply(null, list.map(function (x) { return x.enquiries; }).concat([1]));
+    list.forEach(function (x) { line(box, x.name + ': ' + x.enquiries + ' enquir' + (x.enquiries === 1 ? 'y' : 'ies') + ', ' + x.booked + ' booked', money(x.money), x.enquiries / max); });
+  }
+
+  /* One story (the owner, 31 Dec 2026): are we growing, what to do next, then what is behind it, a tile each. */
+  async function load() {
+    var box = document.getElementById('tab-growth'), T = global.DSTILES, d;
+    try { d = await U.get('/api/admin/pay?view=growth'); } catch (e) { box.textContent = 'Growth is for the owners.'; return; }
+    loaded = true; box.textContent = '';
+    var p = d.plan, now = d.months[0] && d.months[0].month === new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/London' }).slice(0, 7) ? d.months[0] : d.months[d.months.length - 1], form = d.form || { steps: [], sent: 0 }, opened = (form.steps[0] || {}).n || 0;
+    var problems = d.problems ? d.problems.counts.reduce(function (t, c) { return t + c.n; }, 0) : 0, best = d.sources[0], last = d.googleAds.last, big = [];
+    if (p) {
+      big.push({ label: 'Surveys a week', figure: String(p.avg), sub: p.next ? p.gap + ' to go to ' + p.next.target + ' a week' : 'Every milestone reached', bar: p.next ? 100 * p.avg / p.next.target : 100 });
+      big.push({ label: 'Next surveyor', figure: p.hire.now ? 'Hire now' : 'Not yet', sub: p.hire.now ? p.hire.say : 'Room for ' + p.capacity + ' a week', tone: p.hire.now ? 'todo' : '', href: p.hire.now ? '/staff/recruits.html' : null });
+    }
+    if (now) big.push({ key: 'months', label: 'Booked in ' + new Date(now.month + '-15T12:00:00Z').toLocaleDateString('en-GB', { month: 'long', timeZone: 'UTC' }), figure: String(now.booked), sub: 'Of ' + now.enquiries + ' enquir' + (now.enquiries === 1 ? 'y' : 'ies') + ', ' + now.visitors + ' visitors', fill: function (b) { months(b, d); } });
+    T.draw(box, big);
+    /* The plan: the weeks against the next milestone, and each surveyor's load. */
+    if (global.DSPLAN) global.DSPLAN(box, p);
+    var small = [{ key: 'sources', label: 'Best source this year', figure: best ? best.name : 'None yet', sub: best ? best.booked + ' booked, ' + money(best.money) : '', fill: function (b) { sources(b, d.sources); } }];
+    /* BH runs no Ads (yet). */
+    if (!(global.DSAREA && global.DSSURVEY.own(global.DSAREA.area))) small.push({ key: 'ads', label: 'Google Ads last month', figure: last.spend ? money(last.spend) : 'Not logged', sub: last.spend ? last.booked + ' booked, ' + money(last.money) + ' paid' : last.enquiries + ' enquiries came from it', tone: last.spend ? '' : 'todo', fill: function (b) { ads(b, d); } });
+    small.push({ key: 'form', label: 'Booking form, 30 days', figure: opened ? pc(form.sent, opened) : 'None yet', sub: opened ? form.sent + ' sent of ' + opened + ' opened' : '', fill: function (b) { steps(b, form); } });
+    if (d.problems) small.push({ key: 'problems', label: 'Website problems', figure: problems ? String(problems) : 'None', sub: 'Last ' + d.problems.days + ' days', tone: problems ? 'todo' : 'good', fill: function (b) { var f = problemsFold(d.problems); f.open = true; b.appendChild(f); } });
+    /* Estate agents' figures and statements, one brand at a time (company-agents.js). */
+    if (global.DSAGENTS) small.push({ key: 'agents', label: 'Estate agents', figure: 'Who sent whom', sub: 'And the month\u2019s statement', fill: function (b) { global.DSAGENTS.mount(b); } });
+    T.draw(box, null, small);
+    var more = node('div'); box.appendChild(more); global.DSYEAR.load(more);
   }
 })(window);

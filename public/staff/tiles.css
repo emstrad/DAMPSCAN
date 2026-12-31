@@ -9,7 +9,7 @@ a.tl-hero:hover,a.tl-tile:hover,button.tl-hero:hover,button.tl-tile:hover{color:
 .tl-name{font-size:15px;font-weight:600;color:var(--muted)}
 .tl-hero strong{font-size:clamp(30px,4vw,40px);line-height:1.1;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .tl-tile strong{font-size:24px;line-height:1.15;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.tl-hero small,.tl-tile small{font-size:14px;line-height:1.35;color:var(--muted)}
+.tl-hero small,.tl-tile small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.35;color:var(--muted)}
 .tl-hero.is-todo small,.tl-tile.is-todo small{color:var(--warn);font-weight:600}
 .tl-hero.is-good small,.tl-tile.is-good small{color:var(--good);font-weight:600}
 .tl-hero>.c-chev,.tl-tile>.c-chev{position:absolute;right:18px;top:18px}

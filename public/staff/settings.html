@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-GB">
+<html lang="en-GB" class="is-soft">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -80,19 +80,14 @@
       <p id="pay-state">Checking.</p>
       <button class="btn btn--primary btn--sm" type="button" id="pay-connect" hidden>Connect card payments</button>
     </details>
-    <details class="sheet-fold" id="p-dot" hidden><summary id="dot-sum">Dot's limits</summary>
+    <details class="sheet-fold" id="p-dot" hidden><summary id="dot-sum">Assistants’ limits</summary>
       <form id="dot-form" class="co-form"></form>
     </details>
     <details class="sheet-fold" id="p-co" hidden><summary>Company details</summary>
       <form id="co-form" class="co-form"></form>
     </details>
-    <details class="sheet-fold"><summary>Bank details and VAT, per company</summary>
-      <ul class="set-links">
-        <li><a href="/staff/insights.html?area=damp#p-business">ATi and DampScan</a></li>
-        <li><a href="/staff/insights.html?area=bh#p-business">BH Damp Survey</a></li>
-        <li><a href="/staff/insights.html?area=roofing#p-business">Verge Roofing</a></li>
-        <li><a href="/staff/insights.html?area=ac#p-business">CoolRight</a></li>
-      </ul>
+    <details class="sheet-fold" id="p-business" hidden><summary>Bank details and VAT, per company</summary>
+      <div id="business"></div>
     </details>
     <details class="sheet-fold"><summary>Rates and price book</summary>
       <ul class="set-links">
@@ -102,6 +97,7 @@
       </ul>
     </details>
     <a class="sheet-fold set-link" href="/staff/lab.html?area=damp">On the websites</a>
+    <details class="sheet-fold"><summary>What each text says</summary><ul class="set-links" id="wording"></ul></details>
     <details class="sheet-fold"><summary>People</summary>
       <ul class="set-links"><li><a href="/staff/recruits.html?view=team">Team and staff cards</a></li></ul>
       <ul id="people" class="set-list"><li>Loading…</li></ul>
@@ -116,12 +112,12 @@
       </div>
     </details>
     <details class="sheet-fold" id="p-usage" hidden><summary>Which pages get used</summary>
-      <ul class="set-links"><li><a href="/staff/insights.html#p-usage">Most used pages, last 30 days</a></li></ul>
+      <div id="usage"></div>
     </details>
   </section>
 </main>
 
 <script src="/staff/ui.js"></script><script src="/staff/survey-nav.js"></script><script src="/staff/area.js"></script>
-<script src="/staff/settings.js"></script><script src="/staff/settings-company.js"></script><script src="/staff/settings-dot.js"></script><script src="/staff/settings-assistants.js"></script>
+<script src="/staff/settings.js"></script><script src="/staff/settings-company.js"></script><script src="/staff/settings-dot.js"></script><script src="/staff/settings-assistants.js"></script><script src="/staff/settings-business.js"></script><script src="/staff/settings-usage.js"></script>
 </body>
 </html>

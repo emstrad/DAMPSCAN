@@ -1,4 +1,4 @@
-/* Business details and VAT, on the Insights page, for whoever manages the
+/* Bank details and VAT on Settings, a company at a time, for whoever manages the
    business: whether it is VAT registered (and so whether quotes and invoices
    charge VAT), the details an invoice prints, and the last twelve months'
    work against the registration threshold, so registering is never a
@@ -9,7 +9,7 @@
 
   var U = global.DSUI;
   var el = function (id) { return document.getElementById(id); };
-  var sites = (global.DSAREA && global.DSAREA.sites) || [];
+  var sites = global.DSSURVEY.all().concat(['roofing', 'ac']);
 
   function input(type, value, attrs) {
     var i = document.createElement(type === 'textarea' ? 'textarea' : 'input');
@@ -46,7 +46,6 @@
     var b = d.business;
     var box = U.node('form', 'biz');
     box.noValidate = true;
-    box.appendChild(U.node('h3', 'search-title', b.name));
     box.appendChild(meter(d.turnover));
     var vat = input('checkbox', b.vatRegistered);
     var tick = U.node('label', 'photo-tick');
@@ -96,18 +95,19 @@
     return box;
   }
 
+  /* Each company folded, opened when it is wanted; one you do not manage is not shown. */
   async function load() {
-    var mount = el('business');
-    var shown = 0;
-    for (var i = 0; i < sites.length; i++) {
+    var mount = el('business'), shown = 0;
+    for (var i = 0; i < sites.length; i += 1) {
       try {
         var d = await U.get('/api/admin/business?site=' + sites[i]);
-        if (d && d.ok) { mount.appendChild(form(d)); shown += 1; }
+        if (!d || !d.ok) continue;
+        var f = U.node('details', 'sheet-fold'); f.appendChild(U.node('summary', null, d.business.name)); f.appendChild(form(d)); mount.appendChild(f); shown += 1;
       } catch (e) { /* not a manager of this one */ }
     }
     el('p-business').hidden = !shown;
-    /* Arrived from Settings' ready list: bring the payment details into view. */
-    if (shown && location.hash === '#p-business') el('p-business').scrollIntoView({ block: 'start' });
+    /* Arrived from the Left to set up list: open it where they are put in. */
+    if (shown && location.hash === '#p-business') { el('p-business').open = true; el('p-business').scrollIntoView({ block: 'start' }); }
   }
 
   load();

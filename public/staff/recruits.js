@@ -102,7 +102,7 @@
     seg(el('rc-view'), [['applicants', 'Applicants'], ['team', 'Team']], view, function (v) { view = v; draw(); });
     el('v-applicants').hidden = view !== 'applicants';
     el('v-team').hidden = view !== 'team';
-    try { global.history.replaceState(null, '', view === 'team' ? '?view=team' : global.location.pathname); } catch (e) { /* the address is a nicety */ }
+    try { params.set('view', view); params.delete('person'); global.history.replaceState(null, '', '?' + params); if (global.DSNAV) global.DSNAV.redraw(); } catch (e) { /* the address is a nicety */ }
     if (view === 'team') { T.draw(el('tm-list'), reload); return; }
     seg(el('rc-show'), SHOW, show, function (v) { show = v; draw(); });
     areas();

@@ -72,3 +72,11 @@
 .card-countdown.is-soon{color:#b45309;font-weight:600}
 .card-countdown.is-over{color:#b91c1c;font-weight:700}
 .jobs-foot .btn[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+
+/* Day plan, every surveyor: a column each on a wide screen, one after another on a phone. */
+.day-list.is-lanes{max-width:none;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-items:start;gap:16px}
+.day-lane{min-width:0;padding:16px;border-radius:24px;background:var(--panel)}
+.day-lane h2{margin:0;font-size:17px}
+.has-menu .day-item{border:0;border-radius:18px;background:var(--panel)}
+.has-menu .day-lane .day-item{background:rgba(255,255,255,.06)}
+.day-open{display:block;min-height:44px;margin:0;padding:0;border:0;background:none;color:var(--accent-hi);font-family:inherit;text-align:left;cursor:pointer}

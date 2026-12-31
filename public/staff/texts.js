@@ -261,6 +261,8 @@
     } catch (e) { if (e.message !== 'unauthorised') el('state').textContent = 'Only managers of ATi or DampScan see texts.'; }
   }
 
+  /* The wording is opened from Settings (the owner, 31 Dec 2026): seldom changed, so not beside the day's texts. */
+  if (location.hash === '#wording') { tab = 'wording'; document.querySelectorAll('[data-tab]').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.tab === tab)); if (x.dataset.tab === tab) x.hidden = false; }); }
   document.querySelectorAll('[data-tab]').forEach(function (b) {
     b.addEventListener('click', function () {
       tab = b.dataset.tab;

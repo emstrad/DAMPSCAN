@@ -92,3 +92,9 @@ test('jobs open their own box: the ads spend, a salary on last month, and one pe
   await p.locator('#cd-pop .cd-step', { hasText: 'Ronnie is owed' }).click(); await p.waitForFunction(() => /Ronnie/.test(document.querySelector('#pay-dlg').innerText) && document.querySelector('#pay-dlg').open); await here(); await shut();
   assert.deepEqual(p.errors, []);
 });
+
+test('last 24 hours opens where you are, with every check; money in goes to the payments themselves', skip, async () => {
+  await shut(); await p.locator('.cd-night', { hasText: 'Last 24 hours' }).click(); await p.waitForSelector('#tl-pop[open]'); assert.match(await p.locator('#tl-pop').innerText(), /Checks/); await here(); await shot('night');
+  const paid = p.locator('#tl-pop button.c-row').first(); if (await paid.count()) { await paid.click(); await p.waitForSelector('#tl-pop[open] .nu-money-row'); }
+  assert.deepEqual(p.errors, []);
+});
