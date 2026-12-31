@@ -1,0 +1,48 @@
+/* The Run sheet, in ATi's own colours (the owner, 31 Dec 2026): paper, white cards, navy. */
+@font-face{font-family:"Plus Jakarta Sans";src:url("/assets/fonts/plus-jakarta-sans-var.woff2") format("woff2");font-weight:200 800;font-display:swap}
+:root{--paper:#f5f5f3;--card:#fff;--navy:#17325a;--ink:#11213c;--muted:#4a5871;--line:#dfe2e7;--good:#1d7a4c;--good-soft:#e3f2ea;--warn:#8a4f00;--warn-soft:#fbeed8;--bad:#a3341a;--bad-soft:#fae6e0;--info-soft:#e6ecf5}
+*{box-sizing:border-box}
+html{background:var(--navy);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;min-height:100vh}
+.rs-in{max-width:860px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.rs-head{background:var(--navy);color:#fff;padding:calc(env(safe-area-inset-top) + 8px) 0 28px}
+.rs-bar{display:flex;align-items:center;justify-content:space-between}
+.rs-bar img{border-radius:10px;background:#fff;padding:4px}
+.rs-back{display:inline-flex;align-items:center;min-height:44px;color:#fff;text-decoration:none;font-weight:600}
+.rs-head h1{margin:16px 0 0;font-size:clamp(32px,7vw,46px);line-height:1.05;letter-spacing:-.02em}
+.rs-day{margin:4px 0 16px;color:#cbd6e6}
+.rs-state{display:inline-flex;margin:0;padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.14);font-weight:700}
+.rs-state.is-good{background:#d9f0e3;color:#125c37}
+.rs-state.is-bad{background:#ffe3b8;color:#6b3c00}
+main{padding-bottom:calc(48px + env(safe-area-inset-bottom))}
+section{margin-top:28px}
+h2{margin:0 0 10px;font-size:19px;letter-spacing:-.01em;color:var(--navy)}
+.rs-list{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.rs-list>li+li{border-top:1px solid var(--line)}
+.rs-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;min-height:64px;padding:12px 16px;border:0;background:none;color:inherit;font:inherit;text-align:left;text-decoration:none}
+summary.rs-row{cursor:pointer;list-style:none}
+summary.rs-row::-webkit-details-marker{display:none}
+.rs-time .rs-row{grid-template-columns:70px minmax(0,1fr) auto}
+.rs-clock{font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
+.rs-what{min-width:0}
+.rs-what b{display:block;font-weight:700}
+.rs-what small{display:block;font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.rs-tag{padding:4px 11px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap;background:var(--info-soft);color:var(--navy)}
+.rs-tag.is-done,.rs-tag.is-on{background:var(--good-soft);color:var(--good)}
+.rs-tag.is-late,.rs-tag.is-problem{background:var(--bad-soft);color:var(--bad)}
+.rs-tag.is-quiet,.rs-tag.is-off{background:#eceef1;color:var(--muted)}
+.rs-tag.is-wait{background:var(--warn-soft);color:var(--warn)}
+.rs-more{padding:0 16px 16px;color:var(--ink);font-size:15px}
+.rs-time .rs-more{padding-left:98px}
+.rs-more ul{margin:0;padding-left:18px}
+.rs-more li+li{margin-top:4px}
+.rs-more p{margin:10px 0 0;color:var(--muted);font-size:14px}
+.rs-log .rs-row{min-height:52px}
+.rs-empty{padding:16px;color:var(--muted)}
+.rs-rules{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:0 16px}
+.rs-rules summary{min-height:56px;display:flex;align-items:center;font-weight:700;color:var(--navy);cursor:pointer}
+.rs-rules h3{margin:18px 0 6px;font-size:16px;color:var(--navy)}
+.rs-rules p{margin:0 0 8px;font-size:15px;overflow-wrap:anywhere}
+.rs-rules #rules-body{padding-bottom:12px}
+@media(min-width:900px){.rs-time .rs-row{grid-template-columns:90px minmax(0,1fr) auto}.rs-time .rs-more{padding-left:118px}}
+@media(max-width:420px){.rs-time .rs-row{grid-template-columns:62px minmax(0,1fr) auto;gap:2px 8px;padding:12px}.rs-time .rs-more{padding-left:82px}}

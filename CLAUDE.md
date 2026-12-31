@@ -510,8 +510,8 @@ checks the mechanical ones.
   itself once it lines up (stripe_issues, check_runs). The scheduled Claude
   "Inbox sweep and morning brief" (05:48 and 14:48 London, Microsoft 365 and Ati
   connectors) only reads email: files it on cards, adds anyone new, one owners'
-  to-do of what people asked, then sweep_done so Settings and What's next show
-  it ran; never books, ticks, sends or drafts. Its morning page, the ATi morning
+  list of who is waiting (sweep_done, which also lets Settings and What's next show
+  it ran); never books, ticks, sends or drafts. Its morning page, the ATi morning
   brief (a private page in ATi's colours, the same link each day), is built only
   from morning_brief (`lib/mcp/sweep-tools.js`), the same figures as the app.
 - The brain's memory (the owner, 19 Nov 2026): the journal table, written by the
@@ -552,9 +552,15 @@ checks the mechanical ones.
 - Company (`public/staff/company.html`, Scott and Tom only: the owners' code or
   whoever manages both damp brands, the owners' plan, 15 Nov 2026): one hub for
   running the business, tab by tab, replacing Bank, Dashboard, Insights and
-  Records as each tab lands. It opens on Overview (`lib/company-overview.js`,
-  `company-overview.js`, `?view=overview`; tabs in `company-tabs.js`, each
-  remembered in the address): Needs you now (the tax pot short, each person
+  Records as each tab lands. It opens on the Dashboard (the owner,
+  31 Dec 2026: "open the company page up and see everything we need", `lib/company-dashboard.js`, `company-overview.js`,
+  `company-dash.css`, `?view=dashboard`; tabs in `company-tabs.js`, each remembered in the address). No list at the top (the
+  owner, the same day: "I don't like the list at the top"): three pictures (Growth as a ring against the target, Money this month beside
+  last, the Diary's next seven days), then three panels of rows (The work: Customers, Emails, Reports; The company: Pay and tax, Paperwork,
+  Last week; Keeping it going: Team, Websites, Run sheet). Each part is one figure, how it stands (green, amber, or filled when it cannot wait) and the
+  one thing to do in words; a row with more than one opens to show them, so nothing is lost. "7 of 12 need you" sits at the top right. Every figure comes from the page it opens, never worked out again, and one that could not be read says so,
+  never a nought. The company year is folded beneath. A new part of the business gets a card here. Its business figures
+  (`lib/company-overview.js`, `?view=overview`, also ChatGPT's company_overview) are: Needs you now (the tax pot short, each person
   owed, surveys done and not paid, a salary for Scott or Tom or the Google Ads
   spend not logged for last month, last month's bank check not done from the
   3rd, the VAT threshold near), each opening where
@@ -861,6 +867,19 @@ checks the mechanical ones.
   Scheduling card with tick boxes and an add box, found by ChatGPT's add_todo
   from the customer's words, and moved onto the job when booked. Owners see
   every follow-up.
+- The Run sheet (the owner, 31 Dec 2026: "a central place html ati branded that has all the schedules in it very easy to understand";
+  `/staff/run-sheet.html`, Company's More and its dashboard card, `lib/run-sheet.js`, `/api/admin/run-sheet`), in ATi's own light colours: today by the
+  clock (Done, To come, Late, Problem), what keeps going all day, weekly and monthly, what may act by itself and what may not yet, what
+  ran and what it did, and the rules Charvis and Jarvis follow. Every schedule is one entry in `content/run-sheet.js`, added in the same change
+  as the job itself; each run leaves a line in run_log (`lib/run-log.js`), counts only, never a customer. Nothing is assumed: no mark reads
+  "Not seen", never fine, and an assistant's own schedule is never called late. Owners only. What was called the standing orders is the brain document
+  run-sheet (the old name still opens it). Assistants read it with run_sheet and say their own run is done with run_done. Scott's private schedules and
+  Surveymate's are never on it (`test/run-sheet.test.js`).
+- One inbox list and failed changes that close themselves (the owner, 31 Dec 2026, `lib/inbox-list.js`, `lib/failed-changes.js`,
+  `test/todo-cleanup.test.js`): the sweep gives sweep_done everyone still waiting for an email reply, kept a person at a time (inbox_waiting) and shown as
+  one "Inbox" to-do, rewritten each time, the old copies ticked and never deleted. Nobody drops off for being left out: only answered since (an email
+  or text on their card), closed, or named as answered; a sweep that stopped changes nothing. A failed change is ticked once the same tool, customer
+  and decision (day, time, surveyor, amount) goes through; in doubt it stays, and failures from before 31 Dec 2026 are left for a person.
 - To-dos linked to a customer show as a small "N to-dos" tag on the timeline
   and board cards, and as a list with tick boxes and an add box in the Today
   pop-up and the client card (`public/staff/job-todos.js`).

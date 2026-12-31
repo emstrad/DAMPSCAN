@@ -1000,7 +1000,7 @@ create table if not exists todos (
   created_at        timestamptz not null default now()
 );
 alter table todos drop constraint if exists todos_source_check;
-alter table todos add constraint todos_source_check check (source in ('manual', 'assistant', 'failed'));
+alter table todos add constraint todos_source_check check (source in ('manual', 'assistant', 'failed', 'inbox'));
 create index if not exists todos_open_idx on todos (for_person_id, created_at desc) where done_at is null;
 create index if not exists todos_site_idx on todos (site) where done_at is null;
 -- For the owners' list ("for Scott" when Scott signs in with the shared code,
@@ -2870,3 +2870,32 @@ create table if not exists seo_changes (
   created_at  timestamptz not null default now()
 );
 create unique index if not exists seo_changes_open_idx on seo_changes (site, path) where status in ('proposed', 'approved', 'live', 'undo');
+
+-- One inbox list and failed changes that close themselves (the owner, 31 Dec 2026: lib/inbox-list.js, lib/failed-changes.js).
+create table if not exists run_log (
+  id    bigserial primary key,
+  run   text not null,
+  at    timestamptz not null default now(),
+  ok    boolean not null default true,
+  said  text
+);
+create index if not exists run_log_at_idx on run_log (at desc);
+-- "Standing orders" is now the Run sheet's rules for Charvis and Jarvis; the old name still opens it (lib/mcp/brain-docs-tools.js).
+update brain_docs set slug = 'run-sheet', title = 'Run sheet: the rules for Charvis and Jarvis' where slug = 'standing-orders' and not exists (select 1 from brain_docs where slug = 'run-sheet');
+update brain_doc_versions set slug = 'run-sheet' where slug = 'standing-orders';
+create table if not exists inbox_waiting (
+  id        bigserial primary key,
+  key       text not null,
+  who       text not null,
+  ref       text,
+  asks      text,
+  next      text,
+  chased    boolean not null default false,
+  since     timestamptz,
+  first_at  timestamptz not null default now(),
+  seen_at   timestamptz not null default now(),
+  done_at   timestamptz,
+  done_why  text
+);
+create unique index if not exists inbox_waiting_open_idx on inbox_waiting (key) where done_at is null;
+alter table todos add column if not exists tried jsonb;
