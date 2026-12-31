@@ -82,7 +82,8 @@ test('my_setup marks what changed since you last looked, gives where we are now,
 });
 
 test('two Dots on the owners\' login are two assistants: each sees a change once, and each goes by its own name', async () => {
-  await pool.query("insert into mcp_clients (id, redirect_uris) values ('scott-gpt', '{}'), ('tom-gpt', '{}') on conflict do nothing");
+  await pool.query("insert into mcp_clients (id, redirect_uris) values ('one-gpt', '{}') on conflict do nothing");
+  await pool.query("insert into mcp_signins (id, client_id, shared) values ('scott-gpt', 'one-gpt', true), ('tom-gpt', 'one-gpt', true)");
   const base = await owners();
   const scottDot = { ...base, agentKey: 'scott-gpt' };
   const tomDot = { ...base, agentKey: 'tom-gpt' };
@@ -92,7 +93,7 @@ test('two Dots on the owners\' login are two assistants: each sees a change once
   assert.equal((await call(scottDot, 'my_setup')).structuredContent.brain[0].changedSinceYouLastLooked, true);
   assert.equal((await call(tomDot, 'my_setup')).structuredContent.brain[0].changedSinceYouLastLooked, true, 'Scott\'s Dot looking never hides it from Tom\'s');
   assert.equal((await call(tomDot, 'my_setup')).structuredContent.brain[0].changedSinceYouLastLooked, false);
-  assert.equal((await pool.query("select agent_name from mcp_clients where id = 'scott-gpt'")).rows[0].agent_name, 'Scott\'s Dot');
+  assert.equal((await pool.query("select agent_name from mcp_signins where id = 'scott-gpt'")).rows[0].agent_name, 'Scott\'s Dot');
   assert.equal((await call(base, 'name_me', { name: 'x' })).isError, true, 'a browser session has no assistant to name');
-  await pool.query("delete from mcp_clients where id in ('scott-gpt', 'tom-gpt')");
+  await pool.query("delete from mcp_clients where id = 'one-gpt'");
 });
