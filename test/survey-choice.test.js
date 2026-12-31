@@ -25,7 +25,7 @@ const TODAY = '2030-06-03', MON = '2030-06-10';
 
 before(async () => {
   await pool.query(await readFile(new URL('../db/schema.sql', import.meta.url), 'utf8'));
-  await pool.query('truncate jobs, leads, surveyor_hours, surveyor_usual, surveyor_day_set, lab_flags restart identity cascade');
+  await pool.query('truncate jobs, leads, people, surveyor_hours, surveyor_usual, surveyor_day_set, lab_flags restart identity cascade');
   await pool.query(`insert into postcode_geo (postcode, lat, lon) values ('ME141AA', 51.276, 0.522) on conflict (postcode) do nothing`);
   await pool.query("insert into lab_flags (key, enabled) values ('booking_slots', true), ('survey_quiz', true)");
   await pool.query("update job_rates set duration_min = 180 where key = 'full-house'");

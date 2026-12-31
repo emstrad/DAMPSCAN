@@ -1776,7 +1776,7 @@ checks the mechanical ones.
   complaint, a refund, anything legal, a lower price, a cancellation). Practice first (old emails answered again, marked Right or Not
   right, never sent), then live: an owner reads the first 20 (one they changed does not count), then fully checked ones send themselves
   and the rest always wait; a reply marked wrong puts that kind of fact back to asking until an owner lets it go. All on What's next's
-  "Replies to customers" (`public/staff/replies.js`, `/api/admin/replies`, `lib/replies.js`, checked_replies, dot_controls 'replies'):
+  "Replies to customers" (`public/staff/charvis-replies.js`, `/api/admin/replies`, `lib/replies.js`, checked_replies, dot_controls 'replies'):
   Send it, Change it, Don't send, This was wrong, Go live and Stop replies, never through an assistant. The server cannot send email: Dot
   sends exactly what `check_reply` or `replies_to_send` gives back, once, then `reply_sent` files it; one cleared and not confirmed in
   half an hour is shown. There is one mailbox, ATi's (registry `mailbox`), and every brand's replies go from it; somebody new is the
@@ -1789,6 +1789,11 @@ checks the mechanical ones.
   every reply to one; the subject line is checked as the words are; unsupported claims, advice and promises wait for a person; nobody
   answered since (email, text or call), or told by an automatic text, is answered again; and the card is read again as a reply is handed
   over (checked_replies.stamp), anything changed since sending it back. Practice on somebody still waiting is checked against today's card.
+  What they sent is checked too (the owner, 31 Dec 2026: two practice replies had opened none of the files; `lib/reply-evidence.js`,
+  `public/staff/reply-evidence.js`): check_reply takes every file with whether it was opened and what it showed, shown beside the reply
+  as it is marked; a page quoted is looked up in the report on the card (`lib/page-numbers.js`: a printed number only when the pages
+  around it count along), one read by eye (a picture, scan, Word file or forwarded email), not opened or not kept waits for a person,
+  and nobody is asked for a report twice. An email marked Not right may be practised again, both tries kept, counting once.
   Of 46 real past replies run through it, 43 stopped
   (`test/reply-check.test.js`, `test/replies.test.js`, `test/replies-e2e.test.js`).
 - Answering customers (`lib/mcp/reply-tools.js`, `lib/mail-attach.js`, `lib/email-html.js`, the owner, 21 Dec 2026):
