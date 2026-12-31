@@ -514,7 +514,7 @@ checks the mechanical ones.
   who has them, to-dos and draft. Five lines, then "And N more"; Today's enquiries and Replies to customers sit beneath. Somebody who
   emailed, wrote on their page or rang and got nobody is owed a reply (`lib/owed-reply.js`), worked out from the card and never ticked:
   an email, text or call back settles it, or "Already answered" (a note of who said so); a thank-you or an automatic text, or one a tick set off, never counts
-  either way. A checked reply waiting reads "Reply is ready". A to-do the facts overtook pulls nobody forward, and a deposit or balance
+  either way, and a visit made or a report done settles whatever they wrote before it. A checked reply waiting reads "Reply is ready". A to-do the facts overtook pulls nobody forward, and a deposit or balance
   waits longer while the texts chase it. `test/owed-reply.test.js`.
 - Code for anything with a right answer, AI only for judgement (the owner, 19 Nov
   2026). The hourly card check (`lib/stripe-check.js`, in report-due) puts every
