@@ -1,7 +1,7 @@
 /** Who we owe a reply, and one line for each person (the owner, 31 Dec 2026): lib/owed-reply.js, lib/next-up-lines.js. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { owedReply, waitedWords, pastLines } from '../lib/owed-reply.js';
+import { owedReply, metSince, waitedWords, pastLines } from '../lib/owed-reply.js';
 import { oneLineEach } from '../lib/next-up-lines.js';
 
 const at = (h) => new Date(Date.parse('2026-12-23T09:00:00Z') + h * 3600000).toISOString();
@@ -58,4 +58,12 @@ test('the line that opened their card and the email it sums up are one email, an
 
 test('a text is said once, with its words', () => {
   assert.deepEqual(pastLines([{ how: 'text', dir: 'out', by: 'Tom', at: at(1) }], [{ sent_at: at(1), body: 'On Monday' }]).map((l) => l.say), ['Text sent: On Monday']);
+});
+
+test('a visit made or a report done settles what they wrote before it, never what came after', () => {
+  const j = { status: 'completed', date_set: true, job_date: '2026-12-23', job_time: '10:00:00', report_ready_at: null };
+  assert.equal(owedReply([them(0)], metSince(j)), null);
+  assert.ok(owedReply([them(5)], metSince(j)));
+  assert.equal(owedReply([them(5)], metSince({ ...j, report_ready_at: at(6) })), null);
+  assert.equal(metSince({ status: 'booked', job_date: '2026-12-30', job_time: '10:00:00' }), 0, 'a survey still to come settles nothing');
 });
