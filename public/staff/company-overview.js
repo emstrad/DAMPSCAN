@@ -20,7 +20,7 @@
   };
   function icon(key) {
     var ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg'), p = document.createElementNS(ns, 'path');
-    s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', ICON[key === 'decide' ? 'customers' : key] || ICON.runs); s.appendChild(p); return s;
+    s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', ICON[{ decide: 'customers', replies: 'emails' }[key] || key] || ICON.runs); s.appendChild(p); return s;
   }
   (global.DSCOTABS = global.DSCOTABS || {}).overview = load;
 
@@ -39,7 +39,8 @@
   }
   /* What needs to happen, as its own tap. */
   function step(t) {
-    var a = link('cd-step' + (t.bad ? ' is-bad' : ''), t);
+    var a = t.open ? node('button', 'cd-step' + (t.bad ? ' is-bad' : '')) : link('cd-step' + (t.bad ? ' is-bad' : ''), t);
+    if (t.open) { a.type = 'button'; a.addEventListener('click', function () { pop(cards[t.open], a); }); }
     var l = node('span', null, t.text); if (t.sub) l.appendChild(node('small', null, t.sub)); a.appendChild(l); if (t.figure) a.appendChild(node('b', null, t.figure)); a.appendChild(node('span', 'c-chev', '\u203a'));
     return a;
   }
@@ -95,10 +96,13 @@
   }
   function fill() {
     var c = cards[now], at = dlg.scrollTop; if (!c) return;
+    /* Reading a reply is never redrawn by the minute's refresh; it keeps itself up to date. */
+    if (now === 'replies' && dlg.dataset.room === 'replies') return; dlg.dataset.room = now;
     var said = JSON.stringify(c); if (dlg.dataset.said === said) return; dlg.dataset.said = said;
     dlg.textContent = ''; dlg.className = 'cd-pop is-' + c.key; dlg.setAttribute('aria-label', c.title);
     var top = node('div', 'cd-pop-top'), x = node('button', 'cd-pop-x', '\u00d7'); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.addEventListener('click', function () { dlg.close(); });
     top.appendChild(icon(c.key)); top.appendChild(node('h2', null, c.title)); top.appendChild(x); dlg.appendChild(top);
+    if (c.key === 'replies') { global.DSCHARVIS.fill(dlg, load); return; }
     if (c.key === 'decide') { global.DSDECIDE.fill(dlg, c.list, load); dlg.scrollTop = at; return; }
     dlg.appendChild(picture(c)); if (c.note && c.key !== 'diary') dlg.appendChild(node('p', 'cd-note', c.note));
     if (c.todo.length) { var st = node('div', 'cd-steps'); c.todo.forEach(function (t) { st.appendChild(step(t)); }); dlg.appendChild(st); }
@@ -108,8 +112,9 @@
     dlg.scrollTop = at;
   }
   function pop(c, from) {
-    if (!dlg) { dlg = node('dialog', 'cd-pop'); dlg.id = 'cd-pop'; document.body.appendChild(dlg); dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); }); dlg.addEventListener('close', function () { now = null; }); }
-    now = c.key; dlg.dataset.said = dlg.dataset.typed = dlg.dataset.agreed = ''; fill(); dlg.showModal(); dlg.scrollTop = 0;
+    if (!c) return;
+    if (!dlg) { dlg = node('dialog', 'cd-pop'); dlg.id = 'cd-pop'; document.body.appendChild(dlg); dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); }); dlg.addEventListener('close', function () { now = null; dlg.dataset.room = ''; }); }
+    now = c.key; dlg.dataset.said = dlg.dataset.typed = dlg.dataset.agreed = ''; fill(); if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0;
     var a = from.getBoundingClientRect(), b = dlg.getBoundingClientRect(); dlg.style.transformOrigin = Math.round(a.left + a.width / 2 - b.left) + 'px ' + Math.round(a.top + a.height / 2 - b.top) + 'px';
   }
   /* A tile opens up when there is more behind it than it can show; otherwise it goes straight to its page. */
@@ -154,7 +159,7 @@
   }
 
   /* Kept while the page is open: the last figures, so what moved can be seen to move. */
-  var seen = {}, shown = null, asking = false, still = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var go = new URLSearchParams(global.location.search).get('open'), seen = {}, shown = null, asking = false, still = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function count(el, key, first) {
     var to = Number(String(el.textContent).replace(/[^\d.]/g, '')), was = first ? 0 : seen[key]; seen[key] = to;
     if (still || !isFinite(to) || !/\d/.test(el.textContent) || was === undefined || was === to) return;
@@ -179,10 +184,14 @@
     head.appendChild(hl); head.appendChild(node('span', 'cd-sum ' + (need || lost ? 'is-todo' : 'is-good'), need ? need + ' of ' + d.cards.length + ' need you' : lost ? lost + ' not read' : 'All good'));
     box.appendChild(head);
     var strips = node('div', 'cd-strips'); box.appendChild(strips);
+    var strip = function (key, title, n, some, none, warn) {
+      var w = node('button', 'cd-night cd-' + key + (warn && n ? ' is-todo' : '')); w.type = 'button'; w.dataset.key = key; w.setAttribute('aria-haspopup', 'dialog'); w.addEventListener('click', function () { pop(cards[key], w); });
+      w.appendChild(node('b', null, title)); var ms = node('span'); if (n) ms.appendChild(node('strong', null, String(n))); ms.appendChild(document.createTextNode(n ? ' ' + some : none)); w.appendChild(ms); w.appendChild(node('span', 'c-chev', '\u203a')); strips.appendChild(w);
+    };
+    if (d.replies) { by.replies = { key: 'replies', title: 'Charvis\u2019s replies', todo: [] }; strip('replies', by.replies.title, d.replies.n, d.replies.live ? 'waiting for your yes' : 'to mark', d.replies.live ? 'Live, nothing waiting' : 'Practising, nothing to mark', true); }
     if (d.decide) {
       by.decide = { key: 'decide', title: 'For Scott and Tom', list: d.decide, todo: [] };
-      var w = node('button', 'cd-night cd-decide'), m = d.decide.open.length; w.type = 'button'; w.dataset.key = 'decide'; w.setAttribute('aria-haspopup', 'dialog'); w.addEventListener('click', function () { pop(cards.decide, w); });
-      w.appendChild(node('b', null, 'For Scott and Tom')); var ms = node('span'); if (m) ms.appendChild(node('strong', null, String(m))); ms.appendChild(document.createTextNode(m ? ' to decide' : 'Nothing to decide')); w.appendChild(ms); w.appendChild(node('span', 'c-chev', '\u203a')); strips.appendChild(w);
+      strip('decide', by.decide.title, d.decide.open.length, 'to decide', 'Nothing to decide');
     }
     if (d.night) {
       var n = node('a', 'cd-night'); n.href = '/staff/todo.html?area=damp'; n.appendChild(node('b', null, 'Last 24 hours'));
@@ -213,6 +222,9 @@
       var again = node('button', 'c-ok', 'Try again'); again.type = 'button'; again.addEventListener('click', load); f.appendChild(again); box.appendChild(f); return;
     }
     asking = false; draw(box, d);
+    /* ?open=replies, as an alert or a message links it. */
+    if (go) { var q = new URLSearchParams(global.location.search); q.delete('open'); global.history.replaceState(null, '', global.location.pathname + '?' + q + global.location.hash); }
+    if (go && cards[go] && box.querySelector('[data-key="' + go + '"]')) { pop(cards[go], box.querySelector('[data-key="' + go + '"]')); } go = null;
   }
   /* Fresh each minute while it is looked at, and the moment you come back to it; never while a finger is on it. */
   function fresh() { var box = document.getElementById('tab-overview'); if (shown && box && !box.hidden && !document.hidden && !document.querySelector('#tab-overview :active, #cd-pop :active') && !(dlg && dlg.open && dlg.dataset.typed)) load(); }
