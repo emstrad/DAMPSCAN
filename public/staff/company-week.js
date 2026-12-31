@@ -1,5 +1,5 @@
 /* Company, Week: the Monday briefing (the owner, 16 Nov 2026). Last week
-   against the week before, Needs you now, the week ahead day by day, who is
+   against the week before, the week ahead day by day, who is
    still to book and Google Ads this month; each row opens where it is dealt
    with. Figures from lib/company-week.js; the Monday push opens this tab. */
 (function (global) {
@@ -29,29 +29,10 @@
     loaded = true; box.textContent = '';
     var sec = function (title) { var s = node('section', 'mn-sec'); s.appendChild(node('h2', null, title)); box.appendChild(s); return s; };
 
-    /* Last week first, each against the week before. */
-    var s = sec('Last week, ' + day(d.from) + ' to ' + day(d.to));
-    var sum = node('div', 'c-summary');
-    var fig = function (label, now, before, show) {
-      var c = node('div'); c.appendChild(node('span', 'c-label', label)); c.appendChild(node('b', null, show(now)));
-      c.appendChild(node('small', 'c-sub', show(before) + ' the week before')); sum.appendChild(c);
-    };
-    var n = function (x) { return String(x); };
-    fig('Money in', d.last.in, d.before.in, money);
-    fig('Enquiries', d.last.enquiries, d.before.enquiries, n);
-    fig('Booked', d.last.booked, d.before.booked, n);
-    fig('Surveys done', d.last.surveys, d.before.surveys, n);
-    s.appendChild(sum);
-
-    /* What needs an owner, the same rows as Overview, then anything late. */
-    var now = d.attention.slice();
-    if (now.length || d.reportsLate || d.problems) {
-      var a = sec('Needs you now'), rows = node('div', 'c-rows ov-rows');
-      if (d.reportsLate) rows.appendChild(row(d.reportsLate + ' report' + (d.reportsLate === 1 ? '' : 's') + ' late', null, null, to('/staff/reports.html?area=' + (global.DSSURVEY ? global.DSSURVEY.here() : 'damp')), 'is-bad'));
-      if (d.problems) rows.appendChild(row(d.problems + ' website problem' + (d.problems === 1 ? '' : 's') + ' last week', 'Form refused, page or server errors', null, tab('growth'), 'is-bad'));
-      now.forEach(function (x) { rows.appendChild(row(x.label || x.text, x.sub, x.figure, x.href ? to(x.href) : tab(x.tab, x.who), x.bad ? 'is-bad' : '')); });
-      a.appendChild(rows);
-    }
+    /* Last week first, each against the week before. What needs an owner is on the dashboard, said once (the owner, 31 Dec 2026). */
+    var n = function (x) { return String(x); }, fig = function (label, now, before, show) { return { label: label, figure: show(now), sub: show(before) + ' the week before', tone: now > before ? 'good' : '' }; };
+    box.appendChild(node('p', 'mn-say', day(d.from) + ' to ' + day(d.to)));
+    global.DSTILES.draw(box, [fig('Money in', d.last.in, d.before.in, money), fig('Surveys done', d.last.surveys, d.before.surveys, n), fig('Booked', d.last.booked, d.before.booked, n), fig('Enquiries', d.last.enquiries, d.before.enquiries, n)]);
 
     /* The week ahead, a day to a row: a day with nothing booked shows as free. */
     var w = sec('This week'), days = node('div', 'c-rows');

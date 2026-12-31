@@ -106,7 +106,7 @@ test("the assistant's What's next holds every survey business it manages, each l
 test('Left to set up asks for every brand\'s sender and bank details', async () => {
   const r = await readiness();
   const all = JSON.stringify(r);
-  assert.ok(all.includes(`(TWILIO_FROM_${SITE.toUpperCase()})`), all.slice(0, 400));
+  assert.ok(all.includes(`Its name in Vercel: TWILIO_FROM_${SITE.toUpperCase()}.`), all.slice(0, 400));
   assert.ok(all.includes(`Bank details on ${(await import('../lib/survey-brands.js')).SURVEY_BRANDS[SITE].short} customer pages`));
 });
 

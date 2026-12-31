@@ -202,7 +202,7 @@
       strip('decide', by.decide.title, d.decide.open.length, 'to decide', 'Nothing to decide');
     }
     if (d.night) {
-      var n = node('a', 'cd-night'); n.href = '/staff/todo.html?area=damp'; n.appendChild(node('b', null, 'Last 24 hours'));
+      var n = node('button', 'cd-night'); n.type = 'button'; n.setAttribute('aria-haspopup', 'dialog'); n.addEventListener('click', function () { global.DSTILES.pop({ key: 'night', label: 'Last 24 hours', fill: function (b) { night(b, d); } }); }); n.appendChild(node('b', null, 'Last 24 hours'));
       if (!d.night.length) n.appendChild(node('span', null, 'Nothing new'));
       d.night.forEach(function (l) { var sp = node('span'); sp.appendChild(node('strong', null, String(l.n))); sp.appendChild(document.createTextNode(' ' + ({ enquiries: l.n === 1 ? 'enquiry' : 'enquiries', paid: 'paid in', booked: 'booked', reported: l.n === 1 ? 'report sent' : 'reports sent', emails: l.n === 1 ? 'email filed' : 'emails filed', texts: l.n === 1 ? 'text sent' : 'texts sent' })[l.key])); n.appendChild(sp); });
       n.appendChild(node('span', 'c-chev', '\u203a')); strips.appendChild(n);
@@ -215,6 +215,15 @@
     if (d.year) { var y = year(d.year); y.open = Boolean(wide); box.appendChild(y); }
     box.querySelectorAll('.cd-fig strong, .cd-ring-n strong, .cd-row-r strong').forEach(function (el, i) { count(el, i, first); });
     if (dlg && dlg.open) fill(); else if (on) { var f = box.querySelector('[data-key="' + on + '"]'); if (f) f.focus({ preventScroll: true }); }
+  }
+
+  /* What came in, then every check that ran (lib/overnight.js). */
+  function night(b, d) {
+    var T = global.DSTILES;
+    if (!d.night.length) b.appendChild(node('p', 'mn-say', 'Nothing new.'));
+    T.rows(b, d.night.map(function (l) { return T.row(l.said, null, null, l.key === 'paid' ? function () { T.close(); setTimeout(function () { global.DSCOSHOW('money'); T.open('payments'); }, 60); } : null); }));
+    b.appendChild(node('h3', 'pay-h', 'Checks'));
+    T.rows(b, d.checks.map(function (c) { var r = T.row(c.name, c.said); r.querySelector('.c-r').appendChild(node('span', 'c-tag ' + (c.state === 'warn' ? 'is-warn' : 'is-good'), c.state === 'warn' ? 'Look' : 'Fine')); return r; }));
   }
 
   /* A figure that cannot be fetched again keeps the last one and says when it is from; it never blanks the page. */

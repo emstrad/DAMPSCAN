@@ -9,10 +9,17 @@
   var el = function (id) { return document.getElementById(id); };
   var KEY = 'ds_day_surveyor';
   var worker = function () { return Boolean(global.DSAREA && global.DSAREA.rights && global.DSAREA.rights.worker); };
+  var asked = 0;
   var FULL = 1600;
   var THUMB = 400;
 
-  try { el('day-surveyor').value = global.localStorage.getItem(KEY) || ''; } catch (e) { /* private window */ }
+  /* Whoever is on the team today, not a list in the page; the one last looked at is picked again. */
+  async function team() {
+    var list = [], was = ''; try { list = (await U.get('/api/admin/hours?surveyor=all&from=' + S.londonToday() + '&to=' + S.londonToday())).surveyors || []; } catch (e) { /* their own day still loads */ }
+    try { was = global.localStorage.getItem(KEY) || ''; } catch (e) { /* private window */ }
+    list.forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = S.cap(k); el('day-surveyor').appendChild(o); });
+    if (list.indexOf(was) !== -1) el('day-surveyor').value = was;
+  }
   el('day-date').value = S.londonToday();
 
   async function shrink(file, max, quality) {
@@ -68,7 +75,10 @@
     head.appendChild(U.node('span', 'day-time', s.time || 'Time TBC'));
     head.appendChild(U.node('span', 'act-biz', S.BRAND[s.site] + ' · ' + n));
     li.appendChild(head);
-    li.appendChild(U.node('p', 'card-name', s.name || 'No name'));
+    /* A name opens their card here (the owner, 31 Dec 2026). */
+    var name = U.node(worker() ? 'p' : 'button', 'card-name' + (worker() ? '' : ' day-open'), s.name || 'No name');
+    if (!worker()) { name.type = 'button'; name.addEventListener('click', function () { global.DSPOP.open(s.id, { onChange: load }); }); }
+    li.appendChild(name);
     li.appendChild(U.node('p', 'day-address', s.address || s.postcode || 'No address yet'));
     li.appendChild(U.node('p', 'card-meta', [s.surveyLabel, S.cap(s.surveyor), s.checksLeft && s.status === 'booked' && s.checksLeft + ' to check'].filter(Boolean).join(' · ')));
     /* Surveyors never see who owes what (the server strips the sums too). */
@@ -82,7 +92,6 @@
     if (s.address || s.postcode) bar.appendChild(S.link('Navigate', S.maps(s.address || s.postcode), 'act-main'));
     if (s.phone) bar.appendChild(S.link('Call ' + (s.firstName || 'customer'), S.tel(s.phone)));
     if (s.agent && s.agent.phone) bar.appendChild(S.link('Call agent (' + s.agent.name + ')', S.tel(s.agent.phone)));
-    if (!worker()) bar.appendChild(S.link('Open on board', '/staff/surveys.html?area=' + (global.DSSURVEY ? global.DSSURVEY.of(s.site) || 'damp' : 'damp') + '#job-' + s.id));
     li.appendChild(bar);
     li.appendChild(photos(s));
     return li;
@@ -92,17 +101,25 @@
     var who = el('day-surveyor').value;
     var date = el('day-date').value || S.londonToday();
     try { global.localStorage.setItem(KEY, who); } catch (e) { /* not kept, fine */ }
-    var list = el('day-list');
+    var list = el('day-list'), turn = ++asked;
     el('state').hidden = false;
     el('state').textContent = 'Loading…';
     try {
       var data = await U.get('/api/admin/surveys?view=day&date=' + date + (who ? '&surveyor=' + who : ''));
-      list.textContent = '';
-      data.surveys.forEach(function (s, i) {
-        if (s.driveMin != null) list.appendChild(U.node('li', 'day-drive', (s.fromHome ? 'From home, ' : '') + s.driveMin + ' min drive'));
-        list.appendChild(item(s, i + 1));
+      /* Every surveyor: a column each, in their own order with their own drives. */
+      var people = who || worker() ? [] : data.surveys.map(function (s) { return s.surveyor; }).filter(function (k, i, a) { return k && a.indexOf(k) === i; });
+      var days = people.length > 1 ? await Promise.all(people.map(function (k) { return U.get('/api/admin/surveys?view=day&date=' + date + '&surveyor=' + k); })) : [data];
+      if (turn !== asked) return;
+      list.textContent = ''; list.classList.toggle('is-lanes', days.length > 1);
+      days.forEach(function (d, n) {
+        var into = list;
+        if (days.length > 1) { var lane = U.node('li', 'day-lane'); into = U.node('ol', 'day-list'); lane.appendChild(U.node('h2', null, S.cap(people[n]) + ', ' + d.surveys.length)); lane.appendChild(into); list.appendChild(lane); }
+        d.surveys.forEach(function (s, i) {
+          if (s.driveMin != null) into.appendChild(U.node('li', 'day-drive', (s.fromHome ? 'From home, ' : '') + s.driveMin + ' min drive'));
+          into.appendChild(item(s, i + 1));
+        });
+        if (d.homeBy) into.appendChild(U.node('li', 'day-drive', 'Home about ' + d.homeBy));
       });
-      if (data.homeBy) list.appendChild(U.node('li', 'day-drive', 'Home about ' + data.homeBy));
       el('state').textContent = data.surveys.length ? '' : 'No surveys ' + (who ? 'for ' + S.cap(who) + ' ' : '') + 'on ' + S.shortDate(date) + '.';
       el('state').hidden = Boolean(data.surveys.length);
     } catch (e) { el('state').textContent = 'Could not load the day. ' + e.message; }
@@ -115,5 +132,5 @@
   el('day-today').addEventListener('click', function () { el('day-date').value = S.londonToday(); load(); });
   var refresh = el('refresh');
   if (refresh) refresh.addEventListener('click', load);
-  load();
+  team().then(load);
 })(window);

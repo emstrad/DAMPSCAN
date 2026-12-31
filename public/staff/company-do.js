@@ -11,7 +11,7 @@
     f.addEventListener('submit', async function (e) {
       e.preventDefault(); go.disabled = true; var r;
       try { r = await U.send('/api/admin/pay', { op: 'expense', pence: Math.round(Number(i.value) * 100), day: t.day, category: 'Google Ads', what: t.sub }); } catch (er) { r = { ok: false }; }
-      if (r.ok) { d.close(); return; } go.disabled = false; n.hidden = false; n.textContent = (r.data && r.data.error) || 'Not saved. Try again.';
+      if (r.ok) { d.close(); if (t.done) t.done(); return; } go.disabled = false; n.hidden = false; n.textContent = (r.data && r.data.error) || 'Not saved. Try again.';
     });
     d.addEventListener('close', function () { d.remove(); }); document.body.appendChild(d); d.showModal(); i.focus();
   }

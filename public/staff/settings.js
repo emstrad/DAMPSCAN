@@ -15,6 +15,11 @@
     (navigator.clipboard ? navigator.clipboard.writeText(el('mcp-url').textContent) : Promise.reject()).then(function () { b.textContent = 'Copied'; }, function () { b.textContent = 'Press and hold the address to copy it'; });
   });
 
+  /* The words of each automatic text, a company at a time (texts.js). */
+  ['damp'].concat(Object.keys(global.DSSURVEY.businesses).filter(global.DSSURVEY.own)).forEach(function (b) {
+    var li = U.node('li'), a = U.node('a', null, global.DSSURVEY.businessName(b)); a.href = '/staff/texts.html?area=' + b + '#wording'; li.appendChild(a); el('wording').appendChild(li);
+  });
+
   U.get('/api/admin/people').then(function (d) {
     var ul = el('people');
     ul.textContent = '';
@@ -25,7 +30,7 @@
     if (!ul.children.length) ul.appendChild(U.node('li', null, 'Nobody yet besides the owners.'));
   }).catch(function () { el('people').textContent = 'Could not load.'; });
 
-  U.get('/api/admin/me').then(function (me) { if (me && me.isAdmin) { el('p-usage').hidden = false; payments(); } }).catch(function () {});
+  U.get('/api/admin/me').then(function (me) { if (me && me.isAdmin) { payments(); } }).catch(function () {});
   /* Apple Pay and card through Stripe (lib/stripe-pay.js): whether the key is in, and connecting its notices. */
   function payments(d) {
     var show = function (x) {

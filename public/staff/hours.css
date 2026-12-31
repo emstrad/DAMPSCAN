@@ -28,3 +28,14 @@
 .hrs-own .btn { min-height: 44px; }
 #who { font-size: 16px; min-height: 44px; background: var(--navy-2); color: var(--text); border: 1px solid var(--line-strong); border-radius: 8px; padding: 0 8px; }
 #lab-pc{font-size:16px;min-height:44px;padding:0 8px;border-radius:8px;background:var(--navy-2);color:var(--text);border:1px solid var(--line-strong)}
+/* Everyone side by side (hours-everyone.js): four fit a phone, more scroll inside their own box. */
+.hrs-wide { overflow-x: auto; }
+.hrs-wide .hrs-grid { width: 100%; min-width: 0; border-collapse: separate; border-spacing: 4px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.hrs-wide .hrs-grid :is(th, td) { padding: 0; border: 0; background: none; font-size: 13px; line-height: 1.2; letter-spacing: 0; text-transform: none; text-align: center; vertical-align: middle; }
+.hrs-wide .hrs-grid th:first-child { padding-right: 4px; color: var(--muted); font-weight: 600; white-space: nowrap; text-align: left; }
+.hrs-wide .hrs-grid td { min-width: 54px; height: 36px; border-radius: 8px; background: rgba(255,255,255,.05); color: var(--muted-2); }
+.hrs-wide .hrs-grid td.is-on { background: color-mix(in srgb, var(--good) 26%, transparent); color: var(--text); font-weight: 600; }
+.hrs-wide .hrs-grid .is-none th { color: var(--warn); }
+.hrs-who { width: 100%; min-height: 44px; padding: 0 4px; border: 0; border-radius: 10px; background: rgba(255,255,255,.08); color: var(--accent-hi); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.hrs-who[aria-pressed="true"] { background: var(--accent); color: #06101c; }
+@media (max-width: 700px) { .has-menu main #everyone { padding: 16px 12px; } }

@@ -548,8 +548,8 @@ checks the mechanical ones.
   or phone finished the form or is already booked. Leads still reads it as
   Partial, and it never counts as a website booking.
 - The survey companies' menu (the owner, 31 Dec 2026: "we've got so many tabs now": 23 in two rows down to seven in one, `public/staff/survey-nav.js`,
-  `test/staff-menu.test.js`): Dashboard, Customers (Next, Board, Reports, Texts, Everyone), Diary (Booking, Day sheet, Hours), Money (Pay, In and out, Bank check,
-  Accountant, Prices), Growth (Plan, Last week, Website, SEO, Agents, Records), Assistants (Replies, Run sheet) and Team (Surveyors, Leaderboard). A tab's parts are a
+  `test/staff-menu.test.js`): Dashboard, Customers (Next, Board, Reports, Texts, Everyone), Diary (Booking, Day plan, Hours), Money (Pay, In and out, Bank check,
+  Accountant, Prices), Growth (Plan, Last week, Website, SEO, Agents, Records), Assistants (Replies, What they did, Run sheet) and Team (Surveyors, Applicants, Leaderboard). A tab's parts are a
   switch beneath it, each a page or a panel of company.html by its #name, so every old link and alert still lands. A new screen goes under one of the seven, never a tab of
   its own. Owners' parts show to the owners only; a manager of one brand opens on Customers. BH has the same menu without the Dashboard and Assistants, with Payouts in
   Money. The Lab is Settings, On the websites. "Company" below means these panels.
@@ -562,6 +562,15 @@ checks the mechanical ones.
   what to put right, the next date and the year. Money and rates retired, as its earnings repeated Pay: Prices (`prices.html`, managers) is the one price list, a tap to change
   one survey for new bookings at every survey company; the tax and the split are on Pay, and a survey by hand is New survey. jobs.html redirects there. A new page behind the
   dashboard uses `DSTILES`.
+  Growth as one story (the owner, the same day, `test/growth-tabs-e2e.test.js`): Plan opens on surveys a week, the next surveyor and this month's bookings, then the plan, then a
+  tile for each source, Google Ads (with a box to log a month's spend), the booking form, website problems, agents, the average job with twelve months (`company-year.js`), ratings
+  and what people ask about. Insights is Verge's and CoolRight's only: a survey company's old link lands on Growth. Last week is its four figures and the week ahead, never the
+  dashboard's list again. Bank details and VAT, and which pages get used, are on Settings (`settings-business.js`, `settings-usage.js`).
+  Assistants (`lib/assistants-did.js`, `company-did.js`, `test/assistants-team-e2e.test.js`): each assistant by its own name with what it did this week, from what catch_up reads;
+  whether every run went; what may act by itself; their limits (the same form as Settings, `DSLIMITS`). Team is the menu's Surveyors and Applicants, one page (`?view=`).
+  Diary (`test/diary-tabs-e2e.test.js`): Day plan is a column per surveyor with their drives, a name opening their card there; Hours opens on everyone side by side for two weeks
+  (`hours-everyone.js`, a day with nobody in amber), a tap on a name for their calendar. The words of each text open from Settings, not beside the day's texts. Left to set up says
+  things in plain words, a key's own name last and only while it is needed (`lib/readiness.js`). The dashboard's Last 24 hours opens there.
 - Company (`public/staff/company.html`, Scott and Tom only: the owners' code or
   whoever manages both damp brands, the owners' plan, 15 Nov 2026): one hub for
   running the business, tab by tab, replacing Bank, Dashboard, Insights and
@@ -873,7 +882,7 @@ checks the mechanical ones.
   ten seconds from 8:15 to 9pm and rests overnight, silent, as the texts do. Owners only, or the wall screen's own link
   (its hash alone kept, reads this and nothing else, Switch it off in Settings); customers by first name and district; the
   team's pay can be hidden. No enquiries, to-dos or reviews on it (`test/money-board.test.js`, `test/money-board-e2e.test.js`).
-- Insights opens with all time: total earned, what every enquiry booked
+- Insights (Verge and CoolRight; the same figures on Growth, Average job) opens with all time: total earned, what every enquiry booked
   would have made, and what every unique visitor booked would have made,
   both at the average job won (managers only, `lib/potential.js`).
 - Records page celebrates all-time damp stats; money only for managers.
@@ -1590,7 +1599,7 @@ checks the mechanical ones.
   payments, bank details, receipts, reviews, scheduled runs (cron_beats,
   `lib/heartbeat.js`: hourly, morning, evening) and alerts still need, each
   row tapping through to where it is put right (a fold on the page, a company's
-  Insights, Vercel for keys, the mirror's Actions), what is done folded below,
+  Bank details, Vercel for keys, the mirror's Actions), what is done folded below,
   the card gone once all is done; set or not, never a value. Then one folded
   line each: Card payments, Company details, Bank details and VAT, Rates and
   price book, People, ChatGPT and Claude (the assistants connected and whose each is).

@@ -126,6 +126,9 @@
   })();
   el('learn').addEventListener('click', function () { send({ op: 'learn' }); });
 
+  /* A manager opens on everyone side by side; whoever is tapped opens beneath. */
+  function choose(s, move) { who = s; el('who').value = s; picked = {}; load().then(function () { if (move) el('one').scrollIntoView({ block: 'start', behavior: 'smooth' }); }); }
+
   async function load() {
     try {
       var t = today(), start = iso(new Date(t.getTime() - ((t.getUTCDay() + 6) % 7) * 86400000));
@@ -134,15 +137,16 @@
       if (who === null) who = data.me;
       if (data.manager && el('who').options.length === 0) {
         data.surveyors.forEach(function (s) { var o = document.createElement('option'); o.value = s; o.textContent = s.charAt(0).toUpperCase() + s.slice(1); el('who').appendChild(o); });
-        el('who-row').hidden = false;
       }
+      if (data.manager && global.DSHOURSALL) global.DSHOURSALL.draw(data.surveyors, who, function (s) { choose(s, true); });
+      el('one').hidden = !who; el('h-days').textContent = data.manager && who ? who.charAt(0).toUpperCase() + who.slice(1) + '\u2019s calendar' : 'Calendar';
       if (who) el('who').value = who;
-      if (data.note) { el('note').textContent = who && data.manager ? 'Pick whose hours to set.' : data.note; return; }
+      if (data.note) { el('note').textContent = data.manager ? '' : data.note; if (!who) el('who').value = ''; return; }
       render(); renderUsual();
     } catch (e) { if (e.message !== 'unauthorised') el('note').textContent = 'Could not load your hours.'; }
   }
 
-  el('who').addEventListener('change', function () { who = el('who').value; picked = {}; load(); });
+  el('who').addEventListener('change', function () { choose(el('who').value); });
   var r = el('refresh'); if (r) r.addEventListener('click', load);
   var o = el('logout'); if (o) o.addEventListener('click', async function () { await fetch('/api/auth/logout', { method: 'POST' }); location.replace('/staff'); });
   load();

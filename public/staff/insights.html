@@ -10,6 +10,12 @@
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/plus-jakarta-sans-var.woff2" crossorigin />
 <link rel="stylesheet" href="/staff/staff.css" /><link rel="stylesheet" href="/staff/area.css" /><link rel="stylesheet" href="/staff/shell.css" /><link rel="stylesheet" href="/staff/board.css" />
 <script>
+/* Bank details and VAT are on Settings, and a survey company's insights on Growth (the owner, 31 Dec 2026): old links land there. */
+(function () {
+  var a = new URLSearchParams(location.search).get('area');
+  if (/^#p-(business|usage)$/.test(location.hash)) location.replace('/staff/settings.html' + location.hash);
+  else if (a !== 'roofing' && a !== 'ac') location.replace('/staff/company.html' + location.search + '#growth');
+})();
 /* Both sites share this staff area, so the hostname decides whose name is on
    it. This runs in the head, before anything is painted, so neither brand ever
    flashes the other's. The markup carries both lockups; staff.css hides one. */
@@ -112,17 +118,9 @@
       <h2 id="h-issues">What people ask about</h2>
       <div id="issues"></div>
     </section>
-    <section class="panel" aria-labelledby="h-business" id="p-business" hidden>
-      <h2 id="h-business">Business details and VAT</h2>
-      <div id="business"></div>
-    </section>
-    <section class="panel" aria-labelledby="h-usage" id="p-usage" hidden>
-      <h2 id="h-usage">Most used pages (last 30 days)</h2>
-      <div id="usage"></div>
-    </section>
   </div>
 </main>
 
-<script src="/staff/ui.js"></script><script src="/staff/survey-nav.js"></script><script src="/staff/area.js"></script><script src="/staff/insights-jobs.js"></script><script src="/staff/insights.js"></script><script src="/staff/insights-business.js"></script><script src="/staff/insights-usage.js"></script>
+<script src="/staff/ui.js"></script><script src="/staff/survey-nav.js"></script><script src="/staff/area.js"></script><script src="/staff/chart.js"></script><script src="/staff/insights-jobs.js"></script><script src="/staff/insights.js"></script>
 </body>
 </html>
