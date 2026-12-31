@@ -3009,3 +3009,6 @@ create table if not exists customer_facts (
 );
 create index if not exists customer_facts_lead_idx on customer_facts (lead_id) where gone_at is null;
 create index if not exists customer_facts_job_idx on customer_facts (job_id) where gone_at is null;
+-- The practice replies from before files were read start again (the owner, 31 Dec 2026: "none of them were correct"): kept, with
+-- their marks, but none counts and each email may be practised afresh (lib/replies.js).
+update checked_replies set status = 'dropped' where not live and status = 'practice' and created_at < timestamptz '2026-12-31 20:00:00+00';

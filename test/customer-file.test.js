@@ -5,6 +5,7 @@
 import { test, before, beforeEach, after, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { Writable } from 'node:stream';
 import pg from 'pg';
 
 const TEST_DATABASE_URL = process.env.TEST_DATABASE_URL || 'postgresql://dampscan@127.0.0.1:55432/dampscan';
@@ -26,7 +27,7 @@ const { callTool } = await import('../lib/routes/admin/mcp.js');
 const { scopeFor } = await import('../lib/access.js');
 const { mergeDuplicates } = await import('../lib/merge-dupes.js');
 const { pathLink, pathSignedOk } = await import('../lib/report-file.js');
-const attachment = (await import('../lib/routes/admin/attachment.js')).default;
+const admin = (await import('../api/admin/[action].js')).default;
 const SCHEMA = await readFile(new URL('../db/schema.sql', import.meta.url), 'utf8');
 const RESET = 'truncate leads, jobs, audit, todos, notifications, customer_facts, file_reads, customer_reports restart identity cascade';
 let me;
@@ -57,6 +58,13 @@ test('what is unread is listed, and a file opens as words, pictures and a link t
   assert.match(seen.structuredContent.pictures[1].error, /no page 9/);
   assert.equal((await call('customer_files', { ref: `lead:${id}`, file: 'wall.jpg' })).content.filter((c) => c.type === 'image').length, 1);
   assert.deepEqual((await data('customer_files', { ref: `lead:${id}` })).files.map((f) => f.name), ['old-survey.pdf', 'wall.jpg'], 'never listed twice');
+});
+
+test('two photos with one name are told apart, so each can be read', async () => {
+  const id = await kim([PHOTO, PHOTO.replace('6667', '6668')]);
+  assert.deepEqual((await data('customer_files', { ref: `lead:${id}` })).files.map((f) => f.name), ['wall.jpg', 'wall (2).jpg']);
+  await data('save_reading', { ref: `lead:${id}`, reads: [{ name: 'wall.jpg', outcome: 'read' }, { name: 'wall (2).jpg', outcome: 'same' }] });
+  assert.equal((await data('customer_files')).waiting.length, 0);
 });
 
 test('a page that does not say it keeps nothing at all', async () => {
@@ -110,8 +118,17 @@ test('the link opens only the file it was made for, for a day; a surveyor cannot
   const u = new URL(pathLink('https://x.test', REPORT));
   assert.equal(pathSignedOk(PHOTO, u.searchParams.get('exp'), u.searchParams.get('sig')), false);
   assert.equal(pathSignedOk(REPORT, '1000', u.searchParams.get('sig')), false);
-  const get = async (url) => { const res = { headers: {}, setHeader(k, v) { this.headers[k] = v; }, end(b) { this.body = b; } }; await attachment({ method: 'GET', url, headers: { host: 'x.test' } }, res); return res; };
-  assert.equal((await get(`${u.pathname}${u.search.replace('old-survey', 'other')}`)).statusCode, 404);
+  /* Through the real front door, with nobody signed in. */
+  const get = (url) => new Promise((done, bad) => {
+    const parts = [], res = new Writable({ write(c, e, next) { parts.push(Buffer.from(c)); next(); } });
+    Object.assign(res, { headers: {}, setHeader(k, v) { this.headers[k] = v; }, getHeader(k) { return this.headers[k]; } });
+    res.on('finish', () => done({ status: res.statusCode, body: Buffer.concat(parts) }));
+    admin({ method: 'GET', url, query: { action: 'attachment' }, headers: { host: 'x.test' } }, res).catch(bad);
+  });
+  const good = await get(`${u.pathname}${u.search}`);
+  assert.equal(good.status, 200); assert.equal(good.body.subarray(0, 5).toString(), '%PDF-');
+  assert.notEqual((await get(`${u.pathname}${u.search.replace('old-survey', 'other')}`)).status, 200);
+  assert.equal((await get(`${u.pathname}?path=${encodeURIComponent(REPORT)}`)).status, 401);
   const worker = { personId: 9, name: 'Ronnie', isAdmin: false, businesses: ['ati-london'], levels: { 'ati-london': 'work' }, viaAssistant: true };
   assert.equal((await call('customer_files', { ref: 'lead:1' }, worker)).isError, true);
   assert.deepEqual(((await call('customer_files', {}, worker)).structuredContent || {}).waiting || [], []);

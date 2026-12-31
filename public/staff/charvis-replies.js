@@ -66,11 +66,11 @@
     function finished() {
       var s = data.state, note = node('p', 'cr-note'), e = node('div', 'cr-end'); note.setAttribute('role', 'status');
       e.appendChild(node('b', null, s.live ? 'Nothing waiting for you' : s.marked ? 'All marked' : 'No replies yet'));
-      e.appendChild(node('p', null, !s.live ? (s.marked ? s.right + ' of ' + s.marked + ' right' : 'Practice ones show here as they come in') : s.alone ? 'Live. Fully checked ones send themselves' : 'Live. ' + s.approved + ' of the first ' + s.first + ' read by you')); room.appendChild(e);
+      e.appendChild(node('p', null, !s.live ? (s.marked ? s.right + ' of ' + s.marked + ' right' + (s.streak >= s.round ? ', the last ' + s.round + ' in a row' : ', ' + s.streak + ' of the ' + s.round + ' in a row needed to go live') : 'Practice ones show here as they come in') : s.alone ? 'Live. Fully checked ones send themselves' : 'Live. ' + s.approved + ' of the first ' + s.first + ' read by you')); room.appendChild(e);
       if (data.owner) {
         var acts = node('div', 'cr-acts'), sure = false;
         Object.keys(s.asking).forEach(function (k) { acts.appendChild(btn('cr-no', data.kinds[k] + ': stop asking first', function () { send({ op: 'trust', kinds: [k] }, note, true); })); });
-        if (s.live || s.marked) acts.appendChild(btn(s.live ? 'cr-no' : 'cr-go', s.live ? 'Stop replies' : 'Go live', function (b) {
+        if (s.live || s.streak >= s.round) acts.appendChild(btn(s.live ? 'cr-no' : 'cr-go', s.live ? 'Stop replies' : 'Go live', function (b) {
           if (!sure) { sure = true; b.textContent = s.live ? 'Yes, stop all replies' : 'Yes, go live'; note.textContent = s.live ? 'Charvis goes back to practice.' : 'You read the first ' + s.first + ' before they go.'; return; }
           send({ op: 'live', on: !s.live }, note, true);
         }));

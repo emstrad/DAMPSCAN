@@ -80,11 +80,15 @@ test('the survey Dot suggests is kept on the enquiry, priced from the one list, 
   const r = (await call(me, 'suggest_survey', { enquiry: 'kim@home.com', why: 'Their old report found wet rot under the kitchen floor.' })).structuredContent;
   assert.equal(r.ok, true);
   assert.equal(r.survey.price, 445);
-  assert.equal(r.survey.total, 530);
+  assert.deepEqual(r.offers.map((o) => [o.key, o.price]), [['camera', 85]], 'offered, never added for them');
   const lead = (await pool.query('select survey_choice, sched_log from leads')).rows[0];
   assert.equal(lead.survey_choice.suggested, true);
   assert.equal(lead.survey_choice.key, 'dt-full-house');
-  assert.match(lead.sched_log.at(-1).note, /Suggested Full house damp and timber survey \(£445\) with underfloor camera check \(£85\): Their old report/);
+  assert.match(lead.sched_log.at(-1).note, /Suggested Full house damp and timber survey \(£445\): Their old report.*their choice: underfloor camera check \(£85\)/);
+  await pool.query(`update leads set survey_choice = '{"key":"localised","name":"Localised damp survey","price":215}'`);
+  const own = (await call(me, 'suggest_survey', { enquiry: 'kim@home.com' })).structuredContent;
+  assert.equal(own.kept, false); assert.match(own.said, /ask Scott or Tom first/);
+  assert.equal((await pool.query('select survey_choice from leads')).rows[0].survey_choice.key, 'localised', 'what they picked online stays');
 });
 
 test('our past replies come with what each customer then did', async () => {
