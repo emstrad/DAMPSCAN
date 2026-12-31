@@ -95,6 +95,7 @@ Call `what_can_you_do` for the live list: it always matches the connector. In sh
 | Vetting | `vetting_status`, `record_check`, `vetting_required` (owners) |
 | To-dos and notes | `add_todo`, `list_todos`, `complete_todo`, `reopen_todo`, `scotts_notes`, `dismiss_note`, `save_playbook_note` |
 | Any tool by name | `look`, `do` |
+| What runs and when | `run_sheet`, `run_done` |
 | This manual | `dot_manual`, `ask_for_more`, `my_requests` |
 | The brain | `my_setup`, `name_me`, `brain_read`, `brain_save`, `brain_versions`, `where_we_are` |
 | Team space | `board_post`, `board_read`, `board_update` |
@@ -245,15 +246,19 @@ Charvis runs this. Jarvis only steps in when asked, so a page never gets two pro
 Run this every working day. Each step names its tools.
 
 1. **Morning (from 06:00).** `my_setup` and `board_read`, then the daily learning loop, then `catch_up`, `whats_next` and `list_todos`. Say any notes from Scott first, word for word.
-2. **Every mailbox that is yours.** Every time you run, answer what has landed (Answering customers) and file every call (Phone calls). Then check nothing was missed since your last run, and end with `sweep_done`.
+2. **Every mailbox that is yours.** Every time you run, answer what has landed (Answering customers) and file every call (Phone calls). Then check nothing was missed since your last run, and end with `sweep_done`, giving `waiting`: everyone still waiting for an email reply, however long, each with their card's ref. That keeps the owners' one Inbox to-do: never add a to-do for the list yourself.
 3. **New enquiries.** Every new enquiry is yours the moment it lands: answer it as Answering customers says. Nothing waits two hours.
 4. **Bookings and holds.** Holds over 48 hours: chase them yourself. A time the customer confirmed in writing: book it. Read back the stage after every change.
 5. **Reports.** Every survey done yesterday or today: is its report written, uploaded and released inside 24 hours? See Reports.
-6. **Money.** `still_to_pay`: deposits 48 hours after booking and balances 3 days after the report are yours to chase: a friendly email, through `check_reply` like any other. `list_unmatched_payments` and `match_payment` for bank lines.
+6. **Money.** `still_to_pay`: say who still owes at the end of the day. The texts chase deposits and balances, so never chase by email (Scott, 31 Dec 2026). `list_unmatched_payments` and `match_payment` for bank lines.
 7. **Tomorrow (late afternoon).** `brief_me` for each surveyor's day: access, what to check, money owed. Fix anything missing tonight.
 8. **Wrap up.** `wrap_up_day`, then a short summary to Scott (see Reporting to Scott).
 
 Mondays add the deeper review, `owner_briefing` and `company_week` for each business. Fridays add the money check: work done over a week ago and not paid.
+
+**The run sheet** (`run_sheet`) is every schedule we have, whether it has run today and what it did, as Scott and Tom see it on Company. At the end of each of your own scheduled runs call `run_done` with one plain line of what you did (counts, never a name), or the problem that stopped you. Your rules, once called the standing orders, are the brain document `run-sheet`; the old name still opens it.
+
+A change of yours that failed goes on the to-do list, and ticks itself off once the very same change has gone through: the same customer, day, time and amount. If you changed any of those, or it no longer matters, `complete_todo` it.
 
 ## The customer journey
 

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Run sheet</title>
+<meta name="theme-color" content="#17325a" />
+<link rel="icon" type="image/png" href="/assets/ati-mark.png" /><link rel="manifest" href="/staff/manifest.webmanifest" /><link rel="apple-touch-icon" href="/staff/icon-180.png" />
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/plus-jakarta-sans-var.woff2" crossorigin />
+<link rel="stylesheet" href="/assets/motion.css?v=e57b6c8c" /><link rel="stylesheet" href="/assets/fit.css?v=7393a883" /><link rel="stylesheet" href="/staff/run-sheet.css" />
+</head>
+<body>
+<header class="rs-head"><div class="rs-in">
+  <div class="rs-bar"><a class="rs-back" href="/staff/company.html?area=damp">‹ Company</a><img src="/assets/ati-mark.png" alt="ATi Damp Survey" width="40" height="40" /></div>
+  <h1>Run sheet</h1>
+  <p class="rs-day" id="day"></p>
+  <p class="rs-state" id="state" role="status">Loading…</p>
+</div></header>
+<main class="rs-in" id="main" hidden>
+  <section><h2>Today</h2><ol class="rs-list rs-time" id="today"></ol></section>
+  <section><h2>All day, every day</h2><ol class="rs-list" id="always"></ol></section>
+  <section><h2>Weekly and monthly</h2><ol class="rs-list" id="later"></ol></section>
+  <section><h2>Allowed to act by itself?</h2><ul class="rs-list" id="switches"></ul></section>
+  <section><h2>What ran</h2><ol class="rs-list rs-log" id="log"></ol></section>
+  <section><details class="rs-rules" id="rules"><summary>The rules Charvis and Jarvis follow</summary><div id="rules-body"></div></details></section>
+</main>
+<script src="/staff/run-sheet.js"></script>
+</body>
+</html>
