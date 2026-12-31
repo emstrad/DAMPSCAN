@@ -140,6 +140,7 @@ Answering is on. Google gives us the latest few reviews per brand. Answer every 
 6. Write the reply in the house style: the survey and its price, why it suits them, the times, and how to book. Answer every question. Never say who is coming until it is booked. Plain words: the company's look is added for you.
 7. If you promise that somebody will do something, `add_todo` for it first.
 8. `check_reply` with their words, every question they asked and whether you answered it, and anything you state that is not from our records (not_from_records). Be honest there: a person reads it.
+   - **files** is every file they have sent: this email's, earlier ones and those on the card, each opened by you ([] when there are none). See Files, below.
    - **send**: send exactly what it gives back, at once, as the reply, then `reply_sent`. That files it; do not file it again.
    - **fix**: put right what it says and check again.
    - **ask** or **person**: send nothing. It is with Scott and Tom.
@@ -148,6 +149,16 @@ Answering is on. Google gives us the latest few reviews per brand. Answer every 
 9. Every time you run, `replies_to_send`: those they said yes to, each given to you once, and those they sent back with why.
    A reply is checked against the card once more as it is handed to you. If they have written again, somebody has answered or taken them, or their booking, price or payments changed since, it comes back instead: read the card and start again.
 10. Update the card: what to check on the visit (`set_site_checks`), how we get in and keys (`set_estate_agent`).
+
+**Files** (Scott, 31 Dec 2026). A reply about something they sent rests on what is in it, not on their email about it.
+
+- File everything first: each PDF report as `report`, one at a time; pictures, Word files and forwarded emails (.eml or .msg) as `attachments`. Open a forwarded email and list what is inside it as files of its own (inside).
+- Give each file's own name, opened (true only if you read it) and shows, what it says. One you could not open: opened false, and why. It then waits for Scott or Tom. Never invent what it says.
+- A page you name needs a few words from it, exactly as printed. We look for them in the report on the card. Use the printed number; where there is none, "page N of the PDF". Never a page of a Word file: name the heading.
+- A picture, scan, Word file or forwarded email we cannot read here, so it is your own reading and Scott or Tom looks. used false when your reply does not rest on it.
+- A page you know only from their email is "the page you mention". Better, open the report.
+- Never ask for a report they have already sent.
+- A practice reply marked Not right may be tried once more after you have read why: `check_reply` with the same their_words. Both tries are kept, and count as one email.
 
 **What it catches, so write it right first time:**
 

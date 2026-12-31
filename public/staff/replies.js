@@ -42,6 +42,7 @@
     }
     if (r.theirs) li.appendChild(fold('Their email', r.theirs));
     if (group === 'sent') li.appendChild(fold('What we said', r.words)); else li.appendChild(U.node('p', 'nu-draft-text re-words', r.words));
+    var sent = group !== 'sent' && global.DSREPLYFILES && global.DSREPLYFILES.fill(r); if (sent) li.appendChild(sent);
     if (r.weSent) li.appendChild(fold('What we really sent', r.weSent));
     var row = U.node('div', 'nu-ask'), extra = U.node('div'), note = U.node('p', 'panel-note'); note.setAttribute('role', 'status');
     var open = function (make) { extra.textContent = ''; extra.appendChild(make()); };

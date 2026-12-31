@@ -50,6 +50,7 @@
       if (g === 'stuck') room.appendChild(node('p', 'cr-why', 'Cleared to go but never confirmed. Look in Sent Items.'));
       if (r.why.length) { var ul = node('ul', 'cr-why'); r.why.forEach(function (w) { ul.appendChild(node('li', null, w)); }); room.appendChild(ul); }
       var two = node('div', 'cr-two'); two.appendChild(letter('They wrote', r.theirs || 'Not kept')); two.appendChild(letter((r.by || 'Charvis') + (g === 'practice' ? ' would say' : ' says'), r.words, ' is-ours')); room.appendChild(two);
+      var sent = global.DSREPLYFILES && global.DSREPLYFILES.fill(r); if (sent) room.appendChild(sent);
       if (r.weSent) { var d = node('details', 'cr-sent'); d.appendChild(node('summary', null, 'What we really sent')); d.appendChild(node('p', null, r.weSent)); room.appendChild(d); }
       var extra = node('div'), note = node('p', 'cr-note'); note.setAttribute('role', 'status'); room.appendChild(extra); room.appendChild(note);
       var row = node('div', 'cr-acts');

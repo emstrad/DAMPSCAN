@@ -1,0 +1,13 @@
+/* The files beside a reply (reply-evidence.js), on the dashboard's pop-up and What's next. */
+.rf{margin:12px 0;padding:14px 16px;border-radius:18px;background:rgba(6,16,28,.35)}
+.rf h3{margin:0 0 6px;color:var(--muted);font-size:14px}
+.rf ul{margin:0;padding:0;list-style:none}
+.rf li{padding:8px 0;border-top:1px solid var(--line)}
+.rf li:first-child{border-top:0}
+.rf p{margin:4px 0 0;font-size:16px;line-height:1.5;overflow-wrap:anywhere}
+.rf p.rf-small{color:var(--muted);font-size:14px}
+.rf p.rf-words{white-space:pre-wrap}
+.rf-top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.rf-top b{overflow-wrap:anywhere}
+.rf-open{display:inline-flex;align-items:center;min-height:44px;min-width:44px;color:var(--accent-hi);font-weight:700;overflow-wrap:anywhere}
+.rf summary{display:flex;align-items:center;min-height:44px;color:var(--accent-hi);font-weight:700;cursor:pointer}

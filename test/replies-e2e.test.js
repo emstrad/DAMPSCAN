@@ -31,6 +31,7 @@ before(async () => {
   await pool.query("insert into leads (site, stage, first_name, email, phone, postcode, session_id) values ('ati-london', 'complete', 'Kim Lee', 'k@x.com', '07700900123', 'SE3 7AA', gen_random_uuid())");
   await add(false, 'practice', 'Practice one');
   await add(false, 'practice', 'Practice two');
+  await pool.query("update checked_replies set evidence = $1::jsonb where words = 'Practice two'", [JSON.stringify([{ name: 'Their survey.pdf', path: 'leads/a.pdf', opened: true, shows: 'High readings in the utility room', pages: [{ page: 40, quote: 'high readings', found: true }] }, { name: 'IMG_1.png', opened: false, shows: 'Would not open', pages: [] }])]);
   if (!chromium) return;
   server = createServer(async (req, res) => {
     const u = new URL(req.url, 'http://x');
@@ -58,6 +59,8 @@ test('mark practice, go live, send one, change one, mark one wrong', { skip: !ch
   await p.waitForSelector(`${box}[open] .re-item`);
   await p.click(`${item('Practice one')} button:text-is("Right")`);
   await p.waitForSelector(item('Practice one'), { state: 'detached' });
+  await p.waitForSelector(`${item('Practice two')} .rf:has-text("1 of 2 opened"):has-text("matches the report"):has-text("Not on their card")`);
+  await p.locator(`${item('Practice two')} .rf`).scrollIntoViewIfNeeded(); await shot(p, 'replies-files');
   await p.click(`${item('Practice two')} button:has-text("Not right")`);
   await p.click(`${item('Practice two')} label:has-text("Prices")`);
   await p.fill(`${item('Practice two')} textarea`, 'Theirs is a flat');

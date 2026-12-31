@@ -2816,6 +2816,10 @@ create table if not exists checked_replies (
 create unique index if not exists checked_replies_message_idx on checked_replies (message_id) where live and message_id is not null and status in ('waiting', 'approved', 'going', 'sent');
 -- The card as it was when the reply was checked: a change before it goes sends it back (the owner, 31 Dec 2026).
 alter table checked_replies add column if not exists stamp json;
+-- What they sent, whether it was opened and what it showed (lib/reply-evidence.js); and the first try, on one practised
+-- again after a Not right (the owner, 31 Dec 2026).
+alter table checked_replies add column if not exists evidence jsonb;
+alter table checked_replies add column if not exists first_try bigint references checked_replies (id) on delete cascade;
 create index if not exists checked_replies_open_idx on checked_replies (status, created_at);
 insert into dot_controls (key, value, set_by) values ('replies', '{"live": false, "asking": {}}'::jsonb, 'The owners, 30 Dec 2026') on conflict (key) do nothing;
 

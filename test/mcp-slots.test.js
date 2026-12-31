@@ -32,7 +32,6 @@ mock.module('../lib/blob.js', { namedExports: {
 
 const { callTool } = await import('../lib/routes/admin/mcp.js');
 const { scopeFor } = await import('../lib/access.js');
-const { printedNumber } = await import('../lib/customer-report.js');
 const H = await import('../lib/hours-store.js');
 const { londonToday } = await import('../lib/pipeline.js');
 
@@ -79,9 +78,6 @@ test('brief_me gives the what-to-check list, the add-ons booked and how we get i
 });
 
 test('a report the customer emails is kept on the card page by page, with the number printed on each', async () => {
-  assert.equal(printedNumber('Rising damp noted\nPage 7 of 30'), 7);
-  assert.equal(printedNumber('Text\n12'), 12);
-  assert.equal(printedNumber('No number here'), null);
   const { rows: [l] } = await pool.query(`insert into leads (session_id, site, stage, first_name, email, postcode) values (gen_random_uuid(), 'dampscan', 'complete', 'Joe', 'joe@example.com', 'ME19 6QH') returning id`);
   const real = globalThis.fetch;
   globalThis.fetch = async () => new Response(pdfOf([[[700, 'Damp readings high in the hall'], [40, 'Page 7']], [[700, 'Wet rot to the joists'], [40, 'Page 8']]]));

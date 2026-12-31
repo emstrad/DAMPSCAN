@@ -26,7 +26,7 @@ const dot = async (key = 'a', name = 'Charvis') => ({ ...(await owners()), viaAs
 const tap = async (b) => decide(await owners(), SITES, b, { owner: true });
 const q = async (t, p) => (await pool.query(t, p)).rows;
 let n = 0;
-const ask = async (over = {}, who) => (await callTool(who || await dot(), { name: 'check_reply', arguments: { enquiry: 'Kim SE3 7AA', to: ['kim@x.com'], subject: 'Re: Damp', words: 'Hello Kim,\n\nOur Full House Damp Survey is £295 in total.\n\nTom', their_words: 'How much is a full house survey', message_id: `m${n += 1}`, ...over } }));
+const ask = async (over = {}, who) => (await callTool(who || await dot(), { name: 'check_reply', arguments: { enquiry: 'Kim SE3 7AA', to: ['kim@x.com'], subject: 'Re: Damp', words: 'Hello Kim,\n\nOur Full House Damp Survey is £295 in total.\n\nTom', their_words: 'How much is a full house survey', files: [], message_id: `m${n += 1}`, ...over } }));
 const approved = (c) => pool.query(`insert into checked_replies (site, lead_id, live, to_email, words, verdict, status, decided_at) select 'ati-london', 1, true, 'kim@x.com', 'x', 'send', 'sent', now() from generate_series(1, $1)`, [c]);
 
 before(async () => { await pool.query(await readFile(new URL('../db/schema.sql', import.meta.url), 'utf8')); });

@@ -1769,6 +1769,11 @@ checks the mechanical ones.
   every reply to one; the subject line is checked as the words are; unsupported claims, advice and promises wait for a person; nobody
   answered since (email, text or call), or told by an automatic text, is answered again; and the card is read again as a reply is handed
   over (checked_replies.stamp), anything changed since sending it back. Practice on somebody still waiting is checked against today's card.
+  What they sent is checked too (the owner, 31 Dec 2026: two practice replies had opened none of the files; `lib/reply-evidence.js`,
+  `public/staff/reply-evidence.js`): check_reply takes every file with whether it was opened and what it showed, shown beside the reply
+  as it is marked; a page quoted is looked up in the report on the card (`lib/page-numbers.js`: a printed number only when the pages
+  around it count along), one read by eye (a picture, scan, Word file or forwarded email), not opened or not kept waits for a person,
+  and nobody is asked for a report twice. An email marked Not right may be practised again, both tries kept, counting once.
   Of 46 real past replies run through it, 43 stopped
   (`test/reply-check.test.js`, `test/replies.test.js`, `test/replies-e2e.test.js`).
 - Answering customers (`lib/mcp/reply-tools.js`, `lib/mail-attach.js`, `lib/email-html.js`, the owner, 21 Dec 2026):

@@ -66,7 +66,7 @@ test('every attachment they email is kept on their card; a bad one is said back 
   assert.equal(r.isError, false);
   const said = r.structuredContent.said;
   assert.match(said, /2 attachments kept/);
-  assert.match(said, /photo\.exe \(not a photo, PDF or Word document\)/);
+  assert.match(said, /photo\.exe \(not a photo, PDF, Word document or email\)/);
   assert.match(said, /x\.jpg \(not a safe https link\)/);
   const files = (await pool.query('select files from leads')).rows[0].files;
   assert.deepEqual(files.map((f) => f.replace(/^leads\/2026-12-21\/\d+-/, '')), ['IMG_001.jpg', 'floor plan.pdf'], 'named by what they are, kept under leads/');
