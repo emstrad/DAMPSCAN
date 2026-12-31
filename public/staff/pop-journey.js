@@ -116,8 +116,9 @@
 
     /* Money (the managers'): how the price is made up, what is paid and due, the ticks, their page, and who gets what. */
     if (m) {
-      /* Money actually in (card, transfer or a tick), as their page counts it, so a part payment shows. */
-      var got = Math.max(m.paidPence || 0, j.paid ? m.pricePence : j.depositPaid ? m.depositPence : 0);
+      /* Money we hold (card, transfer or a tick, less refunds), as their page counts it. The deposit is what was paid,
+         never half of a price changed since (the owner, 31 Dec 2026: £155 due showed where £202.50 was). */
+      var got = Math.max(m.heldPence || 0, j.paid ? m.pricePence : j.depositPaid ? m.depositPence : 0);
       var due = j.paid ? null : Math.max(0, (got >= m.depositPence ? m.pricePence : m.depositPence) - got);
       var paidSay = j.paid ? 'paid in full' : got >= m.depositPence ? (got > m.depositPence ? U.money(got) + ' paid' : 'deposit paid') : got ? U.money(got) + ' paid' : 'nothing paid yet';
       var mg = group(k, 'Money', U.money(m.pricePence) + ' · ' + paidSay, j.paid ? 'Paid' : U.money(due) + ' due', j.paid ? 'is-good' : 'is-warn', false);
