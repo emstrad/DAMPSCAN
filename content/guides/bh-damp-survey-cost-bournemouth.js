@@ -41,7 +41,7 @@ export default {
     {
       h2: 'Our fees',
       paras: [
-        `A localised survey covering one or two rooms is ${band('localised')}. A full survey of a home with up to three bedrooms is ${band('full-house')}. Houses with four or five bedrooms start at ${band('large-property')}, and very large, listed or much extended homes start at ${band('premium')}. We confirm the fee in writing before the visit, and it stays the same whatever we find. Travel is never added anywhere in our BH coverage.`,
+        `A localised survey covering one or two rooms is ${band('localised')}. A full survey of a home with up to three bedrooms is ${band('full-house')}. Houses with four or five bedrooms are ${band('large-property')}, and very large, listed or much extended homes are ${band('premium')}. We confirm the fee in writing before the visit, and it stays the same whatever we find. Travel is never added anywhere in our BH coverage.`,
         'The one optional extra on the day is an invasive check, such as lifting a floorboard or making a small opening in plaster, and we only do that once you have agreed to it. Each band, and what comes with it, is on our <a href="/pricing">prices page</a>.'
       ]
     },

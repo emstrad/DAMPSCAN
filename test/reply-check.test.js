@@ -26,8 +26,8 @@ test('a reply whose every fact agrees goes', () => {
 test('prices: against the list, by what the sentence names', () => {
   assert.equal(run('Our Full House Damp and Timber Survey with the underfloor camera and drone check is £679 in total.').verdict, 'send');
   assert.equal(run('- Localised Damp Survey: £215\n- Full House Damp Survey: £295\n- Damp and Timber Localised Survey: £310\n- Damp and Timber Full House Survey: £445\n- Underfloor camera check: £85').verdict, 'send');
-  for (const w of ['The Full House Damp Survey is £215.', 'The Full House Damp and Timber Survey is £295.', 'The Localised Damp Survey is £225.', 'The Full House Damp Survey is £295 and the deposit is £100.', 'The invasive investigation is £85.', 'A full house survey (larger property) is £375.']) assert.equal(run(w).verdict, 'fix', w);
-  assert.equal(run('A full house survey (larger property) is from £375.').verdict, 'send');
+  for (const w of ['The Full House Damp Survey is £215.', 'The Full House Damp and Timber Survey is £295.', 'The Localised Damp Survey is £225.', 'The Full House Damp Survey is £295 and the deposit is £100.', 'The invasive investigation is £85.', 'A full house survey (larger property) is £380.']) assert.equal(run(w).verdict, 'fix', w);
+  assert.equal(run('A full house survey (larger property) is £375.').verdict, 'send');
   assert.equal(run('The £9,500 of works sounds a lot.').verdict, 'ask');
   /* A price agreed on their card is theirs, whatever the list says. */
   const card = { price: 250, deposit: 125, balance: 125, paid: 125, paidInFull: false };

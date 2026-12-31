@@ -67,19 +67,19 @@ const ati = {
       key: 'large-property',
       name: 'Large property survey',
       price: bandPrice('large-property'), timber: timberPrice('large-property'),
-      fixed: false,
+      fixed: true,
       scope: 'Four to five bedrooms',
       best: 'Larger houses, which take longer to inspect properly rather than being harder.',
-      note: 'The figure moves with the size of the building and how much of it is accessible. We confirm the exact fee in writing before we attend, and it does not move afterwards.'
+      note: 'One fixed fee for a house of this size. It is the price you see, and it does not move afterwards.'
     },
     {
       key: 'premium',
       name: 'Very large or period property',
       price: bandPrice('premium'), timber: timberPrice('premium'),
-      fixed: false,
-      scope: 'Six or more bedrooms, or period',
+      fixed: true,
+      scope: 'Six or more bedrooms, heavily extended or listed',
       best: 'Buildings where the construction itself is the complication: multiple build eras, cellars, lightwells, extensions meeting original fabric.',
-      note: 'Quoted individually after we know what the building is. Ask and we will give you a figure, not a range, before you commit to anything.'
+      note: 'One fixed fee. A Victorian or older house of ordinary size is not in this band: it is priced by its bedrooms like any other.'
     }
   ],
 
@@ -172,19 +172,19 @@ const dampscan = {
       key: 'large-property',
       name: 'Large property survey',
       price: bandPrice('large-property'), timber: timberPrice('large-property'),
-      fixed: false,
+      fixed: true,
       scope: 'Four to five bedrooms',
       best: 'Larger houses, which take longer to inspect properly rather than being harder.',
-      note: 'The figure moves with the size of the building and how much of it is accessible. We confirm the exact fee in writing before we attend, and it does not move afterwards.'
+      note: 'One fixed fee for a house of this size. It is the price you see, and it does not move afterwards.'
     },
     {
       key: 'premium',
       name: 'Very large or period property',
       price: bandPrice('premium'), timber: timberPrice('premium'),
-      fixed: false,
-      scope: 'Six or more bedrooms, or period',
+      fixed: true,
+      scope: 'Six or more bedrooms, heavily extended or listed',
       best: 'Buildings where the construction itself is the complication: multiple build eras, cellars, outbuildings, extensions meeting original fabric.',
-      note: 'Quoted individually after we know what the building is. Ask and we will give you a figure, not a range, before you commit to anything.'
+      note: 'One fixed fee. A Victorian or older house of ordinary size is not in this band: it is priced by its bedrooms like any other.'
     }
   ],
 

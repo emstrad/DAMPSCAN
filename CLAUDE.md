@@ -1037,8 +1037,8 @@ checks the mechanical ones.
   own (the owners' choice, 8 Nov 2026). Priced on the server from the one list, kept on the enquiry
   (survey_choice), shown on the Scheduling card and preselected when booking.
 - One price list (`content/prices.js`, the owners' 13 Sept 2026 list with the
-  size bands): damp £215, £295, from £375, from £450; damp and timber £310,
-  £445 (the two larger bands assume +£150, "from"); invasive, camera and
+  size bands): damp £215, £295, £375, £450; damp and timber £310,
+  £445, £525, £600, all fixed (the owner, 31 Dec 2026); invasive, camera and
   cavity checks, and the drone roof check (£149, the owner, 15 Nov 2026: only
   ever added to a survey, not charged if we cannot fly, its own page on each
   site at /services/drone-roof-check) added to a survey. The new "Your
@@ -1805,11 +1805,20 @@ checks the mechanical ones.
   and nobody is asked for a report twice. An email marked Not right may be practised again, both tries kept, counting once.
   Of 46 real past replies run through it, 43 stopped
   (`test/reply-check.test.js`, `test/replies.test.js`, `test/replies-e2e.test.js`).
+- One file per customer (the owner, 31 Dec 2026: "it needs to be what it can find, not what the customer's saying... we are the truth setter"; `lib/customer-file.js`,
+  `lib/survey-rules.js`, `lib/page-pictures.js`, `lib/mcp/case-tools.js`, file_reads, customer_facts): everything they send is read once, by Charvis or Jarvis on the owners' own
+  subscription (never a paid AI key), and the survey, reply, checks and card come from it. customer_files lists what nobody has read, and opens a file as words, as pages drawn as pictures
+  on our own server and as a day's signed link to the whole of it; save_reading keeps each fact with its file, page and words, checked here (one wrong and nothing is kept; read by eye
+  says so); a person's correction beats every reading. The rules choose the survey, never the customer's name for it nor the assistant: three places (two when buying) is the
+  whole home, then bedrooms; timber only from evidence or a report that asks; each extra with its own reason, a small opening never by itself; an old house alone is not
+  period. An unread file waits, too little asks one or two questions, and another address, a listed or shared building or anything urgent is a person's. suggest_survey keeps
+  only what the rules give. No opinion on another surveyor's report, no cause before the visit. Two cards made one keep both lots of files. Every survey price is fixed, as on
+  the site, until changed in content/prices.js (`test/survey-rules.test.js`, `test/customer-file.test.js`).
 - Answering customers (`lib/mcp/reply-tools.js`, `lib/mail-attach.js`, `lib/email-html.js`, the owner, 21 Dec 2026):
   log_email's attachments keeps every photo, PDF or Word file a customer emails on their card (fetched once from
   Dot's short-lived link, https on a public host only, no redirects, known by its first bytes, 25MB and twelve files
   at most, into leads.files or jobs.customer_files under leads/, which their page, the card and the sweep read);
-  suggest_survey keeps the survey Dot judges right on the enquiry (survey_choice, priced from the one list, suggested
+  suggest_survey keeps the survey the rules give on the enquiry (survey_choice, priced from the one list, suggested
   with why, a history line), so Book it starts on it; reply_examples gives our emails to customers with what each
   customer then did, to learn from; email_html wraps Dot's words in the brand's own HTML email (registry `mail`
   colours, else its palette; escaped; one brand; a plain copy beside it) (`test/mcp-replies.test.js`).

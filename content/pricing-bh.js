@@ -58,19 +58,19 @@ export const bh = {
       key: 'large-property',
       name: 'Large property survey',
       price: bandPrice('large-property'), timber: timberPrice('large-property'),
-      fixed: false,
+      fixed: true,
       scope: 'Four to five bedrooms',
       best: 'Bigger houses, where the extra fee reflects the extra hours on site rather than any added difficulty.',
-      note: 'The final figure depends on the size of the house and how much of it we can get to. You have it in writing before we arrive, and it does not change once we are there.'
+      note: 'A set fee for a house this size: the price shown is the price you pay, and it does not change once we are there.'
     },
     {
       key: 'premium',
       name: 'Very large or period property',
       price: bandPrice('premium'), timber: timberPrice('premium'),
-      fixed: false,
-      scope: 'Six or more bedrooms, or period',
+      fixed: true,
+      scope: 'Six or more bedrooms, heavily extended or listed',
       best: 'Homes where the fabric is the hard part: Victorian and Edwardian villas, several phases of extension, cellars, or newer work built against older walls.',
-      note: 'Priced for the building once we know what it is. Tell us about it and you will get one figure, not a range, before you agree to anything.'
+      note: 'A set fee too. An older house of ordinary size does not belong here: it goes by its bedrooms, whatever its age.'
     }
   ],
 
