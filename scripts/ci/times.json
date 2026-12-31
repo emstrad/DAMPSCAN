@@ -168,6 +168,7 @@
 "site-features.test.js": 0.2,
 "splits.test.js": 0.1,
 "staff-card.test.js": 5.7,
+"staff-menu.test.js": 22,
 "staff-scripts.test.js": 0.1,
 "staff-self.test.js": 1.9,
 "staff-sms.test.js": 0.1,

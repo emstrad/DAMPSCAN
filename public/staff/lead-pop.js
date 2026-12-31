@@ -3,9 +3,9 @@
    board ahead of the tap. Booked, or already a survey: the survey's card opens instead. */
 (function (global) {
   'use strict';
-  var U = global.DSUI, data = null, at = 0, asking = null, changed = null;
+  var U = global.DSUI, data = null, at = 0, asking = null, changed = null, area = null;
   function read() {
-    if (!asking) asking = U.get('/api/admin/scheduling').then(function (d) { data = d; at = Date.now(); asking = null; return d; }, function (e) { asking = null; throw e; });
+    if (!asking) asking = U.get('/api/admin/scheduling' + (area ? '?area=' + area : '')).then(function (d) { data = d; at = Date.now(); asking = null; return d; }, function (e) { asking = null; throw e; });
     return asking;
   }
   function warm() { if (Date.now() - at > 60000) read().catch(function () {}); }
@@ -25,6 +25,8 @@
 
   async function open(id, o) {
     changed = (o && o.onChange) || null;
+    /* From a list of every company, that customer's own business. */
+    var biz = o && o.site && global.DSSURVEY.of(o.site); if (biz && biz !== area && !(global.DSAREA && global.DSAREA.area === biz)) { area = biz; data = null; asking = null; }
     try { if (!data || Date.now() - at > 60000) await read(); if (!find('lead', id)) await read(); } catch (e) { said('Could not open their card. Try again.', true); return; }
     var c = find('lead', id); if (c) { global.DSSCHEDCARD.open(c, opts); return; }
     said('They are no longer waiting to be booked.', true); if (changed) changed();

@@ -216,7 +216,7 @@ one dashboard, with the Both / Kent / London selector doing the separating.
 
 ## Jobs and earnings
 
-`/staff/jobs.html` records one row per job and works out what each of the three
+Each survey is one row in `jobs`, and Money, Pay works out what each of the three
 people earned. The waterfall, per survey:
 
 1. the price
@@ -915,7 +915,8 @@ at random. The whole suite still takes a few seconds.
 
 1. Shares the test files out into six parts that run side by side (`scripts/ci/shard.js`, by the timings in
    `scripts/ci/times.json`), each with its own real Postgres 16.
-2. In each: checks the built pages, applies `db/schema.sql` twice to prove it is idempotent, runs its tests, and
+2. In each: checks the built pages, applies `db/schema.sql` twice to prove it is idempotent, runs its tests, each file
+   on its own fresh copy of the database (`scripts/ci/run.js`), and
    fails if an em dash has crept in.
 3. "Schema and tests" is green only when every part is.
 

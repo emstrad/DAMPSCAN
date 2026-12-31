@@ -8,6 +8,11 @@
   "trailingSlash": false,
   "redirects": [
     {
+      "source": "/staff/jobs.html",
+      "destination": "/staff/prices.html",
+      "permanent": false
+    },
+    {
       "source": "/staff/bank.html",
       "destination": "/staff/company.html#bank",
       "permanent": false

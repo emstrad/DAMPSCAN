@@ -327,7 +327,7 @@ enforces the mechanical ones in CI.
   (mass failures mean local Postgres died: `service postgresql restart`),
   `npm run build:check`, and the em dash check before pushing.
 - Ship through a PR to main, wait for CI to pass, then merge. Never merge red.
-  CI runs the tests in six parts side by side (`scripts/ci/shard.js`; "Schema and tests" is the one name that says all passed) and, after a merge, not a second time when main
+  CI runs the tests in six parts side by side (`scripts/ci/shard.js`; each file on its own fresh copy of the database, `run.js`, so order never matters; "Schema and tests" is the one name that says all passed) and, after a merge, not a second time when main
   is file for file what the PR passed (`scripts/ci/already-passed.js`; any doubt, or a change to the checks, runs them all again; the owner, 31 Dec 2026).
 
 ## How every page is built (locked in by the owner, 28 Oct 2026)
@@ -357,8 +357,7 @@ checks the mechanical ones.
   page, small tags, one next-step box, drive pills; spacing 8/16/24; colour
   only for meaning (green done, amber owed, blue the one action). Tabs (the owner's pick, 16 Nov 2026): a company's
   sections are underline tabs on one line that scrolls on a phone (area.css);
-  Company's tabs are a sliding switch of four with the rest under More
-  (`public/staff/seg-tabs.js`); never rows of pills that wrap. A page its tab
+  their parts one sliding switch beneath (`.sub-tabs`); never rows of pills that wrap. A page its tab
   already names shows no second heading (sr-only, or .tab-h1 where surveyors,
   who have no tab row, still need it). Pay is a
   summary then one row per person (Corp tax once, in the summary), the book
@@ -495,7 +494,7 @@ checks the mechanical ones.
   kept in customer_state for ChatGPT and Claude. "All to-dos" (add, Mine, Set by
   me, Failed, Done) is folded beneath, newest first, each with how long it has
   been waiting. Managers reach it from + and the header; a surveyor keeps the
-  quick drawer of their own to-dos. Its top line is "Last 24 hours"
+  quick drawer of their own to-dos. Folded at its end is "Last 24 hours"
   (`lib/overnight.js`, the owner, 19 Nov 2026: one place to look): enquiries by
   source, money in, booked, reports, emails filed and texts, then every check
   (hourly run, card payments against Stripe, the inbox sweep, email reading),
@@ -526,10 +525,7 @@ checks the mechanical ones.
   over) until the report is ticked sent. Survey end is the start plus the rate
   card's minutes on site (an untimed survey ends with its day); the board,
   Today, Reports and the overdue alert all use this one deadline (lib/surveys.js).
-- Jobs page: totals are ATi and DampScan surveys only; earnings count surveys
-  whose day has come; booked ahead, paid and still to pay shown apart. The
-  hand form and the plain list of every job are folded away (ChatGPT books
-  jobs now); the tab is "Money and rates". Clients is the "Customers" tab:
+- Clients is the "Customers" tab:
   everyone first (then upcoming, past), repeat customers tagged, and a damp
   customer opens the one customer card.
 - Leads stays the marketing view (failed forms, landing pages, sources) and
@@ -551,6 +547,21 @@ checks the mechanical ones.
   carried over; Leads still shows the partial). Not when the same visit, email
   or phone finished the form or is already booked. Leads still reads it as
   Partial, and it never counts as a website booking.
+- The survey companies' menu (the owner, 31 Dec 2026: "we've got so many tabs now": 23 in two rows down to seven in one, `public/staff/survey-nav.js`,
+  `test/staff-menu.test.js`): Dashboard, Customers (Next, Board, Reports, Texts, Everyone), Diary (Booking, Day sheet, Hours), Money (Pay, In and out, Bank check,
+  Accountant, Prices), Growth (Plan, Last week, Website, SEO, Agents, Records), Assistants (Replies, Run sheet) and Team (Surveyors, Leaderboard). A tab's parts are a
+  switch beneath it, each a page or a panel of company.html by its #name, so every old link and alert still lands. A new screen goes under one of the seven, never a tab of
+  its own. Owners' parts show to the owners only; a manager of one brand opens on Customers. BH has the same menu without the Dashboard and Assistants, with Payouts in
+  Money. The Lab is Settings, On the websites. "Company" below means these panels.
+  Customers in the dashboard's look (the owner, the same day, `customers.css`): a name opens that person's card where you are, never another page. Next is What's next with
+  Last 24 hours and Money in folded at the end; Board (`surveys.js`) is every survey by stage as small tiles, one stage at a time on a phone; a report row shows its one next
+  step, the rest under More.
+  Money the same way (the owner, the same day, `tiles.js`, `tiles.css`, `test/money-tabs-e2e.test.js`): figures as same-size tiles, what is behind each in a pop-up where the
+  work is done, and a to-do opens the exact tile (`tile` beside `tab`). Pay opens on owed, tax and coming; In and out on money in, costs and profit, then payments of the last
+  30 days (`money-in.js`; BH's stays on its What's next), tax, card payments, VAT, ways to lower the tax and the Money board; Bank check says how far it reaches; Accountant on
+  what to put right, the next date and the year. Money and rates retired, as its earnings repeated Pay: Prices (`prices.html`, managers) is the one price list, a tap to change
+  one survey for new bookings at every survey company; the tax and the split are on Pay, and a survey by hand is New survey. jobs.html redirects there. A new page behind the
+  dashboard uses `DSTILES`.
 - Company (`public/staff/company.html`, Scott and Tom only: the owners' code or
   whoever manages both damp brands, the owners' plan, 15 Nov 2026): one hub for
   running the business, tab by tab, replacing Bank, Dashboard, Insights and
@@ -605,15 +616,15 @@ checks the mechanical ones.
   on every survey on the Tide and Stripe book, backfilled by schema.sql; the
   Revolut book keeps the old waterfall as it was paid. The stored split on each
   job is kept in step with its price and rates (`lib/pay-sync.js`, hourly and
-  before Money and rates or ChatGPT's list read it). Who gets what on one survey
+  before ChatGPT's list reads it). Who gets what on one survey
   (`lib/pay-moves.js`, `public/staff/pop-split.js`, the owner, 17 Nov 2026: Scott
   and Tom both went to a survey): the job pop-up's folded "Who gets what" line
   (owners, under Money) shows each person's share and moves a set amount from
   one person to another on that survey alone, with a reason, the new figures
   shown before Move; never more than they have, the total never changes, each
   move a line in the customer's history and taken back (never edited) with who
-  and when (job_pay_moves). Pay, statements, Overview, Money, Week and Money and
-  rates (lib/job-totals.js) all read the moves. Two books (the
+  and when (job_pay_moves). Pay, statements, Overview, Money, Week and ChatGPT's
+  list (lib/job-totals.js) all read the moves. Two books (the
   owners' fresh start, 16 Nov 2026): the money moved from Revolut (pots) to
   Tide and Stripe on 15 Nov 2026 (CUTOVER, the first card payment), so Pay
   opens on Tide and Stripe: surveys whose money came in there (a card payment,
@@ -834,10 +845,7 @@ checks the mechanical ones.
   last week against the week before, Needs you now, the week ahead day by day
   (a day opens Scheduling's plan, ?day=), customers to book and Ads this month;
   the Monday 06:30 run sends one "Monday briefing" push for ATi and DampScan
-  together instead of a weekly line each (Verge and CoolRight keep theirs). For ATi and DampScan the Leads page
-  (as Website), Insights and Records are no longer damp section tabs: they sit
-  in Company's tab row (`company-hub.js` draws the same row on those pages),
-  reached through ALSO in area.js; Verge and CoolRight keep their own.
+  together instead of a weekly line each (Verge and CoolRight keep theirs).
 - A pre-purchase survey from an estate agent (the owner, 28 Dec 2026: "we don't want the free check, scrap all of that... just give them the option to
   upload a prepurchase survey"): optional in Quick book (Why and access) and on each property's card until its report is ready (`lib/agent-surveys.js`,
   `public/assets/agent-survey.js`): PDFs or photos, six at most, with a tick that the buyer agreed. Kept with the customer's own files, so the
@@ -1564,9 +1572,8 @@ checks the mechanical ones.
   sending them as downloads. The viewer is a modal dialog of its own, so it
   opens over the job pop-up and swipes there too. The customer's report opens the same way.
 - Ronnie alone gets the Send to car button.
-- The phone's bottom bar: Today, Scheduling (damp managers only), +, Companies,
-  Search (surveyors have their own, above). No Money button (the owner's choice); the bank check is a tab
-  of Company.
+- The phone's bottom bar: Today, Diary (Scheduling; damp managers only), +, Companies,
+  Search (surveyors have their own, above). No Money button (the owner's choice); the bank check is under Money.
   Settings is in the Companies sheet (the cog at the end of the company row
   runs off a phone's screen) and in the + menu with Texts (the owner's ask,
   13 Nov 2026), and Settings opens with Notifications. The + menu (phone bar

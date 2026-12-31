@@ -101,7 +101,7 @@ test('an unbooked survey books from its own card', { skip: !chromium && 'no brow
   assert.deepEqual(p.errors, []);
 });
 
-test('Surveys\' Book survey says why it will not book: another customer\'s enquiry asks first, and a clash says why with Book it anyway', { skip: !chromium && 'no browser' }, async () => {
+test('the Board: an enquiry opens its own card there, and New survey says why it will not book, with Book it anyway', { skip: !chromium && 'no browser' }, async () => {
   const day = new Date(Date.now() + 4 * 86400000); while ([0, 6].includes(day.getUTCDay())) day.setUTCDate(day.getUTCDate() + 1);
   const d = day.toISOString().slice(0, 10);
   await pool.query(`insert into postcode_geo (postcode, lat, lon) values ('SE153PS', 51.47, -0.06), ('SW32QN', 51.49, -0.165), ('SE186ZG', 51.49, 0.07) on conflict (postcode) do update set lat = excluded.lat, lon = excluded.lon`);
@@ -111,16 +111,18 @@ test('Surveys\' Book survey says why it will not book: another customer\'s enqui
   const p = await page();
   const asked = [];
   p.on('dialog', (x) => { asked.push(x.message()); x[/Book it anyway/.test(x.message()) ? 'dismiss' : 'accept'](); });
-  await p.goto(base + '/staff/surveys.html'); await p.waitForSelector('text=Book survey');
-  await p.locator('.sv-card', { hasText: 'Daniela' }).locator('text=Book survey').click();
-  await p.waitForSelector('#bk-name');
+  await p.goto(base + '/staff/surveys.html'); await p.locator('.bd-tile', { hasText: 'Daniela' }).click();
+  await p.waitForFunction(() => /Daniela[^]*Book it in/i.test((document.querySelector('.scc[open]') || {}).innerText || '')); assert.match(p.url(), /surveys\.html/, 'over the board');
+  await p.locator('.scc .scc-x').click(); await p.waitForTimeout(200);
+  await p.locator('#bd-seg button', { hasText: 'Booked' }).click(); await p.locator('.bd-tile', { hasText: 'Andrew' }).click(); await p.waitForFunction(() => /Andrew/.test(document.querySelector('dialog[open]').innerText));
+  await p.goBack(); await p.waitForTimeout(200);
+  await p.click('#sv-new'); await p.waitForSelector('#bk-name');
   await p.fill('#bk-name', 'Amanda Culhane'); await p.fill('#bk-postcode', 'SW3 2QN');
   await p.selectOption('#bk-surveyor', 'tom');
   await p.$eval('#bk-date', (x, v) => { x.value = v; }, d); await p.$eval('#bk-time', (x) => { x.value = '11:00'; });
   await p.click('text=Book it');
   await p.waitForFunction(() => /Not booked:/.test(document.querySelector('dialog[open] .err').textContent), null, { timeout: 10000 });
-  assert.match(asked[0], /This is Daniela's enquiry\. Book it as Amanda Culhane\?/);
-  assert.match(asked[1], /Book it anyway\?/, 'the clash is said, with the choice');
+  assert.match(asked[0], /Book it anyway\?/, 'the clash is said, with the choice');
   assert.equal((await pool.query(`select count(*)::int as n from jobs where customer_name = 'Amanda Culhane'`)).rows[0].n, 0, 'nothing booked without a yes');
   await p.fill('#bk-email', 'not an email'); await p.click('text=Book it');
   assert.match(await p.$eval('dialog[open] .err', (x) => x.textContent), /email address is not right/, 'the phone\'s own checks are said, never silent');

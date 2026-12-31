@@ -1,0 +1,37 @@
+/* Same-size tiles and panels for the pages behind the dashboard (tiles.js). The pop-up is the dashboard's own (.cd-pop). */
+.tl-heroes{display:grid;grid-auto-rows:1fr;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px;margin:16px 0}
+.tl-tiles{display:grid;grid-auto-rows:1fr;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px;margin:0 0 16px}
+.tl-hero,.tl-tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;min-width:0;border:0;color:var(--text);font:inherit;text-align:left}
+.tl-hero{min-height:142px;padding:20px 40px 20px 20px;border-radius:24px;background:linear-gradient(155deg,var(--panel-2),var(--panel) 75%)}
+.tl-tile{min-height:112px;padding:16px 40px 16px 20px;border-radius:18px;background:var(--panel)}
+button.tl-hero,button.tl-tile{cursor:pointer}
+a.tl-hero:hover,a.tl-tile:hover,button.tl-hero:hover,button.tl-tile:hover{color:var(--text);filter:brightness(1.1)}
+.tl-name{font-size:15px;font-weight:600;color:var(--muted)}
+.tl-hero strong{font-size:clamp(30px,4vw,40px);line-height:1.1;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tl-tile strong{font-size:24px;line-height:1.15;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tl-hero small,.tl-tile small{font-size:14px;line-height:1.35;color:var(--muted)}
+.tl-hero.is-todo small,.tl-tile.is-todo small{color:var(--warn);font-weight:600}
+.tl-hero.is-good small,.tl-tile.is-good small{color:var(--good);font-weight:600}
+.tl-hero>.c-chev,.tl-tile>.c-chev{position:absolute;right:18px;top:18px}
+.tl-bar{display:block;width:100%;height:8px;margin-top:auto;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.tl-bar i{display:block;height:100%;border-radius:99px;background:var(--accent-hi)}
+.is-todo .tl-bar i{background:var(--warn)}
+.tl-panel{margin:0 0 16px;padding:8px 20px 12px;border-radius:24px;background:var(--panel);overflow:hidden}
+.tl-panel h2{margin:12px 0 6px;font-size:15px;color:var(--muted)}
+.tl-panel .c-rows,.tl-body .c-rows{margin:0}
+.tl-panel .c-rows>:first-child{border-top:0}
+.tl-panel .c-rows>:last-child{border-bottom:0}
+.tl-pop{width:min(680px,calc(100vw - 16px))}
+.tl-body{padding:4px 24px 28px}
+.tl-body .mn-tile{background:rgba(255,255,255,.06);border-color:transparent}
+.tl-body .mn-sec:first-child{margin-top:0}
+#tab-pay .pay-surveys,#tab-pay .pay-self{margin:0 0 16px;padding:4px 20px;border-radius:24px;background:var(--panel)}
+#tab-pay .pay-surveys>summary{border:0}
+#tab-pay .pay-self{padding:12px 20px 16px}
+@media(max-width:700px){.tl-heroes,.tl-tiles{gap:12px}.tl-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tl-heroes{margin:12px 0}.tl-hero{min-height:118px;padding:16px 40px 16px 18px}.tl-tile{min-height:120px;padding:14px 28px 14px 16px}.tl-tile>.c-chev{right:12px;top:12px}.tl-panel{padding:6px 16px 10px}.tl-body{padding:4px 16px 24px}}
+/* Payments by day (money-in.js). */
+.nu-money-day{display:flex;justify-content:space-between;margin:12px 0 4px}
+.nu-money-l{display:flex;flex-direction:column;gap:2px;min-width:0}
+.nu-money-l small{color:var(--muted-2);font-size:13px}
+.nu-money-amt{color:var(--good,#5fd39a);white-space:nowrap}
+.nu-money-row.is-out .nu-money-amt{color:var(--warn)}

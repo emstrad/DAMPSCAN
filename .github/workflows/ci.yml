@@ -106,10 +106,7 @@ jobs:
 
       # Unit tests, API integration tests, and the split-and-apply migration path.
       - name: Run tests
-        run: |
-          files=$(node scripts/ci/shard.js ${{ matrix.part }} 6)
-          test -n "$files"
-          npm test -- $files
+        run: node scripts/ci/run.js ${{ matrix.part }} 6
         env:
           PAGES_CHECK_REQUIRED: '1'
 

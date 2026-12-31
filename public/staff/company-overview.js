@@ -11,7 +11,7 @@
   var mon = function (ym) { return new Date(ym + '-15T12:00:00Z').toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' }); };
   var day = function (d) { return new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); };
   /* The page behind each tile, by its own name. */
-  var WHERE = { customers: 'What\u2019s next', emails: 'What\u2019s next', diary: 'Scheduling', pay: 'Pay', paperwork: 'Accountant', week: 'Week', team: 'Recruits and team', websites: 'SEO', runs: 'the run sheet' };
+  var WHERE = { customers: 'Customers', emails: 'Customers', pay: 'Pay', paperwork: 'Accountant', team: 'Team', websites: 'SEO', runs: 'the run sheet' };
   /* One plain line drawing per card. */
   var ICON = {
     customers: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14.6c2.1.8 3.5 2.7 3.5 5.4', emails: 'M3 6h18v12H3zM3.5 6.5 12 13l8.5-6.5',
@@ -34,7 +34,7 @@
       if (!tab || !global.DSCOSHOW || e.metaKey || e.ctrlKey) return;
       e.preventDefault(); shut(function () {
         global.DSCOSHOW(tab); global.scrollTo(0, 0); var b = document.querySelector('body > main'); if (b) b.scrollTop = 0;
-        if (t.who && global.DSCOPAY) global.DSCOPAY.open(t.who);
+        if (t.who && global.DSCOPAY) global.DSCOPAY.open(t.who); if (t.tile) global.DSTILES.open(t.tile);
       });
     });
     return a;

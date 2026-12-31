@@ -41,13 +41,14 @@ test('every to-do the system makes can close itself (lib/todo-sweep.js knows who
   }
 });
 
-test('section tabs are underline tabs and Company\'s tabs are the sliding switch', async () => {
+test('section tabs are underline tabs, their parts one switch beneath, neither ever wrapping', async () => {
   const area = await read('public/staff/area.css');
   assert.match(area, /\.section-tabs\{[^}]*flex-wrap:nowrap/, 'section tabs stay on one line');
-  assert.ok(!/\.section-tab[^{]*\{[^}]*border-radius:999px/.test(area), 'section tabs are never pills');
+  assert.match(area, /\.sub-tabs\{[^}]*flex-wrap:nowrap[^}]*overflow-x:auto/, 'and so do their parts');
+  assert.ok(!/\.(section|sub)-tab[^{]*\{[^}]*border-radius:999px/.test(area), 'never pills');
   for (const f of await files('public/staff', (p) => p.endsWith('.html'))) {
-    const html = await read(f);
-    if (/co-tabs|company-hub\.js/.test(html)) assert.match(html, /\/staff\/seg-tabs\.js/, `${f}: Company's tab row without the sliding switch`);
+    const html = await read(f); if (!/staff\/area\.js/.test(html)) continue;
+    assert.ok(html.indexOf('/staff/survey-nav.js') !== -1 && html.indexOf('/staff/survey-nav.js') < html.indexOf('/staff/area.js'), `${f}: the menu loads before area.js`);
   }
 });
 

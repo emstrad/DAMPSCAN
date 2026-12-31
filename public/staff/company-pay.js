@@ -62,13 +62,11 @@
     var list = state.data.cards, tax = list.filter(function (c) { return c.key === 'tax'; })[0];
     var people = list.filter(function (c) { return c.key !== 'tax'; }).sort(function (a, b) { return b.owed - a.owed; });
     var owed = people.reduce(function (t, c) { return t + Math.max(0, c.owed); }, 0), coming = list.reduce(function (t, c) { return t + (c.coming || 0); }, 0);
-    var sum = node('div', 'c-summary');
-    var big = node('div', 'c-big'); big.appendChild(node('span', 'c-label', state.book === 'old' ? 'Owed from Revolut' : 'Owed to people')); big.appendChild(node('b', null, money(owed))); sum.appendChild(big);
-    /* Corp tax lives here once, opening its statement, rather than again as a row. */
-    var t = node('button', 'c-sumbtn'); t.type = 'button'; t.appendChild(node('span', 'c-label', 'Tax to set aside')); t.appendChild(node('b', null, money(tax ? Math.max(0, tax.owed) : 0)));
-    t.addEventListener('click', function () { openCard('tax'); }); sum.appendChild(t);
-    if (state.book === 'new') { var c = node('div'); c.appendChild(node('span', 'c-label', 'Coming once paid')); c.appendChild(node('b', null, money(coming))); sum.appendChild(c); }
-    box.appendChild(sum);
+    var T = global.DSTILES, big = [{ label: state.book === 'old' ? 'Owed from Revolut' : 'Owed to people', figure: money(owed), sub: people.filter(function (p) { return p.owed > 0; }).map(function (p) { return p.name; }).join(', ') || 'Nobody is owed' },
+      /* Corp tax lives here once, opening its statement, rather than again as a row. */
+      { label: 'Tax to set aside', figure: money(tax ? Math.max(0, tax.owed) : 0), sub: tax && tax.owed > 0 ? 'Open to say it is moved' : 'All moved', tone: tax && tax.owed > 0 ? 'todo' : 'good', open: function () { openCard('tax'); } }];
+    if (state.book === 'new') big.push({ label: 'Coming once paid', figure: money(coming), sub: 'Surveys done, not paid in full' });
+    T.draw(box, big);
     var rows = node('div', 'c-rows pay-people');
     people.forEach(function (p) {
       var r = node('button', 'c-row' + (!p.owed && !p.coming ? ' is-zero' : '')); r.type = 'button';
@@ -84,7 +82,7 @@
       r.addEventListener('click', function () { openCard(p.key); });
       rows.appendChild(r);
     });
-    box.appendChild(rows);
+    T.panel(box, 'People').appendChild(rows);
   }
 
   function range() {
