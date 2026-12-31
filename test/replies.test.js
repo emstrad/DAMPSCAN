@@ -34,7 +34,11 @@ beforeEach(async () => {
   await pool.query('truncate checked_replies, claims, leads, jobs, todos, audit, notifications, check_runs, cron_beats restart identity cascade');
   await pool.query(`update dot_controls set value = '{"live": false, "asking": {}}' where key = 'replies'`);
   await pool.query("insert into leads (site, stage, first_name, email, phone, postcode, session_id) values ('ati-london', 'complete', 'Kim', 'kim@x.com', '07700900123', 'SE3 7AA', gen_random_uuid())");
+  await pool.query(`update leads set survey_choice = '{"key": "full-house", "addOns": []}'`);
 });
+/* Another email from them, a moment after anything already on the card. */
+const wrote = (at = new Date(Date.now() + 1000)) => pool.query(`update leads set sched_log = coalesce(sched_log, '[]') || jsonb_build_array(jsonb_build_object('at', $1::text, 'how', 'email', 'dir', 'in', 'subject', 'Again')) where id = 1`, [at.toISOString()]);
+const log = (e) => pool.query("update leads set sched_log = coalesce(sched_log, '[]') || jsonb_build_array($1::jsonb) where id = 1", [JSON.stringify({ at: new Date().toISOString(), ...e })]);
 after(async () => { await pool.end(); });
 
 test('practice: nothing live goes, and the owners mark it', async () => {
@@ -76,7 +80,7 @@ test('after twenty: checked ones go by themselves, the rest still wait, and a mi
   assert.equal(wrong.verdict, 'fix'); assert.match(wrong.put_right[0], /£295/);
   await callTool(await dot(), { name: 'reply_sent', arguments: { id: r.send_now.id } });
   await tap({ op: 'wrong', id: r.send_now.id, kinds: ['price'], note: 'Said full house, theirs is a flat' });
-  await approved(1);
+  await approved(1); await wrote();
   const again = (await ask()).structuredContent;
   assert.equal(again.send_now, undefined); assert.match(again.why.join(), /Prices: asking first/);
   assert.match(JSON.stringify((await callTool(await dot(), { name: 'reply_lessons', arguments: {} })).structuredContent.lessons), /theirs is a flat/);
@@ -101,6 +105,39 @@ test('a time taken after the yes is not offered: it comes back instead', async (
   await pool.query(`insert into checked_replies (site, lead_id, live, message_id, to_email, words, their_words, verdict, status, decided_at) values ('ati-london', 1, true, 'z', 'kim@x.com', 'We can come on 4 March at 10am.', 'When?', 'ask', 'approved', now())`);
   const out = (await callTool(await dot(), { name: 'replies_to_send', arguments: {} })).structuredContent;
   assert.equal(out.send.length, 0); assert.match(out.back[0].put_right, /nobody is free/);
+});
+
+test('nobody is answered twice: an email, a call, a text, or the same one practised again', async () => {
+  await tap({ op: 'live', on: true });
+  await log({ how: 'email', dir: 'in', at: new Date(Date.now() - 9e6).toISOString() });
+  await log({ how: 'call', by: 'Scott' });
+  assert.match((await ask()).structuredContent.why.join(), /Scott rang them/);
+  await log({ how: 'email', dir: 'out', by: 'Tom' });
+  const d = (await ask()).structuredContent;
+  assert.equal(d.verdict, 'already'); assert.match(d.next, /Tom answered by email/);
+  await wrote();
+  assert.equal((await ask()).structuredContent.verdict, 'send', 'they wrote again');
+  await pool.query("insert into sms_outbox (site, lead_id, kind, status, sent_at, send_after, body) values ('ati-london', 1, 'paid', 'delivered', now(), now(), 'x')");
+  const t = (await ask({ words: 'Hello Kim, thank you for your deposit.', their_words: 'All paid now.' })).structuredContent;
+  assert.equal(t.verdict, 'already'); assert.match(t.next, /our text .* already told them about their payment/);
+  const p = { practice: true, their_words: 'Have you got my email' };
+  assert.ok((await ask(p)).structuredContent.id); assert.match((await ask(p)).structuredContent.next, /already been practised/);
+});
+
+test('the card is read again as it goes: anything changed since the yes sends it back', async () => {
+  await tap({ op: 'live', on: true });
+  const go = async (change) => {
+    const r = (await ask()).structuredContent; await tap({ op: 'approve', id: r.id }); if (change) await change();
+    return (await callTool(await dot(), { name: 'replies_to_send', arguments: {} })).structuredContent;
+  };
+  assert.equal((await go()).send.length, 1);
+  for (const [change, re] of [[() => wrote(), /been in touch again/], [() => pool.query('update leads set closed_at = now()'), /where they are has changed/],
+    [() => pool.query(`update leads set closed_at = null, survey_choice = '{"key": "localised", "addOns": []}'`), /survey or price has changed/]]) {
+    const out = await go(change); assert.equal(out.send.length, 0); assert.match(out.back[0].put_right, re);
+    await pool.query(`update leads set closed_at = null, survey_choice = '{"key": "full-house", "addOns": []}'`);
+  }
+  const taken = await go(() => pool.query("insert into claims (key, site, lead_id, holder, side, by_name, is_person, until) values ('lead-1', 'ati-london', 1, 'p9', 'p9', 'Tom', true, now() + interval '1 hour')"));
+  assert.match(taken.back[0].put_right, /somebody has taken/);
 });
 
 test('a customer somebody else has is left alone, and no assistant can say yes', async () => {

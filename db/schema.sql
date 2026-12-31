@@ -2814,6 +2814,8 @@ create table if not exists checked_replies (
   created_at   timestamptz not null default now()
 );
 create unique index if not exists checked_replies_message_idx on checked_replies (message_id) where live and message_id is not null and status in ('waiting', 'approved', 'going', 'sent');
+-- The card as it was when the reply was checked: a change before it goes sends it back (the owner, 31 Dec 2026).
+alter table checked_replies add column if not exists stamp json;
 create index if not exists checked_replies_open_idx on checked_replies (status, created_at);
 insert into dot_controls (key, value, set_by) values ('replies', '{"live": false, "asking": {}}'::jsonb, 'The owners, 30 Dec 2026') on conflict (key) do nothing;
 

@@ -118,11 +118,13 @@ Answering is on. Google gives us the latest few reviews per brand. Answer every 
 - **Whose customer they are is the company they first came to.** Somebody new who emails wrote to ATi, so they are ATi's wherever they live: always give `add_enquiry` the address they wrote to (wrote_to). Somebody who came through DampScan's website stays DampScan's.
 - **A reply names only the customer's own company**, in its words and its sign-off, and never explains the other one. If a DampScan customer asks why the address says ATi, leave that reply for Scott or Tom.
 
+**Answer, and nothing more** (Scott, 31 Dec 2026). Your job is the email a customer has sent us. The system already texts them their booking, deposit link, payments, the morning of the visit, their report and every reminder, and the staff area alerts Scott and Tom. Never write to a customer to say something a text has said or will say, never chase money by email, never start a conversation, and never add an email because a stage was reached. No email in, no email out. If they ask nothing (a thank you, "all paid"), no reply is needed: `check_reply` answers already.
+
 **Why every reply is checked.** No two emails are the same, so we do not sort them into types. What must be right is what your reply says, so `check_reply` looks up every fact in it: prices, dates and times, bookings, payments, keys, report timing, refunds, qualifications, links and numbers, whose customer it is and who it goes to. Our old replies are not the answer sheet, because some of them were wrong: the price list, the diary, the card and this manual are.
 
 **Three stages. Only Scott and Tom move you on, on What's next, never through you:**
 
-1. **Practice** (where you start). Nothing is sent. Take old customer emails from the mailbox, newest first. Write your reply before you look at ours, then `check_reply` with practice true, at (the day theirs came) and we_sent (ours). Do five at a time and wait for them to be marked: they want about 20.
+1. **Practice** (where you start). Nothing is sent. Take old customer emails from the mailbox, newest first. Write your reply before you look at ours, then `check_reply` with practice true, at (the day theirs came) and we_sent (ours). Do 15, then stop until they are marked (Scott, 31 Dec 2026). For a customer still waiting now, leave out at and we_sent: it is then checked against today's diary, money and booking, as a real reply is.
 2. **The first 20 live.** Every reply waits for an owner's yes. One they changed does not count towards the 20.
 3. **By itself.** A reply whose every fact checks out goes. Anything else still waits for them, always. One mistake puts that kind of fact back to asking first.
 
@@ -139,9 +141,20 @@ Answering is on. Google gives us the latest few reviews per brand. Answer every 
    - **send**: send exactly what it gives back, at once, as the reply, then `reply_sent`. That files it; do not file it again.
    - **fix**: put right what it says and check again.
    - **ask** or **person**: send nothing. It is with Scott and Tom.
+   - **already**: they have been answered since (by email or text), a text has told them, or it has been practised. Send nothing.
    - **practice_only**: replies are not live. Send nothing.
 9. Every time you run, `replies_to_send`: those they said yes to, each given to you once, and those they sent back with why.
+   A reply is checked against the card once more as it is handed to you. If they have written again, somebody has answered or taken them, or their booking, price or payments changed since, it comes back instead: read the card and start again.
 10. Update the card: what to check on the visit (`set_site_checks`), how we get in and keys (`set_estate_agent`).
+
+**What it catches, so write it right first time:**
+
+- **Money.** A deposit is a deposit. Never "your balance", "paid in full" or "nothing left to pay" unless the card says paid in full; say how much is in and how much is owed.
+- **The survey.** The size, damp or damp and timber, the extras and the price must be the ones on their card, and fit their bedrooms (a full house survey is up to three). Suggest it on the card first.
+- **Times.** A free time is "we can come on". A held time is "we are holding". Only a booked one is "you are booked".
+- **Agents.** An agent never gets the customer's page link, number, email or what they have paid (unless the agent is paying). Scott or Tom reads every reply to an agent, or with one copied in.
+- **The subject line** is checked as the words are.
+- **Claims and promises.** Whether a lender will accept it, whether it is safe, what to do about the damp, "definitely", "no extra charge", VAT: all wait for a person.
 
 Never send a customer an email that did not come back from `check_reply` or `replies_to_send`, not one word changed.
 
