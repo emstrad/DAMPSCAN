@@ -357,8 +357,7 @@ checks the mechanical ones.
   page, small tags, one next-step box, drive pills; spacing 8/16/24; colour
   only for meaning (green done, amber owed, blue the one action). Tabs (the owner's pick, 16 Nov 2026): a company's
   sections are underline tabs on one line that scrolls on a phone (area.css);
-  Company's tabs are a sliding switch of four with the rest under More
-  (`public/staff/seg-tabs.js`); never rows of pills that wrap. A page its tab
+  their parts one sliding switch beneath (`.sub-tabs`); never rows of pills that wrap. A page its tab
   already names shows no second heading (sr-only, or .tab-h1 where surveyors,
   who have no tab row, still need it). Pay is a
   summary then one row per person (Corp tax once, in the summary), the book
@@ -551,6 +550,12 @@ checks the mechanical ones.
   carried over; Leads still shows the partial). Not when the same visit, email
   or phone finished the form or is already booked. Leads still reads it as
   Partial, and it never counts as a website booking.
+- The survey companies' menu (the owner, 31 Dec 2026: "we've got so many tabs now": 23 in two rows down to seven in one, `public/staff/survey-nav.js`,
+  `test/staff-menu.test.js`): Dashboard, Customers (Next, Board, Reports, Texts, Everyone), Diary (Booking, Day sheet, Hours), Money (Pay, In and out, Bank check,
+  Accountant, Prices), Growth (Plan, Last week, Website, SEO, Agents, Records), Assistants (Replies, Run sheet) and Team (Surveyors, Leaderboard). A tab's parts are a
+  switch beneath it, each a page or a panel of company.html by its #name, so every old link and alert still lands. A new screen goes under one of the seven, never a tab of
+  its own. Owners' parts show to the owners only; a manager of one brand opens on Customers. BH has the same menu without the Dashboard and Assistants, with Payouts in
+  Money. The Lab is Settings, On the websites. "Company" below means these panels.
 - Company (`public/staff/company.html`, Scott and Tom only: the owners' code or
   whoever manages both damp brands, the owners' plan, 15 Nov 2026): one hub for
   running the business, tab by tab, replacing Bank, Dashboard, Insights and
@@ -834,10 +839,7 @@ checks the mechanical ones.
   last week against the week before, Needs you now, the week ahead day by day
   (a day opens Scheduling's plan, ?day=), customers to book and Ads this month;
   the Monday 06:30 run sends one "Monday briefing" push for ATi and DampScan
-  together instead of a weekly line each (Verge and CoolRight keep theirs). For ATi and DampScan the Leads page
-  (as Website), Insights and Records are no longer damp section tabs: they sit
-  in Company's tab row (`company-hub.js` draws the same row on those pages),
-  reached through ALSO in area.js; Verge and CoolRight keep their own.
+  together instead of a weekly line each (Verge and CoolRight keep theirs).
 - A pre-purchase survey from an estate agent (the owner, 28 Dec 2026: "we don't want the free check, scrap all of that... just give them the option to
   upload a prepurchase survey"): optional in Quick book (Why and access) and on each property's card until its report is ready (`lib/agent-surveys.js`,
   `public/assets/agent-survey.js`): PDFs or photos, six at most, with a tick that the buyer agreed. Kept with the customer's own files, so the
@@ -1564,9 +1566,8 @@ checks the mechanical ones.
   sending them as downloads. The viewer is a modal dialog of its own, so it
   opens over the job pop-up and swipes there too. The customer's report opens the same way.
 - Ronnie alone gets the Send to car button.
-- The phone's bottom bar: Today, Scheduling (damp managers only), +, Companies,
-  Search (surveyors have their own, above). No Money button (the owner's choice); the bank check is a tab
-  of Company.
+- The phone's bottom bar: Today, Diary (Scheduling; damp managers only), +, Companies,
+  Search (surveyors have their own, above). No Money button (the owner's choice); the bank check is under Money.
   Settings is in the Companies sheet (the cog at the end of the company row
   runs off a phone's screen) and in the + menu with Texts (the owner's ask,
   13 Nov 2026), and Settings opens with Notifications. The + menu (phone bar

@@ -142,8 +142,8 @@
     b.addEventListener('click', function () { closeSheet(); onClick(); });
     sheet.appendChild(b);
   }
-  /* What's next for the survey company you are in (its own customers); every company's from anywhere else. */
-  function nextHref() { return '/staff/todo.html' + (global.DSSURVEY.own(A.area) ? '?area=' + A.area : ''); }
+  /* The customers of the survey company you are in; every company's what's next from anywhere else. */
+  function nextHref() { return '/staff/todo.html' + (SURVEY(A.area) ? '?area=' + A.area : ''); }
   function newWork(a) { return SURVEY(a) ? '/staff/surveys.html?area=' + a + '#new' : '/staff/quoted.html?area=' + a + '#new'; }
   function showSheet(anchor, fill) {
     if (!sheet.hidden && sheet.dataset.for === anchor.dataset.shell) { closeSheet(); return; }
@@ -205,8 +205,8 @@
       link.setAttribute('role', 'menuitem');
       sheet.appendChild(link);
     });
-    /* Texts (the damp customers' texts) and Settings live here on a phone: the cog at the end of the company row runs off the screen. */
-    [['Texts', '/staff/texts.html?area=' + HERE, (A.held || []).indexOf(HERE) !== -1], ['Recruits and team', '/staff/recruits.html', true], ['Settings', '/staff/settings.html', true]].forEach(function (x) {
+    /* Settings lives here on a phone: the cog at the end of the company row runs off the screen. */
+    [['Recruits and team', '/staff/recruits.html', true], ['Settings', '/staff/settings.html', true]].forEach(function (x) {
       if (!(A.rights && A.rights.settings && x[2])) return;
       var a = U.node('a', 'shell-item', x[0]); a.href = x[1]; a.setAttribute('role', 'menuitem'); sheet.appendChild(a);
     });
@@ -250,14 +250,14 @@
     bar.appendChild(a);
   }
   var todayPages = ['calendar.html', 'due.html', 'todo.html'];
-  barLink('Today', A.today ? A.today() : '/staff/calendar.html', todayPages.indexOf(A.page) !== -1);
-  /* The owners' bar: Scheduling where Search was, Search where Money was. */
-  barLink('Scheduling', '/staff/schedule.html?area=' + HERE, A.page === 'schedule.html');
+  barLink('Today', A.today ? A.today() : '/staff/calendar.html', todayPages.indexOf(A.page) !== -1 && !(A.page === 'todo.html' && A.area));
+  /* The owners' bar: the Diary where Search was, Search where Money was. */
+  barLink('Diary', '/staff/schedule.html?area=' + HERE, A.page === 'schedule.html');
   var bPlus = button('', 'plus-bar', 'bb-item bb-plus', 'Add new');
   bPlus.innerHTML = PLUS_SVG; bPlus.setAttribute('aria-expanded', 'false'); bPlus.setAttribute('data-plus', '');
   bPlus.addEventListener('click', function () { showSheet(bPlus, plusMenu); });
   bar.appendChild(bPlus);
-  var cBtn = button('Companies', 'companies', 'bb-item' + (A.area && todayPages.indexOf(A.page) === -1 && A.page !== 'schedule.html' ? ' is-current' : ''));
+  var cBtn = button('Companies', 'companies', 'bb-item' + (A.area && (todayPages.indexOf(A.page) === -1 || A.page === 'todo.html') && A.page !== 'schedule.html' ? ' is-current' : ''));
   cBtn.addEventListener('click', function () { showSheet(cBtn, companiesMenu); });
   bar.appendChild(cBtn);
   var sBtn = button('Search', 'search', 'bb-item');

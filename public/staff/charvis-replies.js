@@ -86,4 +86,6 @@
     load();
   }
   global.DSCHARVIS = { fill: fill };
+  /* The same, as the Assistants tab's own page. */
+  (global.DSCOTABS = global.DSCOTABS || {}).replies = function () { var box = document.getElementById('tab-replies'); box.textContent = ''; fill(box); };
 })(window);

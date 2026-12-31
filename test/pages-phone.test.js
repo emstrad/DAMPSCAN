@@ -91,7 +91,7 @@ function check() {
   const logos = [...document.querySelectorAll('header.top > a.logo')].filter(seen);
   if (logos.length > 1) out.push(`${logos.length} logos in the header`);
   /* Only a tab on screen: a surveyor's row of company tabs is hidden, and their page keeps its heading. */
-  const tab = [...document.querySelectorAll('.section-tab[aria-current="page"], .seg-tab[aria-pressed="true"]')].find(seen);
+  const tab = [...document.querySelectorAll('.section-tab[aria-current="page"], .sub-tab[aria-current="page"]')].filter(seen).pop();
   for (const h of document.querySelectorAll('h1')) if (seen(h) && h.getBoundingClientRect().width > 1 && tab && h.textContent.trim() === tab.textContent.trim()) out.push(`heading repeats the tab: ${h.textContent.trim()}`);
   return out;
 }

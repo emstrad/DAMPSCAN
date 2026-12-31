@@ -33,6 +33,15 @@
 .section-tab[aria-current="page"]{color:var(--text)}
 .section-tab[aria-current="page"]::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:3px;border-radius:3px;
   background:var(--accent);animation:tab-line .25s ease-out}
+/* In a survey company the Customers tab is What's next, so the header does not say it twice (surveyors keep their to-dos). */
+html.has-menu:not(.is-worker) .shell-todo{display:none}
+.set-link{display:flex;align-items:center;min-height:48px;color:var(--text);font-weight:600;text-decoration:none}
+/* The parts of the tab you are in: one switch, scrolling on a phone, never wrapping. */
+.sub-tabs{display:flex;flex-wrap:nowrap;gap:2px;overflow-x:auto;scrollbar-width:none;margin:14px 0 20px;padding:4px;border-radius:14px;background:var(--panel)}
+.sub-tabs::-webkit-scrollbar{display:none}
+.sub-tab{flex:1 0 auto;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border-radius:11px;color:var(--muted);font-size:15px;font-weight:600;text-decoration:none;transition:color .18s ease-out,background-color .18s ease-out}
+.sub-tab:hover{color:var(--text)}
+.sub-tab[aria-current="page"]{background:var(--panel-2);color:var(--text)}
 @keyframes tab-line{from{transform:scaleX(.3);opacity:0}}
 @media (max-width:759px){.section-tabs{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}}
 @media (prefers-reduced-motion:reduce){.section-tab[aria-current="page"]::after{animation:none}}
