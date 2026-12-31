@@ -23,7 +23,9 @@ const repliesRoute = (await import('../lib/routes/admin/replies.js')).default;
 const SITES = ['ati-london', 'dampscan'];
 const owners = async () => scopeFor({ person: false, name: 'Owners' });
 const dot = async (key = 'a', name = 'Charvis') => ({ ...(await owners()), viaAssistant: true, agentKey: key, agentName: name });
-const tap = async (b) => decide(await owners(), SITES, b, { owner: true });
+const FIVE = "insert into checked_replies (site, lead_id, live, to_email, words, their_words, verdict, status, mark, decided_at) select 'ati-london', 1, false, 'k@x.com', 'x', 'five ' || g, 'send', 'practice', 'right', now() from generate_series(1, 5) g";
+const tap = async (b) => { if (b.op === 'live' && b.on) await pool.query(FIVE); return press(b); };
+const press = async (b) => decide(await owners(), SITES, b, { owner: true });
 const q = async (t, p) => (await pool.query(t, p)).rows;
 let n = 0;
 const ask = async (over = {}, who) => (await callTool(who || await dot(), { name: 'check_reply', arguments: { enquiry: 'Kim SE3 7AA', to: ['kim@x.com'], subject: 'Re: Damp', words: 'Hello Kim,\n\nOur Full House Damp Survey is £295 in total.\n\nTom', their_words: 'How much is a full house survey', files: [], message_id: `m${n += 1}`, ...over } }));
@@ -49,6 +51,30 @@ test('practice: nothing live goes, and the owners mark it', async () => {
   assert.equal((await tap({ op: 'mark', id: p.id })).error, 'Say what was wrong.');
   assert.ok((await tap({ op: 'mark', id: p.id, right: true })).ok);
   const s = await replyState(); assert.deepEqual([s.marked, s.right, s.live], [1, 1, false]);
+});
+
+test('practice goes five at a time, and going live needs the last five right', async () => {
+  for (let i = 0; i < 5; i += 1) assert.ok((await ask({ practice: true, their_words: `Email ${i}` })).structuredContent.id);
+  assert.equal((await ask({ practice: true, their_words: 'Email 6' })).structuredContent.verdict, 'enough');
+  const ids = (await q('select id from checked_replies order by id')).map((r) => Number(r.id));
+  await tap({ op: 'mark', id: ids[0], kinds: ['generic'], note: 'Could be anybody' });
+  for (const id of ids.slice(1)) await tap({ op: 'mark', id, right: true });
+  assert.equal((await replyState()).streak, 4);
+  assert.match((await press({ op: 'live', on: true })).error, /last 5/);
+  const one = (await ask({ practice: true, their_words: 'Email 7' })).structuredContent; await tap({ op: 'mark', id: one.id, right: true });
+  assert.ok((await press({ op: 'live', on: true })).ok);
+});
+
+test('a reply rests on their file: read first, the page named, and no price while something must be asked', async () => {
+  await pool.query("update leads set files = '{leads/2026-12-31/old-report.docx}'");
+  const files = [{ name: 'old-report.docx', opened: true, shows: 'Damp in the kitchen' }], p = { practice: true, files };
+  assert.match((await ask({ ...p, their_words: 'a' })).structuredContent.put_right.join(), /Read old-report\.docx first/);
+  const keep = async (findings) => (await callTool(await dot(), { name: 'save_reading', arguments: { enquiry: 'Kim SE3 7AA', reads: [{ name: 'old-report.docx', outcome: 'read' }], findings } })).structuredContent;
+  const damp = (place, page) => ({ kind: 'damp', status: 'found', what: 'High readings', place, page, source: 'report', file: 'old-report.docx' });
+  await keep([damp('kitchen', 7)]);
+  assert.match((await ask({ ...p, their_words: 'b' })).structuredContent.put_right.join(), /which page.*kitchen \(page 7\)/);
+  await keep([damp('kitchen'), damp('hall'), damp('bay')]);
+  assert.match((await ask({ ...p, their_words: 'c' })).structuredContent.put_right.join(), /How many bedrooms/);
 });
 
 test('live: an owner reads the first twenty, each is given out once and kept on the card', async () => {

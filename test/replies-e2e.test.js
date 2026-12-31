@@ -61,7 +61,9 @@ test('mark practice, go live, send one, change one, mark one wrong', { skip: !ch
   await tap('Save'); await box.locator('.cr-end', { hasText: 'All marked' }).waitFor();
   assert.equal((await one('Practice one')).mark, 'right');
   assert.deepEqual((await one('Practice two')).mark_kinds, ['price']);
-  await tap('Go live'); await tap('Yes, go live'); await box.locator('.cr-end', { hasText: '0 of the first 20' }).waitFor();
+  await pool.query("insert into checked_replies (site, lead_id, live, to_email, words, their_words, verdict, status, mark, decided_at) select 'ati-london', 1, false, 'k@x.com', 'x', 'five ' || g, 'send', 'practice', 'right', now() from generate_series(1, 5) g");
+  await p.reload();
+  await tap('Go live'); assert.equal((await pool.query("select 1 from dot_controls where key = 'replies' and value->>'live' = 'true'")).rowCount, 0, 'one tap is never enough'); await tap('Yes, go live'); await box.locator('.cr-end', { hasText: '0 of the first 20' }).waitFor();
 
   await add(true, 'waiting', 'Live one', JSON.stringify([{ kind: 'advice', ok: false, level: 'ask', say: 'It gives a view on the cause' }]));
   await add(true, 'waiting', 'Live two'); await add(true, 'sent', 'Live three');

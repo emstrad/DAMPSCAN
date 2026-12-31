@@ -59,6 +59,13 @@ test('what is unread is listed, and a file opens as words, pictures and a link t
   assert.deepEqual((await data('customer_files', { ref: `lead:${id}` })).files.map((f) => f.name), ['old-survey.pdf', 'wall.jpg'], 'never listed twice');
 });
 
+test('two photos with one name are told apart, so each can be read', async () => {
+  const id = await kim([PHOTO, PHOTO.replace('6667', '6668')]);
+  assert.deepEqual((await data('customer_files', { ref: `lead:${id}` })).files.map((f) => f.name), ['wall.jpg', 'wall (2).jpg']);
+  await data('save_reading', { ref: `lead:${id}`, reads: [{ name: 'wall.jpg', outcome: 'read' }, { name: 'wall (2).jpg', outcome: 'same' }] });
+  assert.equal((await data('customer_files')).waiting.length, 0);
+});
+
 test('a page that does not say it keeps nothing at all', async () => {
   const id = await kim();
   const bad = await data('save_reading', { ref: `lead:${id}`, reads: READ, findings: [wet('utility room'), wet('loft', { quote: 'Damp in the loft' })] });

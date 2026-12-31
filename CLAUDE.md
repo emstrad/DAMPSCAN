@@ -1812,8 +1812,9 @@ checks the mechanical ones.
   says so); a person's correction beats every reading. The rules choose the survey, never the customer's name for it nor the assistant: three places (two when buying) is the
   whole home, then bedrooms; timber only from evidence or a report that asks; each extra with its own reason, a small opening never by itself; an old house alone is not
   period. An unread file waits, too little asks one or two questions, and another address, a listed or shared building or anything urgent is a person's. suggest_survey keeps
-  only what the rules give. No opinion on another surveyor's report, no cause before the visit. Two cards made one keep both lots of files. Every survey price is fixed, as on
-  the site, until changed in content/prices.js (`test/survey-rules.test.js`, `test/customer-file.test.js`).
+  only what the rules give, extras offered as the customer's choice and never in the total, and never writes over a survey picked online. No opinion on another surveyor's report, no cause before the visit. Two cards made one keep both lots of files. Every survey price is fixed, as on
+  the site, until changed in content/prices.js (`test/survey-rules.test.js`, `test/customer-file.test.js`). A reply rests on it (`lib/reply-file.js`): everything read first, no price
+  while something must be asked, and what their report found named with its page. Practice started again that day, five at a time, and Go live needs the last five right.
 - Answering customers (`lib/mcp/reply-tools.js`, `lib/mail-attach.js`, `lib/email-html.js`, the owner, 21 Dec 2026):
   log_email's attachments keeps every photo, PDF or Word file a customer emails on their card (fetched once from
   Dot's short-lived link, https on a public host only, no redirects, known by its first bytes, 25MB and twelve files

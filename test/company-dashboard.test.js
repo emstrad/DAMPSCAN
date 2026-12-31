@@ -135,7 +135,7 @@ for (const [name, width, height] of [['phone', 390, 844], ['desktop', 1366, 900]
     await pop.locator('.cr-kinds input').first().check(); await pop.locator('.cr-wrong textarea').fill('£295'); if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/dash-wrong-${name}.png` });
     await pop.getByRole('button', { name: 'Save' }).click(); await pop.locator('.cr-end', { hasText: '1 of 2 right' }).waitFor();
     assert.deepEqual((await q('select mark, mark_note from checked_replies order by id')).rows, [{ mark: 'right', mark_note: null }, { mark: 'wrong', mark_note: '£295' }]);
-    await pop.getByRole('button', { name: 'Go live' }).click(); await pop.getByRole('button', { name: 'Yes, go live' }).waitFor(); assert.equal((await q("select 1 from dot_controls where key = 'replies' and value->>'live' = 'true'")).rows.length, 0, 'one tap is never enough');
+    assert.match(await pop.locator('.cr-end').textContent(), /0 of the 5 in a row needed to go live/); assert.equal(await pop.getByRole('button', { name: 'Go live' }).count(), 0, 'not until the last five were right');
     assert.ok(await pop.evaluate((e) => e.scrollWidth <= e.clientWidth + 1)); await pop.locator('.cd-pop-x').click(); await page.waitForTimeout(300); assert.match(await page.locator('.cd-replies').textContent(), /nothing to mark/);
     /* The connection drops: the figures stay, and it says when they are from. */
     await page.route(/view=dashboard/, (r) => r.abort());
