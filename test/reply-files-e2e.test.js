@@ -63,5 +63,7 @@ test('the files, the page that matches and the try before are beside the reply',
   await box.locator('summary').click(); assert.match(await box.innerText(), /Open the report/);
   await box.scrollIntoViewIfNeeded(); await shot(p, 'reply-files');
   assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scroll');
+  /* What's next draws the same screen. */
+  await p.goto(base + '/staff/todo.html?area=damp#replies'); await p.locator('#nu-replies .rf').waitFor();
   assert.deepEqual(errors, []);
 });

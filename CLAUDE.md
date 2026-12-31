@@ -1776,7 +1776,7 @@ checks the mechanical ones.
   complaint, a refund, anything legal, a lower price, a cancellation). Practice first (old emails answered again, marked Right or Not
   right, never sent), then live: an owner reads the first 20 (one they changed does not count), then fully checked ones send themselves
   and the rest always wait; a reply marked wrong puts that kind of fact back to asking until an owner lets it go. All on What's next's
-  "Replies to customers" (`public/staff/replies.js`, `/api/admin/replies`, `lib/replies.js`, checked_replies, dot_controls 'replies'):
+  "Replies to customers" (`public/staff/charvis-replies.js`, `/api/admin/replies`, `lib/replies.js`, checked_replies, dot_controls 'replies'):
   Send it, Change it, Don't send, This was wrong, Go live and Stop replies, never through an assistant. The server cannot send email: Dot
   sends exactly what `check_reply` or `replies_to_send` gives back, once, then `reply_sent` files it; one cleared and not confirmed in
   half an hour is shown. There is one mailbox, ATi's (registry `mailbox`), and every brand's replies go from it; somebody new is the
