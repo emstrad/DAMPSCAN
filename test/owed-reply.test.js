@@ -55,3 +55,7 @@ test('the line that opened their card and the email it sums up are one email, an
   assert.ok(owedReply([email, us(1), them(3, { subject: 'Re: Quote', body: undefined })]), 'a later email known by its subject alone is a new one');
   assert.equal(pastLines([email, sum]).length, 1);
 });
+
+test('a text is said once, with its words', () => {
+  assert.deepEqual(pastLines([{ how: 'text', dir: 'out', by: 'Tom', at: at(1) }], [{ sent_at: at(1), body: 'On Monday' }]).map((l) => l.say), ['Text sent: On Monday']);
+});

@@ -53,3 +53,14 @@ test('a reply is queued on the card, read on What\'s next as plain words, approv
   assert.ok(!(await nextUp(s, ['dampscan'], { persist: false })).rows.some((r) => r.draft), 'off Needs you now once approved');
   assert.equal((await callTool(s, { name: 'queue_draft', arguments: { ref: 'Joe TN9', body_html: 'x' } })).isError, true, 'a ref, never words');
 });
+
+test('a payment thank-you set off by a tick answers nobody; a reply typed by one of us does, however many texts went after', async () => {
+  const s = await scopeFor({ person: false, name: 'Owners' });
+  const id = Number((await pool.query(`insert into jobs (site, status, customer_name, customer_postcode, survey_type, survey_price_pence, surveyor, tax_bp, lead_bp, lead_earner, partner_a, partner_b, date_set, job_date, job_time, sched_log)
+    values ('ati-london', 'booked', 'Tess Text', 'SE1 1AA', 'full-house', 29500, 'tom', 2000, 0, 'scott', 'tom', 'ben', true, current_date + 5, '10:00', jsonb_build_array(jsonb_build_object('at', (now() - interval '5 hours')::text, 'by', 'Charvis', 'how', 'email', 'dir', 'in', 'body', 'Can you bring a ladder?'))) returning id`)).rows[0].id);
+  const text = (kind, hours, by) => pool.query(`insert into sms_outbox (site, job_id, kind, dedupe, status, body, created_by, sent_at) values ('ati-london', $1, $2, $3, 'sent', 'Hi', $4, now() - make_interval(hours => $5::int))`, [id, kind, `${kind}${hours}`, by, hours]);
+  const row = async () => (await nextUp(s, ['ati-london'], { persist: false })).rows.find((r) => r.jobId === id);
+  await text('paid', 4, 'Staff'); assert.equal((await row()).next, 'Reply to their email');
+  await text('reply', 4, 'Scott'); for (const h of [3, 2, 1]) await text('morning', h, null);
+  assert.notEqual((await row()).next, 'Reply to their email');
+});
