@@ -65,7 +65,7 @@ beforeEach(async () => {
   owners = await signIn('4417');
   S.forgetStaff();
 });
-after(async () => { S.forgetStaff(); await pool.end(); });
+after(async () => { S.forgetStaff(); /* Nobody turned off here is left for the next file, which would find no surveyor free. */ await pool.query('truncate people restart identity cascade'); await pool.end(); });
 
 const hired = async (name, phone, email) => Number((await pool.query(`insert into recruits (name, phone, email, district, stage) values ($1, $2, $3, 'BH8', 'hired') returning id`, [name, phone, email])).rows[0].id);
 
