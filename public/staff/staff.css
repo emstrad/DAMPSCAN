@@ -625,3 +625,12 @@ dialog{color-scheme:dark}
 .cl-b.is-quiet{color:var(--text);font-weight:600}
 .cl-err{color:var(--warn)}
 .scc-claim,.j-claim{margin:4px 0 8px}
+/* Settings, the assistants connected (settings-assistants.js): one box each, whose it is at the right. */
+.as-list{list-style:none;margin:6px 0 10px;padding:0;display:grid;gap:8px}
+.as-row{display:grid;gap:8px;padding:12px;border:1px solid var(--line-strong);border-radius:12px;background:var(--navy-2)}
+.as-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.as-head b{min-width:0;overflow-wrap:anywhere}
+.as-meta{color:var(--muted);font-size:13px}
+.as-code{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px}.as-code[hidden]{display:none}
+.as-code label{flex:1 1 160px;min-width:0;display:grid;gap:4px;font-size:13px;color:var(--muted)}
+.as-code input{font:inherit;font-size:16px;min-height:44px;width:100%;box-sizing:border-box;padding:0 12px;letter-spacing:.12em;background:var(--navy);color:var(--text);border:1px solid var(--line-strong);border-radius:10px;color-scheme:dark}
+.as-error{flex:1 1 100%;margin:0;font-size:14px;color:var(--warn)}.as-error:empty{display:none}

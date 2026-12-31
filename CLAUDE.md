@@ -1586,7 +1586,7 @@ checks the mechanical ones.
   Insights, Vercel for keys, the mirror's Actions), what is done folded below,
   the card gone once all is done; set or not, never a value. Then one folded
   line each: Card payments, Company details, Bank details and VAT, Rates and
-  price book, People, ChatGPT and Claude.
+  price book, People, ChatGPT and Claude (the assistants connected and whose each is).
 - Company details (Settings, owners only, `lib/company-details.js`): Damp
   Surveying Limited's company number, registered office, directors, HMRC
   references, Government Gateway user ID, filing dates, bank and insurance,
@@ -1623,10 +1623,23 @@ checks the mechanical ones.
   every week"; a deeper review on Mondays), does outreach from each brand's own mailbox through its own ChatGPT
   email connectors (no sending from this server), and runs the surveyor side: recruiting, vetting, sending the
   standard partner agreement and quality. Money, buying firms, contracts and legal matters stay with the owners.
-  Two assistants on one login are two (`scopeFromToken` adds the ChatGPT client: agentKey, and agentName from
-  `name_me`), so the brain marks what each has read and the board says who acted.
+  Two assistants on one login are two (`scopeFromToken` adds that sign in: agentKey, agentName from `name_me`, and
+  agentOwner, below), so the brain marks what each has read and the board says who acted.
+- Whose Dot is whose (the owner, 31 Dec 2026: "A name is never proof"; `lib/assistant-signins.js`, mcp_signins,
+  `lib/routes/admin/assistants.js`, `public/staff/settings-assistants.js`): both Dots stay on the shared Owners code, and the
+  owner is tied to each sign in, never to ChatGPT's registration (mcp_clients), which two may share. The Dot shows a one-time
+  code in its chat (`connection_code`: ten minutes, once, five tries, only its hash kept); its owner, signed in as themselves
+  (Scott on the Owners code, Tom on his own staff code), taps "This is mine" beside it on Settings, ChatGPT and Claude, and types
+  it. Whose it becomes is read from that sign in, never from what was sent, so neither can say yes for the other; "Remove" ends
+  one at once (its owner, or the Owners code for any). Neither is ever possible through an assistant, look and do included.
+  A renewal keeps the name and owner; connecting again, a passcode reset or a login turned off needs a new yes. `name_me` is a
+  label only and refuses a person's own name. With no owner an assistant cannot claim for a person (`sideOf` in
+  lib/claims.js; the refusal says how to fix it) and does everything else as before. History keeps the Dot and its owner
+  (audit.actor_name, actor_owner). One on somebody's own staff code is theirs with nothing to approve. Connections from before
+  were each given a sign in with no owner (adopt_mcp_signins in schema.sql) (`test/assistant-owners.test.js`,
+  `test/assistant-owners-e2e.test.js`).
 - Two Dots in sync (the owners, 29 Dec 2026: "it should not be one over another"): Charvis (Scott's Dot) and Jarvis
-  (Tom's; `dotOwner` in lib/owner-names.js) are equals on the same cards, brain and board. Who has each customer (`lib/claims.js`, one row per customer in claims,
+  (Tom's; whose is whose is above) are equals on the same cards, brain and board. Who has each customer (`lib/claims.js`, one row per customer in claims,
   kept under their enquiry so it follows them once booked): the first to claim gets it, however close together, and
   everyone else is told who. A person's lasts 24 hours, a Dot's two; taken over only by a person (asked first) or by a Dot
   on its person's word. "I've got this" (`public/staff/claims.js`) sits on What's next, each to-do, today's enquiries,

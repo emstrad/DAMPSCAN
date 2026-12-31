@@ -34,7 +34,8 @@ beforeEach(async () => {
   await pool.query("insert into grants (person_id, business_slug, level) values ($1, 'dampscan', 'manage'), ($1, 'ati-london', 'manage')", [id]);
   scott = await scopeFor({ person: false, name: 'Owners' });
   tom = await scopeFor({ person: true, sub: id });
-  scottDot = { ...scott, viaAssistant: true, agentKey: 's1', agentName: 'Charvis' };
+  /* On the owners' shared code, and said to be Scott's on Settings (test/assistant-owners.test.js has the whole of that). */
+  scottDot = { ...scott, viaAssistant: true, agentKey: 's1', agentName: 'Charvis', agentShared: true, agentSide: 'owners', agentOwner: 'Scott' };
   jarvis = { ...tom, viaAssistant: true, agentKey: 't1', agentName: 'Jarvis' };
 });
 after(async () => { await pool.query(RESET); await pool.end(); });
@@ -86,9 +87,13 @@ test('a Dot claims in its own name, its person takes it straight over, and it ru
   assert.equal((await post(scott, { op: 'claim', kind: 'lead', id })).status, 200, 'run out, so free');
   const unnamed = await dot({ ...tom, viaAssistant: true, agentKey: 'n1', agentName: null }, 'claim', { ref: `lead:${id}` });
   assert.match(text(unnamed), /name_me/);
-  /* On the owners' shared login Charvis is Scott's; Jarvis there is nobody's, so never claims in Scott's name. */
-  const lost = await dot({ ...scott, viaAssistant: true, agentKey: 'j2', agentName: 'Jarvis' }, 'claim', { ref: `lead:${id}`, for_person: true, take_over: true });
-  assert.match(text(lost), /their own sign in/);
+  /* On the owners' shared login a name proves nothing: one nobody has approved never claims for a person, whatever it is called. */
+  const todos = async () => (await pool.query('select count(*)::int as n from todos')).rows[0].n, had = await todos();
+  for (const agentName of ['Jarvis', 'Charvis', "Scott's Dot"]) {
+    const lost = await dot({ ...scott, viaAssistant: true, agentKey: 'j2', agentName, agentShared: true }, 'claim', { ref: `lead:${id}`, for_person: true, take_over: true });
+    assert.match(text(lost), /has no owner yet.*connection_code.*This is mine/);
+  }
+  assert.equal(await todos(), had, 'not a failure to chase');
 });
 
 test('the claim follows the customer once booked or folded into a second form, and shows on every list', async () => {
