@@ -1,8 +1,8 @@
 /* The ATi and DampScan customer card in journey order (the owner's calmer
    screens, 16 Nov 2026): one row of Call, Text, Directions and Email, the one
    next step, anything they asked or that is due, then the job as it happens,
-   each part one line to open with what it holds said beneath: Visit, Money,
-   Report, Messages and history, Details; Not going ahead at the very bottom.
+   each part one line to open with what it holds said beneath: Everything so
+   far, What we know, Visit, Money, Report, Messages, Details; Not going ahead at the very bottom.
    Every part is the same one the card had before (calendar-pop.js and its
    pop-*.js files), only placed and summed up. */
 (function (global) {
@@ -80,8 +80,12 @@
     var live = j.status === 'booked' || !j.dateSet;
     /* Every part below is its own card, so what a fold holds sits inside it (the owner, 18 Nov 2026). */
     k.body.classList.add('j-cards');
+    /* The same card from first email to report (card-parts.js): where they are, then the one thing to do. */
+    k.body.appendChild(global.DSCARD.steps(j.stage));
     /* Who has them, or take them, before anyone rings (claims.js). */
     if (boss) { var cl = U.node('div', 'j-claim'); k.body.appendChild(cl); need('DSCLAIM', '/staff/claims.js', function () { cl.appendChild(global.DSCLAIM.control({ kind: 'job', id: j.id, site: j.site, name: j.customerName }, j.claim, null)); }); }
+    /* Somebody waiting for our answer comes before the survey's own next step (lib/owed-reply.js). */
+    var owed = U.node('div', 'cp-slot'); k.body.appendChild(owed);
     quick(j, k);
     /* Getting in, with the agent: keys, who meets us, who lets us in (lib/access-info.js). */
     var gi = U.node('div'); k.body.appendChild(gi);
@@ -98,6 +102,15 @@
     if (j.phone && boss && j.pageMessage) k.part('DSPOPREPLY', '/staff/pop-reply.js', function (sec) { global.DSPOPREPLY.render(j, sec, k.changed); });
     k.outstanding(j);
     k.todos(j);
+
+    /* Everything so far, a reply by text at its top, then what they sent and what it shows (a surveyor reads it before going). */
+    var top = j.phone && boss && !j.pageMessage ? function (box, row) {
+      need('DSPOPREPLY', '/staff/pop-reply.js', function () {
+        global.DSPOPREPLY.render(j, function (t) { var d = U.node('details', 'sheet-fold'); d.appendChild(U.node('summary', null, t)); box.insertBefore(d, row); return d; }, k.changed);
+      });
+    } : null;
+    if (boss && global.DSPOPHIST) global.DSPOPHIST.render(j, { into: k.body, top: top, slot: owed, changed: k.changed });
+    global.DSCARD.known(k.body, j.known, { kind: 'job', id: j.id }, boss ? k.changed : null);
 
     /* Visit: when, where, who, what to check, the note for the surveyor, On my way and the date. */
     var when = j.postponed ? 'Postponed' : !j.dateSet ? 'Not booked in yet' : DAY(j.date) + (j.time ? ' ' + j.time : ', time to confirm');
@@ -137,14 +150,8 @@
     var begun = j.status !== 'booked' || (j.report && j.report.file) || (j.dateSet && j.date <= today);
     if (j.report && (boss || begun)) k.part('DSPOPREPORT', '/staff/pop-report.js', function (sec) { global.DSPOPREPORT.render(j, sec, k.tick, k.changed); });
 
-    /* History: reply by text at its top, then everything so far. Words to send by hand stay their own line. */
+    /* Words to send by hand stay their own line. */
     if (boss) k.dampMessages(j, k.section(j.textsOn ? 'Message by hand' : 'Messages to send', 'closed'));
-    var top = j.phone && boss && !j.pageMessage ? function (box, row) {
-      need('DSPOPREPLY', '/staff/pop-reply.js', function () {
-        global.DSPOPREPLY.render(j, function (t) { var d = U.node('details', 'sheet-fold'); d.appendChild(U.node('summary', null, t)); box.insertBefore(d, row); return d; }, k.changed);
-      });
-    } : null;
-    if (global.DSPOPHIST) global.DSPOPHIST.render(j, k.section, null, { top: top });
 
     /* Details: what they wrote, their photos and files. */
     var all = (j.files || []).concat((j.photos || []).map(function () { return { image: true }; }));
@@ -163,5 +170,6 @@
     if (j.status === 'booked' && boss) k.part('DSPOPCLOSE', '/staff/pop-close.js', function (sec) { global.DSPOPCLOSE.render(j, sec, k.changed); });
   }
 
-  global.DSPOPJ = { draw: draw };
+  /* The shared parts load with it, wherever the survey's card opens. */
+  global.DSPOPJ = { draw: function (j, k) { need('DSCARD', '/staff/card-parts.js', function () { draw(j, k); }); } };
 })(window);

@@ -384,7 +384,12 @@ checks the mechanical ones.
   contacts at the top, not in Money (the owner, 18 Nov 2026), with Getting in beneath
   it. Blue only for the one next step (the maps, Move and the like are soft); no
   button a surveyor's login cannot use (Edit details, Move, Unbook, the to-do's
-  Owners choice).
+  Owners choice). One card from the first email to the report (the owner, 31 Dec 2026: "client card better"): the enquiry's and
+  the survey's are drawn from the same parts (`public/staff/card-parts.js`, `card-parts.css`, `lib/card-view.js`) in the same order:
+  who they are, where they are up to, what they are waiting for from us, the one next step, to-dos, Everything so far (the latest
+  line, the rest folded), then What we know: what their files and photos showed, each with its file and page, the bedrooms and the
+  survey our rules give (`lib/known.js`). A person says a fact is not right or sets the bedrooms there, and that beats every reading,
+  later ones too (customer_facts.gone_by_person); surveyors read it and change nothing (`test/one-card-e2e.test.js`).
 - The phone's back (iPhone swipe, Android button) closes the pop-up on top,
   never leaves the page while one is open (`public/staff/ui.js`, every staff
   page; the owner's review, 18 Nov 2026).
@@ -503,6 +508,14 @@ checks the mechanical ones.
   showed the flow): every payment of the last 30 days by day, newest first (card,
   Tide, bank feed, added by hand, refunds as money out, and a tick with no money
   recorded behind it), each pound once, each row opening the customer card.
+  Only what needs doing (the owner, 31 Dec 2026: "really clean, really simple, only what actually needs to be done"): a person is
+  one line however many cards they have (same email, or same phone and first name, in one business, `lib/next-up-lines.js`; two
+  people on one number both keep their line), the latest thing, and what came before folded under it as "Before this" with their other cards, Call and Email,
+  who has them, to-dos and draft. Five lines, then "And N more"; Today's enquiries and Replies to customers sit beneath. Somebody who
+  emailed, wrote on their page or rang and got nobody is owed a reply (`lib/owed-reply.js`), worked out from the card and never ticked:
+  an email, text or call back settles it, or "Already answered" (a note of who said so); a thank-you or an automatic text never counts
+  either way. A checked reply waiting reads "Reply is ready". A to-do the facts overtook pulls nobody forward, and a deposit or balance
+  waits longer while the texts chase it. `test/owed-reply.test.js`.
 - Code for anything with a right answer, AI only for judgement (the owner, 19 Nov
   2026). The hourly card check (`lib/stripe-check.js`, in report-due) puts every
   Stripe payment of the week beside its survey to the penny, read only: not
@@ -1430,7 +1443,8 @@ checks the mechanical ones.
   follow-up come due counts only for its first two days, older ones folded beneath
   as "Older, still to chase", and an open enquiry with nothing for 14 days goes to
   Gone cold by itself with a history line (`lib/auto-cold.js`, hourly; never one
-  held, with an agent arranging access, booked, or with a follow-up to come); the
+  held, with an agent arranging access, booked, owed a reply, or with a follow-up to come; one it put there still waiting for us is
+  brought back once, never one a person moved); the
   job pop-up opens with its one next step (book, confirm the time, deposit,
   report, balance) and folds Notes, Enquiry, Photos, Messages, a changed date
   and History; the customer card leads with "Nobody in touch yet".

@@ -60,9 +60,10 @@ test('a customer waiting: their card opens on top, back returns to the list, and
   assert.match(await top(), /Blerim/); await shot('enquiry'); await here();
   await p.goBack(); await p.waitForFunction(() => !document.querySelector('.scc').open); assert.match(await top(), /Blerim.*\n[\s\S]*Cecily|Cecily[\s\S]*Blerim/, 'back to the list'); await here();
   await p.locator('#cd-pop .cd-person-l', { hasText: 'Blerim' }).click(); await p.waitForSelector('.scc[open]');
-  await p.locator('.scc .sched-bookit').click(); await p.waitForSelector('#sched-book[open]'); await shot('book');
+  const book = async () => { await p.locator('.scc summary', { hasText: 'Book it in' }).click(); await p.locator('.scc .cp-book').click(); await p.waitForSelector('#sched-book[open]'); };
+  await book(); await shot('book');
   await p.click('#b-cancel'); await p.waitForSelector('.scc[open]'); assert.match(await top(), /Blerim/, 'Cancel goes back to their card');
-  await p.locator('.scc .sched-bookit').click(); await p.waitForSelector('#sched-book[open]');
+  await book();
   const d = new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10);
   await p.fill('#b-date', d); await p.fill('#b-time', '11:00'); await p.selectOption('#b-who', 'tom'); await p.selectOption('#b-type', 'full-house'); await p.click('#b-go');
   await p.waitForTimeout(1200); if (await p.locator('#sched-book[open]').count()) { await p.click('#b-go'); }

@@ -76,6 +76,7 @@ test('Scott takes Kim from today\'s enquiries; Tom sees who has her everywhere, 
   const row = '#nu-list .nu-item:has-text("Kim Lee")';
   await t.waitForSelector(`${row}:has-text("Scott has this")`);
   await shot(t, 'claims-next');
+  await t.click(`${row} .nu-under > summary`);
   t.once('dialog', (d) => d.dismiss());
   await t.click(`${row} .cl-b`); await t.waitForTimeout(200);
   assert.equal(await has('Kim Lee'), 'Scott', 'No keeps it with Scott');
