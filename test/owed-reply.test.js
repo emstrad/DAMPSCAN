@@ -40,4 +40,10 @@ test('one line for each person: the most urgent, their others beneath; never acr
   assert.deepEqual(out.map((x) => x.key), ['a', 'd', 'e', 'f']);
   assert.deepEqual(out[0].also.map((x) => x.key), ['b', 'c']);
   assert.equal(out[0].owedElsewhere, 100);
+  const two = oneLineEach([r('a', { name: 'Ann', phone: '07700900111' }), r('b', { name: 'Blerim', phone: '07700900111' })]);
+  assert.equal(two.length, 2, 'two people on one number both need answering');
+});
+
+test('our own filing on their card is not an answer', () => {
+  assert.ok(owedReply([them(0), { at: at(1), how: 'note', by: 'Charvis', note: 'Filed 2 things they sent' }]));
 });
