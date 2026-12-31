@@ -82,22 +82,6 @@
       <ol class="free-days" id="free-days"></ol>
     </section>
   </dialog>
-  <dialog class="sched-dialog" id="book">
-    <form method="dialog" id="book-form">
-      <h2 id="book-title">Book</h2>
-      <label id="b-for-row" hidden>For <select id="b-for"></select></label>
-      <label>Day <input type="date" id="b-date" required /></label>
-      <div class="sched-row"><button class="btn btn--ghost btn--sm" type="button" id="b-today">Today</button><button class="btn btn--ghost btn--sm" type="button" id="b-tomorrow">Tomorrow</button></div>
-      <label>Time <input type="time" id="b-time" step="900" required /></label>
-      <label>Who is going <select id="b-who" required><option value="">Pick who is going</option><option value="tom">Tom</option><option value="ben">Ben</option><option value="ronnie">Ronnie</option><option value="scott">Scott</option></select></label>
-      <label>Survey <select id="b-type"><option value="">Pick the survey</option></select></label>
-      <div id="b-extras-wrap" hidden><fieldset class="b-extras" id="b-extras"><legend>Extras</legend></fieldset>
-      <label>Total £ <input type="number" id="b-price" inputmode="decimal" min="0" step="1" /></label></div>
-      <p class="panel-note" id="b-note" role="status"></p>
-      <a class="btn btn--ghost btn--sm" id="b-hours" hidden href="/staff/hours.html?area=damp">Set their hours</a>
-      <div class="b-acts"><button class="btn btn--primary" type="submit" id="b-go">Book it</button><button class="btn btn--ghost" type="button" id="b-pencil">Pencil in (48h)</button><button class="btn btn--ghost" value="cancel" type="button" id="b-cancel">Cancel</button></div>
-    </form>
-  </dialog>
   <dialog class="sched-dialog" id="newc">
     <form method="dialog" id="newc-form">
       <h2>New customer</h2>
@@ -115,6 +99,6 @@
 </main>
 <script src="/staff/ui.js"></script><script src="/staff/area.js"></script>
 <script src="/staff/messages.js"></script><script src="/staff/calendar-actions.js"></script><script src="/staff/calendar-pop-parts.js"></script><script src="/staff/claims.js"></script><script src="/staff/job-todos.js"></script><script src="/staff/calendar-pop.js"></script><script src="/staff/pop-history.js"></script>
-<script src="/staff/dispatch.js"></script><script src="/staff/after-visit.js"></script><script src="/staff/sched-detail.js"></script><script src="/staff/sched-next.js"></script><script src="/staff/sched-card.js"></script><script src="/staff/sched-search.js"></script><script src="/staff/sched-new.js"></script><script src="/staff/sched-extras.js"></script><script src="/staff/sched-urgent.js"></script><script src="/staff/schedule.js"></script><script src="/staff/sched-views.js"></script>
+<script src="/staff/dispatch.js"></script><script src="/staff/after-visit.js"></script><script src="/staff/sched-detail.js"></script><script src="/staff/sched-next.js"></script><script src="/staff/sched-card.js"></script><script src="/staff/sched-search.js"></script><script src="/staff/sched-book.js"></script><script src="/staff/sched-new.js"></script><script src="/staff/sched-extras.js"></script><script src="/staff/sched-urgent.js"></script><script src="/staff/schedule.js"></script><script src="/staff/sched-views.js"></script>
 </body>
 </html>

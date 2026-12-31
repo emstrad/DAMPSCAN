@@ -142,7 +142,8 @@
   }
 
   /* The card that pops open: owed now, Record a payment, then the statement with its running balance. */
-  async function openCard(who) {
+  /* preset: { how, day } fills the form for one job, such as last month's salary. */
+  async function openCard(who, preset) {
     var dlg = el('pay-dlg') || (function () { var d = node('dialog', 'sheet'); d.id = 'pay-dlg'; document.body.appendChild(d); d.addEventListener('click', function (e) { if (e.target === d) d.close(); }); return d; })();
     dlg.textContent = '';
     var s;
@@ -155,7 +156,7 @@
     /* The book being looked at leads; the other is under the line, never mixed into its balance. */
     var owed = state.book === 'old' ? s.old.owed : s.owed;
     var hero = node('div', 'pay-hero'); hero.appendChild(node('small', null, (owed < 0 ? 'Paid ahead by' : who === 'tax' ? 'To set aside' : 'Owed now') + ', ' + BOOK[state.book])); hero.appendChild(node('b', null, money(Math.abs(owed)))); body.appendChild(hero);
-    body.appendChild(payForm(who, owed, function () { dlg.close(); load().then(function () { openCard(who); }); }));
+    body.appendChild(payForm(who, owed, function () { dlg.close(); if (preset) { load(); return; } load().then(function () { openCard(who); }); }, preset));
     if (s.coming && s.coming.length) {
       body.appendChild(node('h3', 'pay-h', 'Coming once paid in full'));
       s.coming.forEach(function (c) { var r = node('div', 'pay-line is-coming'); var lft = node('div'); lft.appendChild(node('span', 'pay-line-what', c.what)); r.appendChild(lft); var amt = node('div', 'pay-line-amt'); amt.appendChild(node('b', null, money(c.pence))); r.appendChild(amt); r.addEventListener('click', function () { if (global.DSPOP) global.DSPOP.open(c.jobId, { onChange: load }); }); body.appendChild(r); });
@@ -191,12 +192,13 @@
     }
   }
 
-  function payForm(who, owed, done) {
+  function payForm(who, owed, done, preset) {
     var f = node('form', 'pay-form');
     var amt = document.createElement('input'); amt.type = 'number'; amt.step = '0.01'; amt.min = '0.01'; amt.inputMode = 'decimal'; amt.value = owed > 0 ? (owed / 100).toFixed(2) : ''; amt.setAttribute('aria-label', 'Amount in pounds');
     var on = document.createElement('input'); on.type = 'date'; on.value = today; on.setAttribute('aria-label', 'Paid on');
     var how = document.createElement('select'); how.setAttribute('aria-label', 'How');
     (who === 'tax' ? ['Moved to tax savings', 'Paid to HMRC'] : ['Bank transfer', 'Salary', 'Dividend', 'Cash', 'Other']).forEach(function (h) { var o = document.createElement('option'); o.textContent = h; how.appendChild(o); });
+    if (preset) { how.value = preset.how; if (preset.day) on.value = preset.day; amt.value = ''; amt.placeholder = '\u00a3'; }
     var note = document.createElement('input'); note.type = 'text'; note.placeholder = 'Note (optional)'; note.setAttribute('aria-label', 'Note');
     var go = node('button', 'btn btn--primary', (who === 'tax' ? 'Record it' : 'Record a payment') + (state.book === 'old' ? ' from Revolut' : '')); go.type = 'submit';
     var msg = node('p', 'panel-note');

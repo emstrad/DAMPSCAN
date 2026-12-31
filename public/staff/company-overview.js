@@ -10,6 +10,8 @@
   var money = function (p) { var n = Number(p) || 0; return (n < 0 ? '\u2212' : '') + '\u00a3' + Math.round(Math.abs(n) / 100).toLocaleString('en-GB'); };
   var mon = function (ym) { return new Date(ym + '-15T12:00:00Z').toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' }); };
   var day = function (d) { return new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); };
+  /* The page behind each tile, by its own name. */
+  var WHERE = { customers: 'What\u2019s next', emails: 'What\u2019s next', diary: 'Scheduling', pay: 'Pay', paperwork: 'Accountant', week: 'Week', team: 'Recruits and team', websites: 'SEO', runs: 'the run sheet' };
   /* One plain line drawing per card. */
   var ICON = {
     customers: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14.6c2.1.8 3.5 2.7 3.5 5.4', emails: 'M3 6h18v12H3zM3.5 6.5 12 13l8.5-6.5',
@@ -39,14 +41,19 @@
   }
   /* What needs to happen, as its own tap. */
   function step(t) {
-    var a = t.open ? node('button', 'cd-step' + (t.bad ? ' is-bad' : '')) : link('cd-step' + (t.bad ? ' is-bad' : ''), t);
-    if (t.open) { a.type = 'button'; a.addEventListener('click', function () { pop(cards[t.open], a); }); }
+    if (t.listed) { var h = node('div', 'cd-listed' + (t.bad ? ' is-bad' : '')), hl = node('span', null, t.text); if (t.sub) hl.appendChild(node('small', null, t.sub)); h.appendChild(hl); if (t.figure) h.appendChild(node('b', null, t.figure)); return h; }
+    /* A job opens the exact box, over the dashboard: a payment or salary, the ads spend, the replies. */
+    var run = t.open ? function () { pop(cards[t.open], a); } : t.do ? function () { global.DSDO[t.do](t); } : t.who && global.DSCOPAY ? function () { global.DSCOPAY.open(t.who, t.how ? { how: t.how, day: t.day } : null); } : null;
+    var a = run ? node('button', 'cd-step' + (t.bad ? ' is-bad' : '')) : link('cd-step' + (t.bad ? ' is-bad' : ''), t);
+    if (run) { a.type = 'button'; a.addEventListener('click', run); }
     var l = node('span', null, t.text); if (t.sub) l.appendChild(node('small', null, t.sub)); a.appendChild(l); if (t.figure) a.appendChild(node('b', null, t.figure)); a.appendChild(node('span', 'c-chev', '\u203a'));
     return a;
   }
   /* Someone waiting: tap them for their card, tap Call to ring them there and then. */
   function person(p) {
-    var w = node('div', 'cd-person'), a = node('a', 'cd-person-l'); a.href = p.href;
+    var w = node('div', 'cd-person'), a = p.open ? node('button', 'cd-person-l') : node('a', 'cd-person-l');
+    /* A name opens that person, over the dashboard. */
+    if (p.open) { a.type = 'button'; a.addEventListener('click', function () { if (p.open.kind === 'job') global.DSPOP.open(p.open.id, { onChange: load }); else { a.setAttribute('aria-busy', 'true'); global.DSLEADPOP.open(p.open.id, { onChange: load }).then(function () { a.removeAttribute('aria-busy'); }); } }); } else a.href = p.href;
     var top = node('b', null, p.who); if (p.claim) top.appendChild(node('span', 'c-tag is-info', p.claim + ' has this')); if (p.flag) top.appendChild(node('span', 'c-tag is-warn', p.flag)); a.appendChild(top); if (p.what) a.appendChild(node('small', null, p.what)); w.appendChild(a);
     if (p.phone && !p.claim) { var t = node('a', 'cd-call', 'Call'); t.href = 'tel:' + String(p.phone).replace(/[^\d+]/g, ''); t.setAttribute('aria-label', 'Call ' + p.who); w.appendChild(t); }
     else a.appendChild(node('span', 'c-chev', '\u203a'));
@@ -105,10 +112,11 @@
     if (c.key === 'replies') { global.DSCHARVIS.fill(dlg, load); return; }
     if (c.key === 'decide') { global.DSDECIDE.fill(dlg, c.list, load); dlg.scrollTop = at; return; }
     dlg.appendChild(picture(c)); if (c.note && c.key !== 'diary') dlg.appendChild(node('p', 'cd-note', c.note));
-    if (c.todo.length) { var st = node('div', 'cd-steps'); c.todo.forEach(function (t) { st.appendChild(step(t)); }); dlg.appendChild(st); }
+    if (c.todo.length) { var st = node('div', 'cd-steps'); c.todo.slice().sort(function (a, b) { return Number(Boolean(a.listed)) - Number(Boolean(b.listed)); }).forEach(function (t) { st.appendChild(step(t)); }); dlg.appendChild(st); }
     var who = c.people || [];
     if (who.length) { var pl = node('div', 'cd-steps'); who.forEach(function (p) { pl.appendChild(person(p)); }); dlg.appendChild(pl); }
-    var foot = link('cd-pop-go', { href: c.href }); foot.textContent = Number(c.figure) > who.length && who.length ? 'See all ' + c.figure : 'Open ' + c.title; dlg.appendChild(foot);
+    var foot = link('cd-pop-go', { href: c.href }); foot.textContent = 'Open ' + (WHERE[c.key] || c.title);
+    if (who.some(function (p) { return p.open && p.open.kind === 'lead'; })) global.DSLEADPOP.warm(); dlg.appendChild(foot);
     dlg.scrollTop = at;
   }
   function pop(c, from) {
@@ -229,6 +237,8 @@
   /* Fresh each minute while it is looked at, and the moment you come back to it; never while a finger is on it. */
   function fresh() { var box = document.getElementById('tab-overview'); if (shown && box && !box.hidden && !document.hidden && !document.querySelector('#tab-overview :active, #cd-pop :active') && !(dlg && dlg.open && dlg.dataset.typed)) load(); }
   setInterval(fresh, 60000);
+  /* Something done in a pop-up of its own shows on the tiles as it closes. */
+  document.addEventListener('close', function (e) { if (e.target !== dlg && e.target.nodeName === 'DIALOG') setTimeout(fresh, 60); }, true);
   document.addEventListener('visibilitychange', fresh);
   global.addEventListener('online', fresh);
 })(window);

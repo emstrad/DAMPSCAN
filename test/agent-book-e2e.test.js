@@ -187,7 +187,12 @@ test('a pre-purchase survey: optional while booking, the buyer\'s yes asked for,
   await sizeAndTime(p); await p.click('.ag-sheet .pt-btn');
   const card = p.locator('.ag-card', { hasText: '9 Askew Road' });
   await card.locator('text=With our surveyor').waitFor();
-  await card.locator('text=Add to the pre-purchase survey').click();
+  /* A slow refresh landing after they open the box never closes it on them (CI caught it, 31 Dec 2026). */
+  await p.waitForTimeout(600);
+  await p.route(/doc=agent|agent/, async (r) => { if (r.request().resourceType() === 'fetch' && r.request().method() === 'GET') await new Promise((ok) => setTimeout(ok, 500)); await r.continue(); });
+  await p.evaluate(() => { window.AGENT.reload(); });
+  await card.locator('text=Add to the pre-purchase survey').click(); await p.waitForTimeout(900);
+  assert.ok(await card.locator('button:has-text("Send it")').isVisible(), 'still open'); await p.unrouteAll({ behavior: 'wait' });
   await card.locator('button:has-text("Send it")').click(); assert.match(await card.innerText(), /Choose the survey first/);
   await card.locator('input[type=file]').setInputFiles(pdf('level-3.pdf')); await card.locator('button:has-text("Send it")').click(); assert.match(await card.innerText(), /Tick to say the buyer/);
   await card.locator('.ag-tick input').check(); if (process.env.SHOT) await card.screenshot({ path: `${process.env.SHOT}/survey-card.png` });

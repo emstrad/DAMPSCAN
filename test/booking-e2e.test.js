@@ -69,7 +69,7 @@ test('a caller: added, a time tapped and cancelled back to their card, then book
   await p.click('#newc-form button[type=submit]');
   await p.waitForFunction(() => /Jo Kent/.test([...document.querySelectorAll('dialog[open]')].map((d) => d.innerText).join('')));
   assert.match(await top(p), /DampScan/, 'the brand from the postcode');
-  await p.click('dialog[open] .scc-time >> nth=0'); await p.waitForSelector('#book[open]');
+  await p.click('dialog[open] .scc-time >> nth=0'); await p.waitForSelector('#sched-book[open]');
   await p.click('#b-cancel'); await p.waitForTimeout(300);
   assert.match(await top(p), /Jo Kent/, 'Cancel goes back to their card');
   await p.click('dialog[open] .scc-time >> nth=0'); await p.selectOption('#b-type', 'full-house'); await p.click('#b-go');

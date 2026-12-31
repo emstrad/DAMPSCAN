@@ -202,10 +202,14 @@
     var foot = h('p', 'ag-foot'); foot.appendChild(document.createTextNode('Questions? ')); var tel = t('a', null, 'Call ' + d.brand.phoneLabel); tel.href = 'tel:' + d.brand.phone; foot.appendChild(tel); main.appendChild(foot);
   }
 
+  /* A box opened while the fresh page was on its way stays open: the page keeps what they are doing, and is
+     fresh again once they send it or come back to the tab. */
   function load(again) {
+    var was = main.querySelector('.ag-note, .ag-share');
     return fetch(api + (again === true ? '&again=1' : ''), { cache: 'no-store' }).then(function (r) { return r.json().then(function (j) { return { status: r.status, j: j }; }); })
       .then(function (x) {
         if (!x.j.ok) { main.textContent = ''; main.appendChild(t('h1', 'pt-title', 'This link has expired')); main.appendChild(t('p', null, 'Ask us for a new one.')); return; }
+        var now = main.querySelector('.ag-note, .ag-share'); if (now && now !== was) return;
         draw(x.j.page);
       }, function () { P.toast('No connection. Try again.'); });
   }
