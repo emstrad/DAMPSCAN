@@ -1,9 +1,8 @@
 /* What's next (the owner, 19 Nov 2026): the To-do page as "what's going on".
    Every open customer once, one next step each, in whose-move order: Your move
    (Needs you now first), Waiting on them, Waiting on agent, Booked, with Gone
-   cold folded at the end. Each row says the step, why and since when, the last
-   contact, the money owed and the to-dos set about them, which tick off and
-   add right there. Tapping a row opens their customer card. The same picture
+   cold folded at the end. Each row says the step, why and since when; what came
+   before, their other cards and their to-dos open beneath it. Tapping a row opens their customer card. The same picture
    the server keeps for ChatGPT and Claude (lib/next-up.js, customer_state). */
 (function (global) {
   'use strict';
@@ -11,7 +10,8 @@
   var el = function (id) { return document.getElementById(id); };
   var NAME = global.DSSURVEY.map('short', { roofing: 'Verge', ac: 'CoolRight' });
   var LANES = { us: ['now', 'us'], them: ['them'], agent: ['agent'], booked: ['booked'] };
-  var state = { lane: 'us', data: null, q: '' };
+  var state = { lane: 'us', data: null, q: '', all: false, open: {} };
+  var TOP = 5;
   var pounds = function (p) { return '£' + (p / 100).toFixed(p % 100 ? 2 : 0); };
   var squash = function (s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''); };
 
@@ -25,13 +25,6 @@
     var d = Math.floor(h / 24);
     return d + (d === 1 ? ' day' : ' days');
   }
-  var HOW = { call: 'Called', email: 'Emailed', text: 'Texted' };
-  function contactLine(c) {
-    if (!c) return 'Nobody in touch yet';
-    var who = c.dir === 'in' ? 'They ' + (c.how === 'email' ? 'emailed' : c.how === 'text' ? 'texted' : 'called') : (HOW[c.how] || 'In touch') + (c.by ? ' by ' + c.by : '');
-    return who + ', ' + ago(c.at) + ' ago';
-  }
-
   function open(r) {
     if (r.jobId && global.DSPOP) { global.DSPOP.open(r.jobId, { onChange: load }); return; }
     if (r.href) { location.href = r.href; return; }
@@ -39,32 +32,24 @@
     if (r.leadId) global.DSLEADPOP.open(r.leadId, { site: r.site, onChange: load });
   }
 
+  /* One line each: who, the one next step, why and how long. Everything else about them opens beneath (the owner,
+     31 Dec 2026: "anything previous, folded under that latest"). The name opens their card. */
   function row(r) {
     var li = U.node('li', 'nu-item' + (r.lane === 'now' ? ' is-now' : ''));
     var b = U.node('button', 'c-row nu-row'); b.type = 'button';
     var l = U.node('span', 'c-l');
     l.appendChild(U.node('b', null, (r.name || 'No name') + (r.postcode ? ', ' + r.postcode : '')));
     l.appendChild(U.node('span', 'nu-next', r.next));
-    l.appendChild(U.node('small', null, [r.why, r.since ? ago(r.since) : null].filter(Boolean).join(' · ')));
-    l.appendChild(U.node('small', 'nu-contact', contactLine(r.lastContact)));
+    l.appendChild(U.node('small', null, r.owed ? r.why : [r.why, r.since ? ago(r.since) : null].filter(Boolean).join(' \u00b7 ')));
     var right = U.node('span', 'c-r');
     if (r.owedPence) right.appendChild(U.node('span', 'c-tag is-warn', pounds(r.owedPence)));
     if (r.oldMoney) right.appendChild(U.node('span', 'c-tag', 'Old money'));
     var has = global.DSCLAIM.tag(r.claim); if (has) right.appendChild(has);
     if (r.postponed) right.appendChild(U.node('span', 'c-tag', 'Postponed'));
-    right.appendChild(U.node('span', 'c-chev', '›'));
+    right.appendChild(U.node('span', 'c-chev', '\u203a'));
     b.appendChild(l); b.appendChild(right);
-    b.addEventListener('click', function () { open(r); });
+    b.addEventListener('click', function () { if (r.reply) { readReplies(); return; } open(r); });
     li.appendChild(b);
-    var chips = U.node('div', 'nu-chips');
-    chips.appendChild(U.node('span', 'c-sub', NAME[r.site] || ''));
-    if (r.phone) { var a = U.node('a', 'chip', 'Call'); a.href = 'tel:' + String(r.phone).replace(/[^\d+]/g, ''); chips.appendChild(a); }
-    if (r.email) { var m = U.node('a', 'chip', 'Email'); m.href = 'mailto:' + r.email; chips.appendChild(m); }
-    /* Who is on it: one tap, and the other owner's phone hears (claims.js). */
-    if ((r.claim || r.lane === 'now' || r.lane === 'us') && (r.jobId || r.leadId)) {
-      chips.appendChild(global.DSCLAIM.control({ kind: r.leadId && !r.jobId ? 'lead' : 'job', id: r.jobId || r.leadId, site: r.site, name: r.name }, r.claim, load, { bare: true }));
-    }
-    li.appendChild(chips);
     /* The brain read something in an email and asks before doing it. */
     if (r.ask) {
       var ask = U.node('div', 'nu-ask');
@@ -74,27 +59,58 @@
       yes.addEventListener('click', function () { answer(true); }); no.addEventListener('click', function () { answer(false); });
       ask.appendChild(yes); ask.appendChild(no); li.appendChild(ask);
     }
+    li.appendChild(under(r));
+    return li;
+  }
+
+  /* What came before, their other cards, who is on it, their to-dos and a drafted reply, one tap beneath. */
+  function under(r) {
+    var todos = r.todos || [], also = r.also || [], live = todos.filter(function (t) { return !t.looksDone; }).length;
+    var d = U.node('details', 'nu-under'), s = U.node('summary');
+    s.appendChild(U.node('span', null, 'Before this'));
+    [also.length ? '+' + also.length + (also.length === 1 ? ' other card' : ' other cards') : null, live ? live + (live === 1 ? ' to-do' : ' to-dos') : null, r.draft ? 'Reply drafted' : null].filter(Boolean).forEach(function (t) { s.appendChild(U.node('span', 'c-tag', t)); });
+    d.appendChild(s); state.open[r.key] && (d.open = true); d.addEventListener('toggle', function () { state.open[r.key] = d.open; });
+    var past = U.node('ul', 'nu-past');
+    if (r.then) past.appendChild(U.node('li', null, 'After that: ' + r.then));
+    (r.before || []).forEach(function (x) { var i = U.node('li'); i.appendChild(U.node('small', null, new Date(x.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' }))); i.appendChild(U.node('span', null, x.say)); past.appendChild(i); });
+    if (!past.children.length) past.appendChild(U.node('li', 'c-sub', 'Nobody in touch yet'));
+    d.appendChild(past);
+    also.forEach(function (x) {
+      var o = U.node('button', 'c-row nu-also'), l = U.node('span', 'c-l'); o.type = 'button';
+      l.appendChild(U.node('b', null, (x.kind === 'lead' ? 'Enquiry' : 'Survey') + (x.postcode ? ', ' + x.postcode : ''))); l.appendChild(U.node('small', null, x.next));
+      o.appendChild(l); o.appendChild(U.node('span', 'c-chev', '\u203a')); o.addEventListener('click', function () { open(x); }); d.appendChild(o);
+    });
+    var chips = U.node('div', 'nu-chips');
+    chips.appendChild(U.node('span', 'c-sub', NAME[r.site] || ''));
+    if (r.phone) { var a = U.node('a', 'chip', 'Call'); a.href = 'tel:' + String(r.phone).replace(/[^\d+]/g, ''); chips.appendChild(a); }
+    if (r.email) { var m = U.node('a', 'chip', 'Email'); m.href = 'mailto:' + r.email; chips.appendChild(m); }
+    /* Who is on it: one tap, and the other owner's phone hears (claims.js). */
+    if ((r.claim || r.lane === 'now' || r.lane === 'us') && (r.jobId || r.leadId)) {
+      chips.appendChild(global.DSCLAIM.control({ kind: r.leadId && !r.jobId ? 'lead' : 'job', id: r.jobId || r.leadId, site: r.site, name: r.name }, r.claim, load, { bare: true }));
+    }
+    d.appendChild(chips);
     /* A reply the assistant drafted after the inbox sweep: read here, approved and sent from the person's own assistant. */
     if (r.draft) {
-      var d = U.node('details', 'nu-draft');
-      d.appendChild(U.node('summary', null, 'Reply drafted: ' + (r.draft.subject || 'no subject')));
-      d.appendChild(U.node('p', 'nu-draft-text', r.draft.text));
+      var f = U.node('details', 'nu-draft');
+      f.appendChild(U.node('summary', null, 'Reply drafted: ' + (r.draft.subject || 'no subject')));
+      f.appendChild(U.node('p', 'nu-draft-text', r.draft.text));
       if ((r.draft.siteChecks || []).length) {
-        d.appendChild(U.node('b', 'c-label', 'Checks it proposes'));
+        f.appendChild(U.node('b', 'c-label', 'Checks it proposes'));
         var ul = U.node('ul', 'nu-draft-checks');
         r.draft.siteChecks.forEach(function (c) { ul.appendChild(U.node('li', null, c)); });
-        d.appendChild(ul);
+        f.appendChild(ul);
       }
-      li.appendChild(d);
+      d.appendChild(f);
     }
     /* Their to-dos tick off and add right here, as on their card. */
     if (global.DSTODOS && !r.quoted && (r.jobId || r.leadId)) {
       var box = U.node('div', 'nu-todos');
-      global.DSTODOS.render(box, r.jobId ? r.jobId : { leadId: r.leadId }, r.todos || [], load, { fold: true });
-      li.appendChild(box);
+      global.DSTODOS.render(box, r.jobId ? r.jobId : { leadId: r.leadId }, todos, load, { fold: true });
+      d.appendChild(box);
     }
-    return li;
+    return d;
   }
+  function readReplies() { var b = el('nu-replies'); b.hidden = false; b.open = true; b.scrollIntoView({ block: 'start' }); }
 
   function matches(r) {
     if (!state.q) return true;
@@ -131,10 +147,16 @@
       l.appendChild(U.node('small', null, a.count + ' surveys, ready since ' + new Date(a.since).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })));
       link.appendChild(l); link.appendChild(U.node('span', 'c-chev', '\u203a')); li.appendChild(link); list.appendChild(li);
     });
-    now.forEach(function (r) { list.appendChild(row(r)); });
-    var rest = mine.filter(function (r) { return r.lane !== 'now'; });
-    if (now.length && rest.length && !state.q) list.appendChild(U.node('li', 'c-label nu-head', 'Then'));
-    rest.forEach(function (r) { list.appendChild(row(r)); });
+    /* The five that matter most, the rest one tap away (the owner, 31 Dec 2026: "really clean"). */
+    var short = state.lane === 'us' && !state.q && !state.all && mine.length > TOP + 1, seen = short ? mine.slice(0, TOP) : mine;
+    seen.forEach(function (r, i) {
+      if (!state.q && i && r.lane !== 'now' && seen[i - 1].lane === 'now') list.appendChild(U.node('li', 'c-label nu-head', 'Then'));
+      list.appendChild(row(r));
+    });
+    if (short) {
+      var ml5 = U.node('li', 'nu-morerow'), more = U.node('button', 'c-quiet nu-more', 'And ' + (mine.length - TOP) + ' more'); more.type = 'button';
+      more.addEventListener('click', function () { state.all = true; draw(); }); ml5.appendChild(more); list.appendChild(ml5);
+    }
     el('nu-empty').hidden = mine.length > 0 || areas.length > 0 || ring > 0;
     el('nu-empty').textContent = state.q ? 'Nobody matches.' : { us: 'Nothing waiting on you.', them: 'Nobody to wait on.', agent: 'No agents to wait on.', booked: 'Nothing booked ahead.' }[state.lane];
     /* Gone cold, folded at the end of Waiting on them: to try again later. */
@@ -194,7 +216,7 @@
   }
 
   document.querySelectorAll('#nu-lanes [data-lane]').forEach(function (b) {
-    b.addEventListener('click', function () { state.lane = b.getAttribute('data-lane'); try { sessionStorage.setItem('nu-lane', state.lane); } catch (e) { /* private mode */ } draw(); });
+    b.addEventListener('click', function () { state.lane = b.getAttribute('data-lane'); state.all = false; try { sessionStorage.setItem('nu-lane', state.lane); } catch (e) { /* private mode */ } draw(); });
   });
   try { var keep = sessionStorage.getItem('nu-lane'); if (LANES[keep]) state.lane = keep; } catch (e) { /* private mode */ }
   el('nu-q').addEventListener('input', function () { state.q = el('nu-q').value.trim(); draw(); });

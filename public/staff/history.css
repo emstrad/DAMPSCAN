@@ -1,3 +1,4 @@
+@import url("/staff/card-parts.css");
 /* A customer's history ("Everything so far"), on the Scheduling card and in the job pop-up everywhere. */
 .sched-card { cursor: pointer; }
 .scc { width: min(640px, calc(100vw - 32px)); overflow-y: auto; }

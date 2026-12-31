@@ -11,7 +11,6 @@
 .nu-row .c-l small{white-space:normal}
 .nu-next{font-weight:700;color:var(--accent-hi)}
 .nu-item.is-now .nu-next{color:var(--warn)}
-.nu-contact{color:var(--muted-2)}
 .nu-row .c-r{flex-wrap:wrap;justify-content:flex-end;max-width:45%}
 .nu-chips{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .nu-chips .chip{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line-strong);color:var(--text);text-decoration:none;font-weight:600;font-size:14px}
@@ -46,3 +45,14 @@
 .nu-draft-checks{margin:4px 0 8px;padding-left:20px}
 .nu-today-list{padding:4px 0 14px}
 /* Replies to customers (replies.js): the words in full, why it needs a person, then the choice. */
+/* What came before, folded under the newest thing. */
+.nu-row{padding-bottom:6px}
+.nu-under > summary{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--muted);font-size:14px;font-weight:600;cursor:pointer;list-style:none}
+.nu-under > summary::-webkit-details-marker{display:none}
+.nu-under > summary > span:first-child::after{content:' \203A'}
+.nu-under[open]{padding-bottom:6px}
+.nu-past{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;gap:6px;font-size:15px}
+.nu-past li{display:flex;gap:10px;overflow-wrap:anywhere}
+.nu-past li small{flex:0 0 52px;color:var(--muted);font-size:13px;line-height:22px}
+.nu-also{width:100%;min-height:52px}
+.nu-more{width:100%}

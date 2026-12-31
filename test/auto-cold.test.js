@@ -43,3 +43,19 @@ test('fourteen days with nothing: Gone cold with a history line; anything still 
   for (const id of [talked, held, later, closed, young, viaAgent, booked]) assert.notEqual(rows[id].sched_stage, 'cold', String(id));
   assert.equal(await autoCold(), 0, 'once only');
 });
+
+test('nobody goes cold while we owe them a reply, and those who did come back once; a person\'s own choice stands', async () => {
+  await pool.query('truncate leads restart identity cascade');
+  const log = (...e) => JSON.stringify(e), ago = (d) => new Date(Date.now() - d * 86400000).toISOString();
+  const add = async (stage, l) => Number((await pool.query(`insert into leads (session_id, site, stage, first_name, email, postcode, created_at, sched_stage, sched_log) values (gen_random_uuid(), 'ati-london', 'complete', 'x', 'x@x.com', 'SE1 1AA', now() - interval '40 days', $1, $2::jsonb) returning id`, [stage, l])).rows[0].id);
+  const theirs = (d) => ({ at: ago(d), by: 'Charvis', how: 'email', dir: 'in', body: 'Can you come?' }), cold = (d, note = 'Gone cold by itself: nothing for 14 days.') => ({ at: ago(d), by: 'Scheduling', how: 'note', note });
+  const owed = await add('new', log(theirs(20))), back = await add('cold', log(theirs(20), cold(5))), met = await add('cold', log({ at: ago(30), by: 'Tom', how: 'call' }, theirs(20), cold(5)));
+  const byHand = await add('cold', log(theirs(20))), done = await add('cold', log(theirs(20), { at: ago(19), by: 'Tom', how: 'email', dir: 'out' }, cold(5))), again = await add('cold', log(theirs(20), cold(5), { at: ago(1), by: 'Tom', how: 'call' }));
+  assert.equal(await autoCold(), 0);
+  const at = async (id) => (await pool.query('select sched_stage, sched_log from leads where id = $1', [id])).rows[0];
+  assert.equal((await at(owed)).sched_stage, 'new');
+  assert.equal((await at(back)).sched_stage, 'new'); assert.match((await at(back)).sched_log.at(-1).note, /^Brought back/);
+  assert.equal((await at(met)).sched_stage, 'contacted');
+  for (const id of [byHand, done, again]) assert.equal((await at(id)).sched_stage, 'cold');
+  await autoCold(); assert.equal((await at(back)).sched_log.length, 3, 'once');
+});

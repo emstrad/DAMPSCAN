@@ -1,0 +1,32 @@
+/* One customer card (card-parts.js): steps, the one thing to do, everything so far, what we know. */
+.cp-body{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.cp-body > .sheet-sec{margin:0}
+.cp-steps{margin:4px 0 2px}
+.cp-bar{display:flex;gap:4px}
+.cp-bar i{flex:1;height:6px;border-radius:9px;background:var(--panel-2)}
+.cp-bar i.is-on{background:var(--accent)}
+.cp-steps small{display:block;margin-top:6px;color:var(--muted);font-size:13px}
+.cp-slot:empty{display:none}
+.cp-now{margin:4px 0}
+.cp-now > small{color:var(--muted);font-size:14px}
+.cp-acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:4px}
+.cp-go{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.cp-fold > summary{list-style:none}
+.cp-book{width:100%;margin-top:8px}
+.scc-plain input,.scc-plain select{font-size:16px;min-height:44px;background:var(--navy-2);color:var(--text);border:1px solid var(--line-strong);border-radius:8px;padding:0 8px;min-width:0}
+.cp-fold .scc-log{margin-top:0;padding-top:0;border-top:0}
+.cp-past{margin-top:12px}
+.cp-more,.cp-wrong{min-height:44px;padding:0 6px;border:0;background:none;color:var(--accent-hi);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.cp-wrong{flex:none;color:var(--muted)}
+.cp-survey{margin:0 0 10px;font-size:15px;overflow-wrap:anywhere}
+.cp-facts{list-style:none;margin:0;padding:0}
+.cp-facts li{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:52px;border-top:1px solid var(--line)}
+.cp-facts .c-l{display:flex;flex-direction:column;min-width:0;padding:6px 0}
+.cp-facts b{font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.cp-facts small{color:var(--muted);font-size:13px}
+.cp-home{margin:12px 0;padding-top:12px;border-top:1px solid var(--line);font-size:15px}
+.cp-files{margin:12px 0 0;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.cp-beds{display:flex;align-items:flex-end;gap:8px;margin-top:8px}
+.cp-beds label{display:flex;align-items:center;gap:10px;margin:0;font-size:15px}
+.cp-beds input{width:80px!important;min-height:46px;padding:0 10px;border:1px solid var(--line-strong);border-radius:12px;background:var(--navy-2);color:var(--text);font:inherit;font-size:16px}
+.cp-acts .c-quiet{font-size:14px;padding:0 8px}

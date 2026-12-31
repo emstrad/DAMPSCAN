@@ -54,12 +54,6 @@
 
 <main class="wrap nu-wrap">
   <h1 class="sr-only">What's next</h1>
-  <details class="c-fold nu-fold nu-day" id="nu-today" hidden><summary class="c-row"><span class="c-l"><b>Today's enquiries</b><small id="nu-today-sub"></small></span><span class="c-r"><span class="c-tag" id="nu-today-tag"></span><span class="c-chev">›</span></span></summary>
-    <ul class="nu-list nu-today-list" id="nu-today-list"></ul>
-  </details>
-  <details class="c-fold nu-fold nu-day" id="nu-replies" hidden><summary class="c-row"><span class="c-l"><b>Charvis's replies</b></span><span class="c-r"><span class="c-tag" id="nu-replies-tag"></span><span class="c-chev">›</span></span></summary>
-    <div class="cr-page" id="nu-replies-box"></div>
-  </details>
   <label class="nu-search"><span class="sr-only">Find a customer</span><input id="nu-q" type="search" placeholder="Find a customer" autocomplete="off" /></label>
   <div class="c-seg nu-lanes" id="nu-lanes" role="group" aria-label="Whose move">
     <button type="button" data-lane="us" aria-pressed="true">You<span></span></button>
@@ -70,6 +64,12 @@
   <p class="state" id="nu-state">Loading…</p>
   <ul class="nu-list" id="nu-list"></ul>
   <p class="c-sub nu-empty" id="nu-empty" hidden></p>
+  <details class="c-fold nu-fold nu-day" id="nu-today" hidden><summary class="c-row"><span class="c-l"><b>Today's enquiries</b><small id="nu-today-sub"></small></span><span class="c-r"><span class="c-tag" id="nu-today-tag"></span><span class="c-chev">›</span></span></summary>
+    <ul class="nu-list nu-today-list" id="nu-today-list"></ul>
+  </details>
+  <details class="c-fold nu-fold nu-day" id="nu-replies" hidden><summary class="c-row"><span class="c-l"><b>Charvis's replies</b></span><span class="c-r"><span class="c-tag" id="nu-replies-tag"></span><span class="c-chev">›</span></span></summary>
+    <div class="cr-page" id="nu-replies-box"></div>
+  </details>
   <details class="c-fold nu-fold" id="nu-cold" hidden><summary class="c-row"><span class="c-l"><b>Gone cold</b><small>To try again later</small></span><span class="c-r"><span class="c-amt" id="nu-cold-n"></span><span class="c-chev">›</span></span></summary><ul class="nu-list" id="nu-cold-list"></ul></details>
   <details class="c-fold nu-fold" id="nu-miss" hidden><summary class="c-row"><span class="c-l"><b>Missing payments</b><small>Settled at what they paid, the rest still owed</small></span><span class="c-r"><span class="c-amt" id="nu-miss-n"></span><span class="c-chev">›</span></span></summary><ul class="nu-list" id="nu-miss-list"></ul></details>
   <details class="c-fold nu-fold nu-day" id="nu-day" hidden><summary class="c-row"><span class="c-l"><b>Last 24 hours</b><small id="nu-day-sub"></small></span><span class="c-r"><span class="c-tag" id="nu-day-tag"></span><span class="c-chev">›</span></span></summary>
@@ -100,6 +100,6 @@
 </main>
 
 <script src="/staff/ui.js"></script><script src="/staff/survey-nav.js"></script><script src="/staff/area.js"></script>
-<script src="/staff/messages.js"></script><script src="/staff/calendar-actions.js"></script><script src="/staff/calendar-pop-parts.js"></script><script src="/staff/claims.js"></script><script src="/staff/sched-detail.js"></script><script src="/staff/sched-next.js"></script><script src="/staff/sched-card.js"></script><script src="/staff/sched-extras.js"></script><script src="/staff/sched-book.js"></script><script src="/staff/lead-pop.js"></script><script src="/staff/enquiries-today.js"></script><script src="/staff/job-todos.js"></script><script src="/staff/calendar-pop.js"></script><script src="/staff/pop-history.js"></script><script src="/staff/calendar-ac.js"></script><script src="/staff/todo.js"></script><script src="/staff/money-in.js"></script><script src="/staff/next-up.js"></script><script src="/staff/charvis-replies.js"></script>
+<script src="/staff/messages.js"></script><script src="/staff/calendar-actions.js"></script><script src="/staff/calendar-pop-parts.js"></script><script src="/staff/claims.js"></script><script src="/staff/sched-detail.js"></script><script src="/staff/sched-next.js"></script><script src="/staff/card-parts.js"></script><script src="/staff/sched-card.js"></script><script src="/staff/sched-extras.js"></script><script src="/staff/sched-book.js"></script><script src="/staff/lead-pop.js"></script><script src="/staff/enquiries-today.js"></script><script src="/staff/job-todos.js"></script><script src="/staff/calendar-pop.js"></script><script src="/staff/pop-history.js"></script><script src="/staff/calendar-ac.js"></script><script src="/staff/todo.js"></script><script src="/staff/money-in.js"></script><script src="/staff/next-up.js"></script><script src="/staff/charvis-replies.js"></script>
 </body>
 </html>
