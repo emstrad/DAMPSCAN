@@ -54,7 +54,7 @@ export const config = {
     '/robots-bh.txt', '/sitemap-bh.xml', '/llms-bh.txt',
     /* new-company:matcher */
     '/privacy', '/damp-surveyor-jobs', '/damp-surveyor-jobs/:slug', '/jobs/:path*', '/staff', '/staff/:path*',
-    '/m/:token', '/a/:token', '/t/:token'
+    '/m/:token', '/a/:token', '/t/:token', '/b/:token'
   ]
 };
 
@@ -190,6 +190,8 @@ export default function middleware(request) {
   if (/^\/a\/[A-Za-z0-9_-]{20,64}$/.test(path)) return rewrite(new URL('/agent.html', request.url));
   /* A tenant's link to pick a time (lib/tenant-link.js), the same way. */
   if (/^\/t\/[A-Za-z0-9_-]{20,40}$/.test(path)) return rewrite(new URL('/tenant.html', request.url));
+  /* A customer's page before they book (lib/book-page.js), the same way. */
+  if (/^\/b\/[A-Za-z0-9_-]{20,40}$/.test(path)) return rewrite(new URL('/book.html', request.url));
   const host = (request.headers.get('host') || '').split(':')[0];
   if (JOBS_HOST.test(host)) return jobsSite(request, path);
   /* The jobs site's files belong on its own host, and the staff area (which names DampScan) never

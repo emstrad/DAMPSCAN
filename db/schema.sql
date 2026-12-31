@@ -3014,3 +3014,9 @@ create index if not exists customer_facts_job_idx on customer_facts (job_id) whe
 update checked_replies set status = 'dropped' where not live and status = 'practice' and created_at < timestamptz '2026-12-31 20:00:00+00';
 -- A fact a manager said was wrong stays gone when the file is read again (lib/known.js).
 alter table customer_facts add column if not exists gone_by_person boolean not null default false;
+-- A customer's own page before they book (/b/<token>, lib/book-page.js, the owner, 31 Dec 2026), and when it was opened.
+alter table leads add column if not exists book_token text;
+alter table leads add column if not exists book_opens int not null default 0;
+alter table leads add column if not exists book_opened_at timestamptz;
+create unique index if not exists leads_book_token on leads (book_token) where book_token is not null;
+insert into lab_flags (key, enabled) values ('booking_page', true) on conflict (key) do nothing;

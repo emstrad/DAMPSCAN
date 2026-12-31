@@ -1,4 +1,4 @@
-/* Change survey on a cancelled survey's page (the owner, 22 Nov 2026: "a small
+/* Change survey on a cancelled survey's page and on the page before booking (book-page.js) (the owner, 22 Nov 2026: "a small
    change survey button which runs them through the booking"): the booking
    form's own choices, the survey, how much of the home and add-ons, from the
    one price list the server sends, starting from what they had. Priced again
@@ -24,7 +24,7 @@
       var b = choice(sizes, '<b>' + z.name + '</b><small>' + z.scope + '</small>', function () { return pick.size === z.key; }, function () { pick.size = z.key; });
       price[z.key] = t('span', 'pt-svc-price'); b.appendChild(price[z.key]);
     });
-    var adds = group('Add on the same visit', 'pt-svc');
+    var adds = o.extras.length ? group('Add on the same visit', 'pt-svc') : null;
     o.extras.forEach(function (x) {
       choice(adds, '<b>' + x.name + '</b><span class="pt-svc-price">+' + pounds(x.price, x.from) + '</span>', function () { return pick.extras.indexOf(x.key) !== -1; }, function () {
         var i = pick.extras.indexOf(x.key); if (i === -1) pick.extras.push(x.key); else pick.extras.splice(i, 1);
@@ -34,7 +34,7 @@
     area.appendChild(sum);
     var go = btn('pt-btn', '<span class="in">Use this survey</span>', function () { if (pick.service && pick.size) done({ service: pick.service, size: pick.size, extras: pick.extras }); });
     area.appendChild(go);
-    area.appendChild(btn('pt-btn ghost', '<span class="in">Keep what I had</span>', function () { done(null); }));
+    area.appendChild(btn('pt-btn ghost', '<span class="in">' + (o.keep || 'Keep what I had') + '</span>', function () { done(null); }));
 
     function sync() {
       parts.forEach(function (x) { x.b.setAttribute('aria-pressed', String(x.on())); });

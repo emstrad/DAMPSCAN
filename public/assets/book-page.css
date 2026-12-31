@@ -1,0 +1,27 @@
+/* A customer's page before they book (book-page.js), on the customer page's own look (portal.css). */
+.bk-list { list-style:none; margin:0; padding:0; display:grid; }
+.bk-list li { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:2px 12px; padding:12px 0; border-top:1px solid var(--line); }
+.bk-list li:first-child { border-top:0; padding-top:0; }
+.bk-list b { font-size:.98rem; line-height:1.35; }
+.bk-list p { grid-column:1 / -1; }
+.bk-tag { align-self:start; white-space:nowrap; font-size:.76rem; font-weight:700; color:var(--muted); border:1px solid var(--line-strong); border-radius:99px; padding:2px 9px; }
+.bk-price { display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
+.bk-price b { font-size:1.7rem; letter-spacing:-.03em; }
+.bk-why { display:flex; flex-wrap:wrap; gap:6px; }
+.bk-ticks { list-style:none; margin:0; padding:0; display:grid; gap:7px; font-size:.92rem; }
+.bk-ticks li { display:grid; grid-template-columns:18px minmax(0,1fr); gap:9px; }
+.bk-ticks svg { color:var(--good); margin-top:2px; }
+.bk-form { display:grid; gap:10px; }
+.bk-form label { display:grid; gap:5px; font-size:.86rem; font-weight:600; }
+.bk-form input { width:100%; min-width:0; min-height:48px; padding:0 13px; font:inherit; font-size:16px; font-weight:500; color:var(--text); background:var(--card-2); border:1.5px solid var(--line-strong); border-radius:12px; }
+.bk-form input:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+.bk-form [aria-invalid="true"] { border-color:var(--bad, #c0392b); }
+.bk-err { color:var(--bad, #c0392b); font-weight:600; }
+.pt-card p.bk-err { color:var(--bad, #c0392b); }
+.bk-who { display:grid; gap:8px; }
+.bk-go { display:grid; gap:10px; border-top:1px solid var(--line); padding-top:14px; }
+.bk-go .pt-hint { text-align:center; }
+#main .pt-card > .pt-chip { justify-self:start; }
+#main .ag-foot a { display:inline-flex; align-items:center; min-height:44px; }
+/* A tap draws the page again in place: nothing rises a second time. */
+.bk-still .pt-card { animation:none; }
