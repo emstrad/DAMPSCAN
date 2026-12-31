@@ -157,7 +157,7 @@
     var figures = c.money.depositPence != null;
     el('c-deposit').disabled = !figures;
     el('c-paid').disabled = !figures;
-    el('c-deposit-amt').textContent = figures ? U.money(c.money.depositPence) + ', half the survey price' : '';
+    el('c-deposit-amt').textContent = figures ? U.money(c.money.depositPence) + (c.money.depositPaidAt ? '' : ', half the survey price') : '';
     el('c-deposit-when').textContent = c.money.depositPaidAt ? 'on ' + U.when(c.money.depositPaidAt) : '';
     el('c-paid').checked = Boolean(c.money.paidAt);
     el('c-paid-amt').textContent = figures ? U.money(c.survey.pricePence) + ' in total' : '';

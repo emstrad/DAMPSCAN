@@ -30,7 +30,7 @@ export const RUNS = [
   { key: 'texts', name: 'Customer texts', by: 'site', every: 'Every minute, 8:15am to 9pm', late: 15, rests: ['21:00', '08:20'],
     does: ['Sends each customer text once its two minutes are up', 'Marks a survey done once the visit is over', 'Tells you when somebody looked at times and picked none', 'Texts agents who asked for updates'] },
   { key: 'hourly', name: 'Hourly checks', by: 'site', every: 'Every hour, day and night', late: 150,
-    does: ['Checks every card payment against its survey', 'Rings about late reports and enquiries nobody has touched in two hours', 'Queues deposit and balance reminders', 'Chases times held with no answer', 'Moves enquiries quiet for 14 days to Gone cold', 'Ticks off to-dos that are done', 'Tells you if the inbox was not read'] },
+    does: ['Checks every card payment against its survey', 'Rings about late reports and enquiries nobody has touched in two hours', 'Queues deposit reminders, and balance reminders each week, three times at most', 'Chases times held with no answer', 'Moves enquiries quiet for 14 days to Gone cold', 'Ticks off to-dos that are done', 'Tells you if the inbox was not read'] },
   { key: 'seo', name: 'Read our Google results', by: 'site', every: 'Once a day', late: 60 * 32,
     does: ['Reads how each website shows on Google and which pages are nearly on page one', 'Checks a few pages an hour are still listed', 'Measures each SEO change 28 days on'] },
   { key: 'wake', name: 'Answer the Dots', by: 'claude', every: 'When a Dot leaves Claude a message', soft: true,

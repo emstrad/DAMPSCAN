@@ -163,7 +163,10 @@ enforces the mechanical ones in CI.
   call; one starting before 9 has none, the owner, 16 Nov 2026; asking for the deposit when unpaid, the agent letting us in
   said; none if booked or moved that day; no evening-before text), 5 report
   ready (balance due, or ready to view when paid), with one reminder three
-  days on while the balance is owed, 6 your report once paid, 7 survey moved
+  days on while the balance is owed, then one a week after the last word about it, three at most (`lib/balance-weekly.js`,
+  the owner, 31 Dec 2026: Tom was sending five by hand; one sent by hand counts), an hour on the Texts page first where Stop ends
+  them for that survey, and never with a question on their page unanswered, a follow-up date to come, money given back, a
+  settled survey or a text that did not arrive, 6 your report once paid, 7 survey moved
   ("as you asked" for the time they asked for on their page, or agreed with
   their agent). Reminders are queued by the hourly run between 10am and 6pm.
   Dates read "today" and "tomorrow" where they are.
@@ -1384,7 +1387,8 @@ checks the mechanical ones.
   was, and the rise goes on the balance: the owner, 30 Nov 2026, an add-on on the
   day asked for "rest of deposit"), a drop to what is in
   ticks it; a hand tick with nothing recorded behind it keeps its amount;
-  never a text.
+  never a text. Every staff figure (the card, Day plan, Customers) reads the deposit as what was paid and the rest as what is owed, the
+  same sum as their page (moneyOf), never half of a price changed since (the owner, 31 Dec 2026).
 - Who surveys a booked survey can be changed (`lib/surveyor-change.js`, managers, the owner, 30 Dec 2026:
   "Change Ruth to Ronnie"), one way for the customer card (Visit, Change surveyor, `public/staff/pop-surveyor.js`),
   ChatGPT's set_surveyor and handover_job, all through Scheduling's op surveyor. The new surveyor's hours, surveys,
