@@ -9,7 +9,6 @@
   var COLS = [['new', 'New enquiry'], ['contacted', 'Contacted'], ['waiting', 'Waiting for time'], ['postponed', 'Postponed']];
   var HOW = [['call', 'Called'], ['email', 'Emailed'], ['text', 'Texted'], ['note', 'Note']];
   var data = null;
-  var booking = null;
   var cap = function (s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; };
   function todayIso() { return new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/London' }); }
   function day(d) { return new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }); }
@@ -30,7 +29,6 @@
   /* Every way the customer card opens: the same actions, and the card's fresh copy after a change. */
   var cardOpts = { act: act, book: openBook, reload: function () { load(); },
     find: function (kind, id) { return data && data.cards.find(function (x) { return x.kind === kind && x.id === id; }); } };
-  var backTo = null;
 
   function button(text, cls, fn) { var b = U.node('button', cls || 'btn btn--ghost btn--sm', text); b.type = 'button'; b.addEventListener('click', fn); return b; }
 
@@ -147,67 +145,9 @@
   el('free-who').addEventListener('change', renderFree);
   el('free-go').addEventListener('click', function () { load(); });
 
-  function openBook(c, slot, fromCard) {
-    /* Cancel goes back to the customer card it came from, not the board. */
-    backTo = fromCard ? c : null;
-    /* From Who's free there is no card yet: pick who it is for. */
-    el('b-for-row').hidden = Boolean(c);
-    if (!c) {
-      var f = el('b-for'); f.textContent = '';
-      data.cards.forEach(function (x, i) { var o = document.createElement('option'); o.value = String(i); o.textContent = (x.name || 'No name') + (x.postcode ? ', ' + x.postcode : ''); f.appendChild(o); });
-      if (!data.cards.length) { el('note').textContent = 'Nobody is waiting on the board. Add the caller with the + button first.'; return; }
-      c = data.cards[0];
-      f.onchange = function () { booking = data.cards[Number(f.value)]; };
-    }
-    booking = c;
-    /* A pencilled time (picked online or offered) fills the form, so booking it is one tap. */
-    if (!slot && c.pencil) slot = { date: c.pencil.date, time: String(c.pencil.time).slice(0, 5), surveyor: c.pencil.surveyor };
-    el('book-title').textContent = 'Book ' + (c.name || 'survey') + (c.postcode ? ', ' + c.postcode : '');
-    el('b-date').value = slot ? slot.date : '';
-    el('b-time').value = slot ? slot.time : '';
-    /* Always this customer's own choices, never the last card's. */
-    el('b-who').value = slot ? slot.surveyor : (c.surveyor || '');
-    el('b-type').value = c.surveyType || '';
-    el('b-type').disabled = c.kind === 'job';
-    /* An enquiry's survey sets its price: Book it waits for one (Pencil in does not need it). */
-    el('b-type').required = c.kind !== 'job';
-    global.DSSCHEDX.fill(c, data);
-    el('b-note').textContent = ''; el('b-hours').hidden = true;
-    el('b-go').textContent = 'Book it';
-    el('b-pencil').textContent = 'Pencil in (48h)';
-    el('b-go').dataset.force = '';
-    el('book').showModal();
-  }
-
-  async function submit(op) {
-    var force = el('b-go').dataset.force === '1';
-    var r = await U.send('/api/admin/scheduling', Object.assign({ op: op, kind: booking.kind, id: booking.id, date: el('b-date').value, time: el('b-time').value, surveyor: el('b-who').value, surveyType: el('b-type').value, force: force }, op === 'book' ? global.DSSCHEDX.values() : {}));
-    el('b-go').dataset.force = '';
-    if (r.ok) {
-      el('book').close();
-      var d = r.data || {};
-      el('note').textContent = op === 'pencil'
-        ? (d.byHand ? 'Pencilled in, held until someone lets it go (waiting on the agent).' : 'Pencilled in for 48 hours.') + ' It shows grey on Today.'
-          + (d.sharing && d.sharing.length ? ' The same time is also offered to ' + d.sharing.join(', ') + '.' : '')
-          + (d.recent && d.recent.length ? ' Heads up: ' + d.recent.join('; ') + '.' : '')
-        : 'Booked. It is on Today now.' + (d.bumped && d.bumped.length ? ' ' + d.bumped.join(', ') + ' had that time pencilled and went back to Waiting, with a to-do to offer another time.' : '');
-      backTo = null;
-      await load();
-      /* Booked: their customer card next, for the deposit and their page link. */
-      if (op === 'book' && d.jobId && global.DSPOP) global.DSPOP.open(d.jobId, { onChange: load });
-      return;
-    }
-    if (r.data && r.data.clash) { global.DSSCHEDNEW.clash(r.data.clash); el('b-note').textContent = r.data.clash + ' Go ahead anyway?'; el('b-go').textContent = 'Book anyway'; el('b-pencil').textContent = 'Pencil anyway'; el('b-go').dataset.force = '1'; return; }
-    el('b-note').textContent = (r.data && (r.data.error || Object.values(r.data.errors || {})[0])) || 'That did not save.';
-  }
-  el('book-form').addEventListener('submit', function (e) { e.preventDefault(); submit('book'); });
-  el('b-pencil').addEventListener('click', function () { submit('pencil'); });
-  ['b-date', 'b-time', 'b-who'].forEach(function (id) { el(id).addEventListener('change', function () { el('b-go').dataset.force = ''; el('b-go').textContent = 'Book it'; el('b-pencil').textContent = 'Pencil in (48h)'; }); });
-  el('b-cancel').addEventListener('click', function () {
-    el('book').close();
-    var c = backTo && cardOpts.find(backTo.kind, backTo.id); backTo = null;
-    if (c) global.DSSCHEDCARD.open(c, cardOpts);
-  });
+  /* The booking form is its own piece (sched-book.js), the same one the dashboard opens. */
+  function openBook(c, slot, fromCard) { global.DSSCHEDBOOK.open(bookHost, c, slot, fromCard); }
+  var bookHost = { data: function () { return data; }, reload: load, said: function (t) { el('note').textContent = t; }, back: function (c) { var x = cardOpts.find(c.kind, c.id); if (x) global.DSSCHEDCARD.open(x, cardOpts); } };
 
   /* The dispatch day: which day and week are on screen, and what its buttons do. */
   /* ?day=YYYY-MM-DD (the Monday briefing's days) opens that day's plan. */
@@ -241,13 +181,6 @@
       var q = ['day=' + view.day, 'week=' + view.week].filter(function (x) { return !/=$/.test(x); });
       if (pcode) q.push('postcode=' + encodeURIComponent(pcode));
       data = await U.get('/api/admin/scheduling' + (q.length ? '?' + q.join('&') : ''));
-      var t = el('b-type');
-      /* Damp surveys, then damp and timber, each by size: two short lists rather than one long one. */
-      if (t.options.length < 2) [['Damp survey', function (r) { return !/^dt-/.test(r.key); }], ['Damp and timber', function (r) { return /^dt-/.test(r.key); }]].forEach(function (g) {
-        var grp = document.createElement('optgroup'); grp.label = g[0];
-        data.rates.filter(g[1]).forEach(function (r) { var o = document.createElement('option'); o.value = r.key; o.textContent = r.label.replace(/^Damp and timber, (.)/, function (m, a) { return a.toUpperCase(); }) + (r.pricePence ? ', £' + Math.round(r.pricePence / 100) : ''); grp.appendChild(o); });
-        if (grp.children.length) t.appendChild(grp);
-      });
       render();
       urgent();
       renderFree();

@@ -35,7 +35,7 @@ before(async () => {
   if (!chromium) return;
   server = createServer(async (req, res) => {
     const u = new URL(req.url, 'http://x'); req.query = Object.fromEntries(u.searchParams);
-    if (/^\/api\/admin\/(seo|me|pay|run-sheet|replies)$/.test(u.pathname)) { req.query.action = u.pathname.split('/')[3]; return admin(req, res); }
+    if (/^\/api\/admin\/[\w-]+$/.test(u.pathname)) { req.query.action = u.pathname.split('/')[3]; return admin(req, res); }
     if (u.pathname.startsWith('/api/')) { res.writeHead(200, { 'content-type': 'application/json' }); return res.end('{"ok":true}'); }
     try { const body = await readFile(join(root, decodeURIComponent(u.pathname))); res.writeHead(200, { 'content-type': TYPES[extname(u.pathname)] || 'application/octet-stream' }); res.end(body); } catch { res.writeHead(404); res.end(); }
   });

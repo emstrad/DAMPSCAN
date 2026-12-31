@@ -569,7 +569,10 @@ checks the mechanical ones.
   still waiting on the agent). "For Scott and Tom" (`lib/decisions.js`, owner_decisions, `company-decide.js`; the owner, the same day) is their agenda: decisions only the two of
   them can make, added by either or an assistant (decision_add), agreed only by an owner on the page with what was agreed, kept and put back, never deleted. Charvis's replies are read there too (`charvis-replies.js`; the owner, the same day:
   "where do we even go to check the responses?"): a tile at the top opening them one at a time, their email beside the reply, Right or Not right, then Send it, Change it or Don't
-  send once live, and Go live with a second tap; `company.html?open=replies` opens straight on it. The same rules and route as on What's next. Every figure comes from the page it opens, never worked out again, and one that could not be read says so,
+  send once live, and Go live with a second tap; `company.html?open=replies` opens straight on it. The same rules and route as on What's next. Where a tap lands (the owner, the same day: "the wiring isn't good enough"; `test/dashboard-taps.test.js` taps them all): a name opens
+  that person over the dashboard (a survey's card, or an enquiry's through `lead-pop.js`, which is Scheduling's card and its booking form, `sched-book.js`, one piece for both), a
+  job opens the exact box (`company-do.js` for the ads spend, `DSCOPAY.open` for a payment or last month's salary), everyone waiting is listed there, and closing leaves you
+  where you were. The link at the foot says the page it opens by name. Every figure comes from the page it opens, never worked out again, and one that could not be read says so,
   never a nought. The company year is folded beneath. A new part of the business gets a card here. Its business figures
   (`lib/company-overview.js`, `?view=overview`, also ChatGPT's company_overview) are: Needs you now (the tax pot short, each person
   owed, surveys done and not paid, a salary for Scott or Tom or the Google Ads
