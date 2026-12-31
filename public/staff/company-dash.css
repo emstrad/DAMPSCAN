@@ -73,8 +73,6 @@
 button.cd-person-l{border:0;background:none;font:inherit;text-align:left;cursor:pointer;min-height:44px}
 button.cd-person-l[aria-busy]{animation:cd-busy .9s ease-in-out infinite alternate}
 @keyframes cd-busy{to{opacity:.35}}
-.lp-said{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));z-index:5;width:max-content;max-width:calc(100vw - 32px);margin:0;padding:12px 20px;border-radius:14px;background:#eaf6ff;color:#0a2540;font-size:15px;font-weight:700;transform:translateX(-50%)}
-.lp-said.is-bad{background:#ffd9cc;color:#4a1406}
 .cd-do-form{display:flex;flex-direction:column;gap:14px;padding:8px 24px 24px}
 .cd-do-form label{display:flex;flex-direction:column;gap:8px;font-weight:600}
 .cd-do-form input{min-height:52px;padding:0 16px;border:1px solid var(--line-strong);border-radius:14px;background:rgba(6,16,28,.45);color:var(--text);font:inherit;font-size:20px}

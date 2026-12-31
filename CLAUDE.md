@@ -327,7 +327,7 @@ enforces the mechanical ones in CI.
   (mass failures mean local Postgres died: `service postgresql restart`),
   `npm run build:check`, and the em dash check before pushing.
 - Ship through a PR to main, wait for CI to pass, then merge. Never merge red.
-  CI runs the tests in six parts side by side (`scripts/ci/shard.js`; "Schema and tests" is the one name that says all passed) and, after a merge, not a second time when main
+  CI runs the tests in six parts side by side (`scripts/ci/shard.js`; each file on its own fresh copy of the database, `run.js`, so order never matters; "Schema and tests" is the one name that says all passed) and, after a merge, not a second time when main
   is file for file what the PR passed (`scripts/ci/already-passed.js`; any doubt, or a change to the checks, runs them all again; the owner, 31 Dec 2026).
 
 ## How every page is built (locked in by the owner, 28 Oct 2026)
@@ -494,7 +494,7 @@ checks the mechanical ones.
   kept in customer_state for ChatGPT and Claude. "All to-dos" (add, Mine, Set by
   me, Failed, Done) is folded beneath, newest first, each with how long it has
   been waiting. Managers reach it from + and the header; a surveyor keeps the
-  quick drawer of their own to-dos. Its top line is "Last 24 hours"
+  quick drawer of their own to-dos. Folded at its end is "Last 24 hours"
   (`lib/overnight.js`, the owner, 19 Nov 2026: one place to look): enquiries by
   source, money in, booked, reports, emails filed and texts, then every check
   (hourly run, card payments against Stripe, the inbox sweep, email reading),
@@ -556,6 +556,9 @@ checks the mechanical ones.
   switch beneath it, each a page or a panel of company.html by its #name, so every old link and alert still lands. A new screen goes under one of the seven, never a tab of
   its own. Owners' parts show to the owners only; a manager of one brand opens on Customers. BH has the same menu without the Dashboard and Assistants, with Payouts in
   Money. The Lab is Settings, On the websites. "Company" below means these panels.
+  Customers in the dashboard's look (the owner, the same day, `customers.css`): a name opens that person's card where you are, never another page. Next is What's next with
+  Last 24 hours and Money in folded at the end; Board (`surveys.js`) is every survey by stage as small tiles, one stage at a time on a phone; a report row shows its one next
+  step, the rest under More.
 - Company (`public/staff/company.html`, Scott and Tom only: the owners' code or
   whoever manages both damp brands, the owners' plan, 15 Nov 2026): one hub for
   running the business, tab by tab, replacing Bank, Dashboard, Insights and

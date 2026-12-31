@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0c1a2b" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" /><link rel="manifest" href="/staff/manifest.webmanifest" /><link rel="apple-touch-icon" href="/staff/icon-180.png" /><meta name="apple-mobile-web-app-capable" content="yes" /><meta name="mobile-web-app-capable" content="yes" />
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/plus-jakarta-sans-var.woff2" crossorigin />
-<link rel="stylesheet" href="/staff/staff.css" /><link rel="stylesheet" href="/staff/area.css" /><link rel="stylesheet" href="/staff/shell.css" /><link rel="stylesheet" href="/staff/history.css" /><link rel="stylesheet" href="/staff/board.css" /><link rel="stylesheet" href="/staff/survey.css" />
+<link rel="stylesheet" href="/staff/staff.css" /><link rel="stylesheet" href="/staff/area.css" /><link rel="stylesheet" href="/staff/shell.css" /><link rel="stylesheet" href="/staff/history.css" /><link rel="stylesheet" href="/staff/board.css" /><link rel="stylesheet" href="/staff/survey.css" /><link rel="stylesheet" href="/staff/schedule.css" /><link rel="stylesheet" href="/staff/customers.css" />
 <script>
 /* Both sites share this staff area, so the hostname decides whose name is on
    it. This runs in the head, before anything is painted, so neither brand ever
@@ -54,22 +54,25 @@
 
 <main class="wrap">
   <h1 class="sr-only">Surveys</h1>
-  <div class="sv-bar">
-    <div class="pills" role="group" aria-label="Brand">
-      <button type="button" class="pill is-on" data-site="">Both brands</button>
-      <button type="button" class="pill" data-site="dampscan">DampScan</button>
-      <button type="button" class="pill" data-site="ati-london">ATi</button>
-    </div>
-    <label class="sr-only" for="sv-surveyor">Surveyor</label>
-    <select id="sv-surveyor" class="sv-input"><option value="">Every surveyor</option><option value="tom">Tom</option><option value="ben">Ben</option><option value="scott">Scott</option><option value="ronnie">Ronnie</option></select>
-    <label class="sr-only" for="sv-q">Search surveys</label>
-    <input id="sv-q" class="sv-input" type="search" placeholder="Name, postcode, agent" />
-    <label class="sv-check"><input type="checkbox" id="sv-agent" /> Waiting on agent</label>
-    <button type="button" class="btn btn--primary btn--sm" id="sv-new">+ New survey</button>
+  <div class="bd-bar">
+    <label class="sr-only" for="sv-q">Find a customer</label>
+    <input id="sv-q" type="search" placeholder="Find a customer" autocomplete="off" />
+    <button type="button" class="bd-new" id="sv-new">+ New survey</button>
+    <details class="bd-more"><summary>Filter</summary><div>
+      <div class="c-seg" role="group" aria-label="Brand">
+        <button type="button" data-site="" aria-pressed="true">Both brands</button>
+        <button type="button" data-site="dampscan" aria-pressed="false">DampScan</button>
+        <button type="button" data-site="ati-london" aria-pressed="false">ATi</button>
+      </div>
+      <label class="sr-only" for="sv-surveyor">Surveyor</label>
+      <select id="sv-surveyor"><option value="">Every surveyor</option><option value="tom">Tom</option><option value="ben">Ben</option><option value="scott">Scott</option><option value="ronnie">Ronnie</option></select>
+      <label class="bd-check"><input type="checkbox" id="sv-agent" /> Waiting on the agent</label>
+    </div></details>
   </div>
   <div class="state" id="state">Loading…</div>
   <div id="content" hidden>
-    <div class="sv-board" id="board" aria-label="Surveys by stage"></div>
+    <div class="c-seg bd-seg" id="bd-seg" role="group" aria-label="Stage"></div>
+    <div class="bd-board" id="board" aria-label="Customers by stage"></div>
   </div>
 </main>
 <dialog class="book-dialog sv-dialog" id="book-dialog" aria-labelledby="book-title"></dialog>
@@ -77,6 +80,6 @@
 
 <script src="/staff/ui.js"></script><script src="/staff/survey-nav.js"></script><script src="/staff/area.js"></script>
 <script src="/staff/survey-common.js"></script><script src="/staff/survey-book.js"></script>
-<script src="/staff/messages.js"></script><script src="/staff/calendar-actions.js"></script><script src="/staff/calendar-pop-parts.js"></script><script src="/staff/job-todos.js"></script><script src="/staff/calendar-pop.js"></script><script src="/staff/sched-next.js"></script><script src="/staff/sched-card.js"></script><script src="/staff/pop-history.js"></script><script src="/staff/surveys.js"></script>
+<script src="/staff/messages.js"></script><script src="/staff/calendar-actions.js"></script><script src="/staff/calendar-pop-parts.js"></script><script src="/staff/job-todos.js"></script><script src="/staff/calendar-pop.js"></script><script src="/staff/pop-history.js"></script><script src="/staff/claims.js"></script><script src="/staff/sched-detail.js"></script><script src="/staff/sched-next.js"></script><script src="/staff/sched-card.js"></script><script src="/staff/sched-extras.js"></script><script src="/staff/sched-book.js"></script><script src="/staff/lead-pop.js"></script><script src="/staff/surveys.js"></script>
 </body>
 </html>

@@ -35,7 +35,8 @@
   function open(r) {
     if (r.jobId && global.DSPOP) { global.DSPOP.open(r.jobId, { onChange: load }); return; }
     if (r.href) { location.href = r.href; return; }
-    if (r.leadId) location.href = '/staff/schedule.html?area=' + (global.DSSURVEY ? global.DSSURVEY.of(r.site) || 'damp' : 'damp') + '#lead-' + r.leadId;
+    /* An enquiry's card opens here too, on its own business's board. */
+    if (r.leadId) global.DSLEADPOP.open(r.leadId, { site: r.site, onChange: load });
   }
 
   function row(r) {
@@ -104,11 +105,6 @@
   function draw() {
     var d = state.data; if (!d) return;
     var c = d.counts || {};
-    el('nu-big').textContent = String(c.us || 0);
-    el('nu-big-sub').textContent = c.now ? c.now + ' now' : '';
-    el('nu-them').textContent = String(c.them || 0);
-    el('nu-agent').textContent = String(c.agent || 0);
-    el('nu-booked').textContent = String(c.booked || 0);
     document.querySelectorAll('#nu-lanes [data-lane]').forEach(function (x) {
       var k = x.getAttribute('data-lane'), n = k === 'us' ? c.us : c[k];
       x.setAttribute('aria-pressed', String(k === state.lane));
@@ -220,6 +216,15 @@
   });
   try { var keep = sessionStorage.getItem('nu-lane'); if (LANES[keep]) state.lane = keep; } catch (e) { /* private mode */ }
   el('nu-q').addEventListener('input', function () { state.q = el('nu-q').value.trim(); draw(); });
+  /* Charvis's replies, one at a time, for whoever manages a brand (charvis-replies.js); #replies opens them. */
+  async function replies() {
+    var d; try { d = await U.get('/api/admin/replies'); } catch (e) { return; }
+    var n = d.waiting.length + d.practice.length + d.stuck.length, box = el('nu-replies'), tag = el('nu-replies-tag'); box.hidden = !(n || d.state.live || d.state.marked);
+    tag.textContent = n ? n + ' to read' : 'None waiting'; tag.className = 'c-tag ' + (n ? 'is-warn' : 'is-good');
+    if (!box.hidden && location.hash === '#replies' && !box.dataset.seen) { box.open = true; box.scrollIntoView({ block: 'start' }); } box.dataset.seen = '1';
+  }
+  el('nu-replies').addEventListener('toggle', function () { var b = el('nu-replies-box'); b.textContent = ''; if (this.open) global.DSCHARVIS.fill(b, replies); });
+  replies();
   global.DSNEXTUP = { load: load };
   load();
 })(window);

@@ -253,15 +253,18 @@
 
   /* What the customer would notice change: drawn again only when one of these moves. */
   function sig(p) { return JSON.stringify([p.state, p.onWay, p.money && p.money.paidPence, p.money && p.money.refundedPence, p.report, p.shares, p.visit, p.move, p.messages && p.messages.length, p.photos]); }
-  var last = null;
+  /* asked counts the refreshes: an older answer arriving after a newer one is thrown away, never drawn over it. */
+  var last = null, asked = 0;
   function load() {
+    var mine = ++asked;
     var paid = new URLSearchParams(location.search).get('paid') ? '&paid=1' : '';
     fetch(api + paid).then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d }; }); }).then(function (x) {
+      if (mine !== asked) return;
       if (x.status === 410) return expired(x.d);
       if (!x.d.ok) return gone('Check you opened the whole link from your text or email, or call us.');
       last = sig(x.d.portal);
       draw(x.d.portal);
-    }).catch(function () { gone('No connection. Check your signal and try again.'); });
+    }).catch(function () { if (mine === asked) gone('No connection. Check your signal and try again.'); });
   }
   /* The page keeps itself up to date while it is open (On my way, a payment,
      the report), every half minute and on coming back to it; never while they
@@ -269,8 +272,9 @@
   function busy() { var a = document.activeElement; return (a && main.contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) || main.querySelector('.busy, dialog[open]'); }
   function poll() {
     if (document.visibilityState !== 'visible' || last === null || busy()) return;
+    var mine = asked;
     fetch(api + '&poll=1').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-      if (!d || !d.ok || busy()) return;
+      if (!d || !d.ok || mine !== asked || busy()) return;
       var s = sig(d.portal);
       if (s !== last) { last = s; draw(d.portal); }
     }).catch(function () {});

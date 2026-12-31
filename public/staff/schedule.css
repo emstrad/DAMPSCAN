@@ -189,3 +189,6 @@
 /* Needs you now's older ones, folded beneath (7 Dec 2026). */
 .sched-urgent-older { margin-top: 8px; }
 .sched-urgent-older > summary { min-height: 44px; display: flex; align-items: center; color: var(--muted); font-size: .92rem; cursor: pointer; }
+/* What a change to an enquiry's card said, over whatever page it opened on (lead-pop.js). */
+.lp-said{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));z-index:5;width:max-content;max-width:calc(100vw - 32px);margin:0;padding:12px 20px;border-radius:14px;background:#eaf6ff;color:#0a2540;font-size:15px;font-weight:700;transform:translateX(-50%)}
+.lp-said.is-bad{background:#ffd9cc;color:#4a1406}

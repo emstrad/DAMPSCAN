@@ -67,7 +67,7 @@
 
     /* A damp customer opens the same card as Today and Scheduling. */
     b.addEventListener('click', function () {
-      if (global.DSPOP && global.DSSURVEY.of(c.site)) global.DSPOP.open(c.id, { onChange: function () { global.location.reload(); } });
+      if (global.DSPOP && global.DSSURVEY.of(c.site)) global.DSPOP.open(c.id, { onChange: refresh });
       else open(c, b);
     });
     return b;

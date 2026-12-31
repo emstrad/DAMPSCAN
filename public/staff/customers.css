@@ -1,0 +1,41 @@
+/* Customers (the owner, 31 Dec 2026): the Board's tiles, and Reports as tight rows. */
+.bd-bar{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}
+.bd-bar input[type="search"]{flex:1 1 240px;min-width:0;min-height:48px;padding:0 16px;border:1px solid var(--line-strong);border-radius:14px;background:var(--navy-2);color:var(--text);font:inherit;font-size:16px}
+.bd-new{min-height:48px;padding:0 20px;border:0;border-radius:14px;background:var(--accent);color:var(--navy);font:inherit;font-weight:700;cursor:pointer}
+.bd-more{flex:0 0 auto}
+.bd-more summary{display:flex;align-items:center;min-height:48px;padding:0 18px;border-radius:14px;background:var(--panel);font-weight:600;cursor:pointer;list-style:none}
+.bd-more summary::-webkit-details-marker{display:none}
+.bd-more[open]{flex-basis:100%}
+.bd-more>div{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:10px}
+.bd-more select{min-height:46px;padding:0 12px;border:1px solid var(--line-strong);border-radius:12px;background:var(--navy-2);color:var(--text);font:inherit;font-size:16px}
+.bd-check{display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.bd-check input{width:20px;height:20px;accent-color:var(--accent)}
+.bd-seg{display:none}
+.bd-board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start}
+.bd-col{display:flex;flex-direction:column;gap:8px;min-width:0;min-height:120px;padding:14px;border-radius:20px;background:var(--panel)}
+.bd-col.is-done{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.bd-col.is-done h2,.bd-col.is-done .bd-none{grid-column:1/-1}
+.bd-col.is-over{outline:2px solid var(--accent);outline-offset:-2px}
+.bd-col h2{display:flex;justify-content:space-between;margin:0 4px 4px;font-size:16px}
+.bd-col h2 span{color:var(--muted)}
+.bd-tile{display:flex;flex-direction:column;gap:3px;width:100%;min-height:92px;padding:12px 14px;border:0;border-radius:14px;background:var(--panel-2);color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.bd-tile:hover{filter:brightness(1.1)}
+.bd-tile b{font-size:16px;overflow-wrap:anywhere}
+.bd-tile small{color:var(--muted);font-size:13px}
+.bd-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
+.bd-none{margin:4px;color:var(--muted);font-size:14px}
+@media(max-width:1000px){.bd-board{grid-template-columns:repeat(2,minmax(0,1fr))}.bd-col.is-done{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:759px){.bd-seg{display:flex;overflow-x:auto;scrollbar-width:none;margin-bottom:12px}.bd-seg button{flex:1 0 auto;white-space:nowrap}.bd-board{grid-template-columns:minmax(0,1fr)}.bd-col,.bd-col.is-done{display:none;padding:0;background:none}.bd-col h2{display:none}.bd-col.is-on,.bd-col.is-done.is-on{display:flex}}
+/* Reports: name, countdown, the one next step, and the rest under More. */
+.rs-list{gap:8px}
+.rs-card{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:0 12px;padding:8px 14px;border:0;border-radius:16px}
+.rs-card .rs-next{width:auto;min-width:148px;min-height:44px;padding:0 18px}
+.rs-more summary{display:flex;align-items:center;min-height:44px;padding:0 10px;color:var(--accent-hi);font-size:14px;font-weight:700;cursor:pointer;list-style:none}
+.rs-more summary::-webkit-details-marker{display:none}
+.rs-more[open]{grid-column:1/-1;order:3}
+.rs-more .rs-tags{margin:0 0 10px}
+.rs-more .rs-chips{padding-bottom:8px}
+.rs-say{grid-column:1/-1;order:4}
+@media(max-width:700px){.rs-card{grid-template-columns:minmax(0,1fr) auto;padding:10px 12px}.rs-card .rs-head{grid-column:1/-1}.rs-card .rs-next{width:100%}}
+.nu-list .nu-item{border:0}
+.ccard-top .tag { white-space: nowrap; }
