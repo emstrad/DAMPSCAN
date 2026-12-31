@@ -1,5 +1,5 @@
 /* Company, Money (the owners' plan, 15 Nov 2026): money in, costs and profit
-   for the period, the company's own money only (from 10 Nov 2026); where the
+   for the period, as three big tiles and a tile for each other part (tiles.js), the company's own money only (from 10 Nov 2026); where the
    money went, who gets what, card payments and tax (company-money-parts.js);
    the VAT threshold; ways to lower this year's tax; and the expenses log with
    receipts. Figures from lib/company-money.js. */
@@ -27,43 +27,45 @@
   }
 
   function tile(label, value, sub, cls) { var t = node('div', 'mn-tile' + (cls ? ' ' + cls : '')); t.appendChild(node('small', null, label)); t.appendChild(node('b', null, value)); if (sub) t.appendChild(node('span', null, sub)); return t; }
-  function section(title) { var s = node('section', 'mn-sec'); s.appendChild(node('h2', null, title)); el('tab-money').appendChild(s); return s; }
+  function sectionIn(box) { return function (title) { var s = node('section', 'mn-sec'); if (title) s.appendChild(node('h2', null, title)); box.appendChild(s); return s; }; }
 
+  /* Three big figures, then a tile for each other part; what is behind each opens in a pop-up (the owner, 31 Dec 2026). */
   function draw() {
-    var d = state.data, box = el('tab-money'); box.textContent = '';
-    var pills = node('div', 'pills pay-range');
-    RANGES.forEach(function (r) { var b = node('button', 'pill', r[1]); b.type = 'button'; b.setAttribute('aria-pressed', String(state.range === r[0])); b.addEventListener('click', function () { state.range = r[0]; load(); }); pills.appendChild(b); });
-    box.appendChild(pills);
-    var P = global.DSMONEYPARTS, p = d.period, tiles = node('div', 'mn-tiles');
-    tiles.appendChild(tile('Money in', money(p.in), p.surveys + ' survey' + (p.surveys === 1 ? '' : 's') + ' paid in full'));
-    tiles.appendChild(tile('Costs', money(p.cost)));
-    tiles.appendChild(tile('Profit', money(p.profit), p.in ? Math.round(100 * p.profit / p.in) + '% of money in' : '', p.profit < 0 ? 'is-bad' : ''));
-    tiles.appendChild(tile('Corp tax this year', money(d.tax.estimate), 'on ' + money(d.tax.profit) + ' profit since ' + day(d.tax.yearFrom)));
-    box.appendChild(tiles);
-    /* The company's money only, from its start (the old book is viewed on Pay alone, the owner, 20 Nov 2026). */
-    box.appendChild(node('p', 'mn-say', 'From ' + day(d.start) + '.'));
+    var d = state.data, box = el('tab-money'), T = global.DSTILES, P = global.DSMONEYPARTS, p = d.period, x = d.tax, v = d.vat, m = d.moneyIn, c = d.cards;
+    var pc = Math.min(100, Math.round(100 * v.rolling / v.limit)), saves = d.ideas.reduce(function (t, i) { return t + i.saves; }, 0);
+    box.textContent = '';
+    box.appendChild(T.choose(RANGES, state.range, function (k) { state.range = k; load(); }, 'Period'));
+    var small = [];
+    if (m) small.push({ key: 'payments', label: 'Payments, last ' + m.days + ' days', figure: money(m.rows.reduce(function (t, r) { return t + r.pence; }, 0)), sub: money(m.today) + ' today, ' + money(m.week) + ' this week', fill: function (b) { global.DSMONEYIN.draw(b, m, load); } });
+    small.push({ key: 'tax', label: 'Tax', figure: money(x.estimate), sub: x.toMove > 0 ? money(x.toMove) + ' to move to tax savings' : x.gap < 0 ? money(-x.gap) + ' short of the tax due' : 'All set aside', tone: x.toMove > 0 || x.gap < 0 ? 'todo' : 'good', fill: function (b) { P.tax(d, sectionIn(b), tile, money, day); } });
+    if (c) small.push({ key: 'cards', label: 'Card payments', figure: money(c.taken), sub: money(c.fees) + ' in Stripe fees', fill: function (b) { P.cards(d, sectionIn(b), tile, money); } });
+    small.push({ key: 'vat', label: 'VAT threshold', figure: pc + '%', sub: v.over ? 'Over: register now' : v.crossOn ? 'Reached around ' + month(v.crossOn) : 'Not close yet', tone: v.over || pc >= 80 ? 'todo' : '', bar: pc, fill: function (b) { vat(b, v, pc, d.start); } });
+    small.push({ key: 'ideas', label: 'Ways to lower the tax', figure: String(d.ideas.length), sub: 'Up to \u00a3' + Math.round(saves / 100).toLocaleString('en-GB') + ' to save', fill: function (b) { ideas(b, d.ideas); } });
+    small.push({ label: 'Money board', figure: 'For the wall', sub: 'Live, with sound', href: '/staff/money-board.html' });
+    T.draw(box, [
+      { key: 'in', label: 'Money in', figure: money(p.in), sub: p.surveys + ' survey' + (p.surveys === 1 ? '' : 's') + ' paid in full', fill: function (b) { P.flow(d, sectionIn(b), money); P.who(d, sectionIn(b), money); } },
+      { key: 'costs', label: 'Costs', figure: money(p.cost), sub: 'Open to add one', fill: function (b) { costs(b, d); } },
+      { key: 'profit', label: 'Profit', figure: money(p.profit), sub: p.in ? Math.round(100 * p.profit / p.in) + '% of money in' : 'Since ' + day(d.start), tone: p.profit < 0 ? 'todo' : '', bar: p.in ? Math.max(0, 100 * p.profit / p.in) : 0 }
+    ], small);
+  }
 
-    P.flow(d, section, money);
-    P.who(d, section, money);
-    P.cards(d, section, tile, money);
-    P.tax(d, section, tile, money, day);
+  /* VAT: the company's rolling 12 months against the threshold. */
+  function vat(box, v, pc, start) {
+    var bar = node('div', 'mn-bar'), fill = node('i'); fill.style.width = pc + '%'; if (pc >= 80) bar.classList.add('is-near'); bar.appendChild(fill); box.appendChild(bar);
+    box.appendChild(node('p', 'mn-say', money(v.rolling) + ' of ' + money(v.limit) + ' in the last 12 months (' + pc + '%), counted from ' + day(start) + '.'));
+    box.appendChild(node('p', 'mn-say' + (pc >= 80 || v.over ? ' is-bad' : ''), v.over ? 'Over the threshold: register for VAT with your accountant now.' : v.crossOn ? 'At ' + money(v.perMonth) + ' a month you would reach it around ' + month(v.crossOn) + '.' : 'Not enough work yet to project.'));
+  }
 
-    /* VAT: the company's rolling 12 months against the threshold. */
-    var v = section('VAT threshold');
-    var pc = Math.min(100, Math.round(100 * d.vat.rolling / d.vat.limit));
-    var bar = node('div', 'mn-bar'), fill = node('i'); fill.style.width = pc + '%'; if (pc >= 80) bar.classList.add('is-near'); bar.appendChild(fill); v.appendChild(bar);
-    v.appendChild(node('p', 'mn-say', money(d.vat.rolling) + ' of ' + money(d.vat.limit) + ' in the last 12 months (' + pc + '%), counted from ' + day(d.start) + '.'));
-    v.appendChild(node('p', 'mn-say' + (pc >= 80 || d.vat.over ? ' is-bad' : ''), d.vat.over ? 'Over the threshold: register for VAT with your accountant now.' : d.vat.crossOn ? 'At ' + money(d.vat.perMonth) + ' a month you would reach it around ' + month(d.vat.crossOn) + '.' : 'Not enough work yet to project.'));
-
-    /* Costs: every line, biggest first, with the expenses log beneath. */
-    var c = section('Costs');
-    var max = Math.max.apply(null, p.costs.map(function (x) { return x.pence; }).concat([1]));
-    if (!p.costs.length) c.appendChild(node('p', 'mn-say', 'None in this period.'));
+  /* Costs: add one, each kind biggest first, then every cost logged by hand. */
+  function costs(box, d) {
+    var p = d.period, max = Math.max.apply(null, p.costs.map(function (x) { return x.pence; }).concat([1]));
+    expenseForm(box);
+    if (!p.costs.length) box.appendChild(node('p', 'mn-say', 'None in this period.'));
     p.costs.slice().sort(function (a, b) { return b.pence - a.pence; }).forEach(function (x) {
       var r2 = node('div', 'mn-cost'); r2.appendChild(node('span', null, x.name)); r2.appendChild(node('b', null, money(x.pence)));
-      var b2 = node('div', 'mn-bar mn-bar--thin'), f2 = node('i'); f2.style.width = Math.round(100 * x.pence / max) + '%'; b2.appendChild(f2); r2.appendChild(b2); c.appendChild(r2);
+      var b2 = node('div', 'mn-bar mn-bar--thin'), f2 = node('i'); f2.style.width = Math.round(100 * x.pence / max) + '%'; b2.appendChild(f2); r2.appendChild(b2); box.appendChild(r2);
     });
-    expenseForm(c);
+    if (d.expenses.length) box.appendChild(node('h3', 'pay-h', 'Logged by hand'));
     d.expenses.forEach(function (e) {
       var r3 = node('div', 'pay-line is-out');
       var left = node('div'); left.appendChild(node('span', 'pay-line-what', e.category + (e.what ? ': ' + e.what : ''))); left.appendChild(node('small', null, day(e.day) + (e.by ? ', by ' + e.by : '')));
@@ -73,16 +75,17 @@
       rm.addEventListener('click', async function () { if (!global.confirm('Remove this expense of ' + money(e.pence) + '?')) return; await U.send('/api/admin/pay', { op: 'unexpense', id: e.id }); load(); });
       acts.appendChild(rm);
       r3.appendChild(left); var amt = node('div', 'pay-line-amt'); amt.appendChild(node('b', null, money(e.pence))); r3.appendChild(amt);
-      c.appendChild(r3);
+      box.appendChild(r3);
     });
+  }
 
-    /* Ways to lower this year's tax, each with what it would save at this year's rate. */
-    var w = section('Ways to lower this year\'s tax');
-    d.ideas.forEach(function (i) {
+  /* Ways to lower this year's tax, each with what it would save at this year's rate. */
+  function ideas(box, list) {
+    list.forEach(function (i) {
       var k = node('details', 'mn-idea'); var s = node('summary'); s.appendChild(node('span', null, i.title)); s.appendChild(node('b', null, 'saves ' + money(i.saves) + ' on ' + money(i.example))); k.appendChild(s);
-      k.appendChild(node('p', null, i.says)); w.appendChild(k);
+      k.appendChild(node('p', null, i.says)); box.appendChild(k);
     });
-    w.appendChild(node('p', 'mn-say', 'Prompts to check with your accountant, not advice.'));
+    box.appendChild(node('p', 'mn-say', 'Prompts to check with your accountant, not advice.'));
   }
 
   /* A cost with its receipt photo, straight to storage like the booking form's photos. */

@@ -2,7 +2,7 @@
 
 Every survey company runs on the same systems as ATi, DampScan and BH Damp Survey: its own website on
 DampScan's template, its own staff area (Surveys, Scheduling, Reports, Day sheet, Agents, Company,
-Money and rates, Customers, My hours), its own books and split, Payouts through Stripe, texts from its own
+Money, Customers, My hours), its own books and split, Payouts through Stripe, texts from its own
 name, its own patch for the booking form's times. All of it reads one file, `lib/survey-brands.js`.
 
 ## 1. Run the scaffold (two minutes)

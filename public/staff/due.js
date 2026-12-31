@@ -22,7 +22,7 @@
      the client card or the job form for a survey, the dashboard for a lead. */
   function open(r) {
     if (r.quoted || r.invoicePence !== undefined) return link('/staff/quoted.html#job-' + r.id, 'Open');
-    return link('/staff/jobs.html#job-' + r.id, 'Open');
+    return link('/staff/surveys.html#job-' + r.id, 'Open');
   }
 
   function when(iso) {

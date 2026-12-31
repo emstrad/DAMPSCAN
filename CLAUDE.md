@@ -525,10 +525,7 @@ checks the mechanical ones.
   over) until the report is ticked sent. Survey end is the start plus the rate
   card's minutes on site (an untimed survey ends with its day); the board,
   Today, Reports and the overdue alert all use this one deadline (lib/surveys.js).
-- Jobs page: totals are ATi and DampScan surveys only; earnings count surveys
-  whose day has come; booked ahead, paid and still to pay shown apart. The
-  hand form and the plain list of every job are folded away (ChatGPT books
-  jobs now); the tab is "Money and rates". Clients is the "Customers" tab:
+- Clients is the "Customers" tab:
   everyone first (then upcoming, past), repeat customers tagged, and a damp
   customer opens the one customer card.
 - Leads stays the marketing view (failed forms, landing pages, sources) and
@@ -559,6 +556,12 @@ checks the mechanical ones.
   Customers in the dashboard's look (the owner, the same day, `customers.css`): a name opens that person's card where you are, never another page. Next is What's next with
   Last 24 hours and Money in folded at the end; Board (`surveys.js`) is every survey by stage as small tiles, one stage at a time on a phone; a report row shows its one next
   step, the rest under More.
+  Money the same way (the owner, the same day, `tiles.js`, `tiles.css`, `test/money-tabs-e2e.test.js`): figures as same-size tiles, what is behind each in a pop-up where the
+  work is done, and a to-do opens the exact tile (`tile` beside `tab`). Pay opens on owed, tax and coming; In and out on money in, costs and profit, then payments of the last
+  30 days (`money-in.js`; BH's stays on its What's next), tax, card payments, VAT, ways to lower the tax and the Money board; Bank check says how far it reaches; Accountant on
+  what to put right, the next date and the year. Money and rates retired, as its earnings repeated Pay: Prices (`prices.html`, managers) is the one price list, a tap to change
+  one survey for new bookings at every survey company; the tax and the split are on Pay, and a survey by hand is New survey. jobs.html redirects there. A new page behind the
+  dashboard uses `DSTILES`.
 - Company (`public/staff/company.html`, Scott and Tom only: the owners' code or
   whoever manages both damp brands, the owners' plan, 15 Nov 2026): one hub for
   running the business, tab by tab, replacing Bank, Dashboard, Insights and
@@ -613,15 +616,15 @@ checks the mechanical ones.
   on every survey on the Tide and Stripe book, backfilled by schema.sql; the
   Revolut book keeps the old waterfall as it was paid. The stored split on each
   job is kept in step with its price and rates (`lib/pay-sync.js`, hourly and
-  before Money and rates or ChatGPT's list read it). Who gets what on one survey
+  before ChatGPT's list reads it). Who gets what on one survey
   (`lib/pay-moves.js`, `public/staff/pop-split.js`, the owner, 17 Nov 2026: Scott
   and Tom both went to a survey): the job pop-up's folded "Who gets what" line
   (owners, under Money) shows each person's share and moves a set amount from
   one person to another on that survey alone, with a reason, the new figures
   shown before Move; never more than they have, the total never changes, each
   move a line in the customer's history and taken back (never edited) with who
-  and when (job_pay_moves). Pay, statements, Overview, Money, Week and Money and
-  rates (lib/job-totals.js) all read the moves. Two books (the
+  and when (job_pay_moves). Pay, statements, Overview, Money, Week and ChatGPT's
+  list (lib/job-totals.js) all read the moves. Two books (the
   owners' fresh start, 16 Nov 2026): the money moved from Revolut (pots) to
   Tide and Stripe on 15 Nov 2026 (CUTOVER, the first card payment), so Pay
   opens on Tide and Stripe: surveys whose money came in there (a card payment,

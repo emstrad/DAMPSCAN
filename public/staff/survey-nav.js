@@ -9,7 +9,7 @@
     ['Dashboard', [['Dashboard', 'company.html', 'overview', 'owner']]],
     ['Customers', [['Next', 'todo.html'], ['Board', 'surveys.html'], ['Reports', 'reports.html'], ['Texts', 'texts.html', '', 'manage'], ['Everyone', 'clients.html']]],
     ['Diary', [['Booking', 'schedule.html', '', 'manage'], ['Day sheet', 'day.html'], ['Hours', 'hours.html']]],
-    ['Money', [['Pay', 'company.html', 'pay', 'owner'], ['In and out', 'company.html', 'money', 'owner'], ['Bank check', 'company.html', 'bank', 'owner'], ['Accountant', 'company.html', 'accountant', 'owner'], ['Prices', 'jobs.html', '', 'manage']]],
+    ['Money', [['Pay', 'company.html', 'pay', 'owner'], ['In and out', 'company.html', 'money', 'owner'], ['Bank check', 'company.html', 'bank', 'owner'], ['Accountant', 'company.html', 'accountant', 'owner'], ['Prices', 'prices.html', '', 'manage']]],
     ['Growth', [['Plan', 'company.html', 'growth', 'owner'], ['Last week', 'company.html', 'week', 'owner'], ['Website', 'dashboard.html'], ['SEO', 'company.html', 'seo', 'owner'], ['Agents', 'agents.html'], ['Insights', 'insights.html'], ['Records', 'records.html']]],
     ['Assistants', [['Replies', 'company.html', 'replies', 'owner'], ['Run sheet', 'run-sheet.html', '', 'owner']]],
     ['Team', [['Surveyors', 'recruits.html', '', 'manage'], ['Leaderboard', 'company.html', 'leaderboard', 'owner']]]

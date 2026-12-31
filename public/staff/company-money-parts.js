@@ -38,7 +38,7 @@
     rows(s, d.who.map(function (p) {
       var sub = p.key === 'tax' ? 'Set aside' : (p.fees ? 'Fees ' + money(p.fees) + ' (' + p.surveys + ' survey' + (p.surveys === 1 ? '' : 's') + ')' + (p.share ? ' + share ' + money(p.share) : '') : 'Share ' + money(p.share));
       sub += ' · owed now ' + money(p.owed) + (p.coming ? ' · ' + money(p.coming) + ' coming' : '');
-      return { label: p.name, sub: sub, figure: money(p.earned), open: function () { if (global.DSCOSHOW) global.DSCOSHOW('pay'); if (global.DSCOPAY) global.DSCOPAY.open(p.key); } };
+      return { label: p.name, sub: sub, figure: money(p.earned), open: function () { if (global.DSCOPAY) global.DSCOPAY.open(p.key); } };
     }));
   }
 

@@ -216,7 +216,7 @@ one dashboard, with the Both / Kent / London selector doing the separating.
 
 ## Jobs and earnings
 
-`/staff/jobs.html` records one row per job and works out what each of the three
+Each survey is one row in `jobs`, and Money, Pay works out what each of the three
 people earned. The waterfall, per survey:
 
 1. the price

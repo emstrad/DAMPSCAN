@@ -34,7 +34,7 @@
       if (!tab || !global.DSCOSHOW || e.metaKey || e.ctrlKey) return;
       e.preventDefault(); shut(function () {
         global.DSCOSHOW(tab); global.scrollTo(0, 0); var b = document.querySelector('body > main'); if (b) b.scrollTop = 0;
-        if (t.who && global.DSCOPAY) global.DSCOPAY.open(t.who);
+        if (t.who && global.DSCOPAY) global.DSCOPAY.open(t.who); if (t.tile) global.DSTILES.open(t.tile);
       });
     });
     return a;
