@@ -1,6 +1,7 @@
 /* Company opens on the dashboard (the owner, 31 Dec 2026): three big pictures (surveys a week against the target,
    money in, the week ahead), then every other part of the business as a row with how it stands and what needs to
-   happen, each opening its own page. No list at the top (the owner). Figures from lib/company-dashboard.js. */
+   happen. Every tile is the same size whatever is in it, and opens to a full pop-up holding the rest, or straight to
+   its page when there is no more to say (the owner). Figures from lib/company-dashboard.js. */
 (function (global) {
   'use strict';
   var U = global.DSUI, node = U.node;
@@ -29,16 +30,26 @@
     a.addEventListener('click', function (e) {
       var tab = t.tab || (/company\.html.*#(\w+)$/.exec(t.href) || [])[1];
       if (!tab || !global.DSCOSHOW || e.metaKey || e.ctrlKey) return;
-      e.preventDefault(); global.DSCOSHOW(tab); global.scrollTo(0, 0); var b = document.querySelector('body > main'); if (b) b.scrollTop = 0;
-      if (t.who && global.DSCOPAY) global.DSCOPAY.open(t.who);
+      e.preventDefault(); shut(function () {
+        global.DSCOSHOW(tab); global.scrollTo(0, 0); var b = document.querySelector('body > main'); if (b) b.scrollTop = 0;
+        if (t.who && global.DSCOPAY) global.DSCOPAY.open(t.who);
+      });
     });
     return a;
   }
   /* What needs to happen, as its own tap. */
   function step(t) {
     var a = link('cd-step' + (t.bad ? ' is-bad' : ''), t);
-    a.appendChild(node('span', null, t.text)); if (t.figure) a.appendChild(node('b', null, t.figure)); a.appendChild(node('span', 'c-chev', '\u203a'));
+    var l = node('span', null, t.text); if (t.sub) l.appendChild(node('small', null, t.sub)); a.appendChild(l); if (t.figure) a.appendChild(node('b', null, t.figure)); a.appendChild(node('span', 'c-chev', '\u203a'));
     return a;
+  }
+  /* Someone waiting: tap them for their card, tap Call to ring them there and then. */
+  function person(p) {
+    var w = node('div', 'cd-person'), a = node('a', 'cd-person-l'); a.href = p.href;
+    var top = node('b', null, p.who); if (p.claim) top.appendChild(node('span', 'c-tag is-info', p.claim + ' has this')); a.appendChild(top); if (p.what) a.appendChild(node('small', null, p.what)); w.appendChild(a);
+    if (p.phone && !p.claim) { var t = node('a', 'cd-call', 'Call'); t.href = 'tel:' + String(p.phone).replace(/[^\d+]/g, ''); t.setAttribute('aria-label', 'Call ' + p.who); w.appendChild(t); }
+    else a.appendChild(node('span', 'c-chev', '\u203a'));
+    return w;
   }
   function svg(tag, at) { var n = document.createElementNS('http://www.w3.org/2000/svg', tag); Object.keys(at).forEach(function (k) { n.setAttribute(k, at[k]); }); return n; }
   function ring(at, of) {
@@ -64,34 +75,63 @@
     return w;
   }
 
-  function hero(c) {
-    var box = node('section', 'cd-hero is-' + c.key + (c.todo.length ? ' has-steps' : '')), a = link('cd-hero-a', c), top = node('span', 'cd-top');
-    top.appendChild(icon(c.key)); top.appendChild(node('b', null, c.title)); top.appendChild(node('span', 'c-chev', '\u203a')); a.appendChild(top);
+  /* The picture for a card: its ring, its two months, or its week. */
+  function picture(c) {
     var body = node('span', 'cd-hero-b'), f = node('span', 'cd-fig');
-    if (c.figure == null) { f.appendChild(node('strong', null, '\u2013')); f.appendChild(node('span', null, c.sub)); body.appendChild(f); }
-    else if (c.goal) { body.appendChild(ring(c.goal.at, c.goal.of)); f.appendChild(node('b', null, c.sub.charAt(0).toUpperCase() + c.sub.slice(1))); f.appendChild(node('span', null, c.note)); body.appendChild(f); }
-    else {
-      f.appendChild(node('strong', null, String(c.figure))); f.appendChild(node('span', null, c.sub)); body.appendChild(f);
-      if (c.bars && c.bars.length > 1) body.appendChild(c.key === 'money' ? lengths(c.bars.slice(-3)) : bars(c.bars));
-    }
-    a.appendChild(body);
-    if (!c.goal && c.key !== 'money' && c.note) a.appendChild(node('span', 'cd-note', c.note));
-    box.appendChild(a);
-    if (c.todo.length) { var st = node('div', 'cd-steps'); c.todo.forEach(function (t) { st.appendChild(step(t)); }); box.appendChild(st); }
-    return box;
+    if (c.figure == null) { f.appendChild(node('strong', null, '\u2013')); f.appendChild(node('span', null, c.sub)); body.appendChild(f); return body; }
+    if (c.goal) { body.appendChild(ring(c.goal.at, c.goal.of)); f.appendChild(node('b', null, c.sub.charAt(0).toUpperCase() + c.sub.slice(1))); f.appendChild(node('span', null, c.note)); body.appendChild(f); return body; }
+    f.appendChild(node('strong', null, String(c.figure))); f.appendChild(node('span', null, c.sub)); body.appendChild(f);
+    if (c.bars && c.bars.length > 1) body.appendChild(c.key === 'money' ? lengths(c.bars.slice(-3)) : bars(c.bars));
+    return body;
   }
 
-  /* A row opens its page; one with more than one thing to do opens to show them first. */
+  /* One pop-up for every tile, growing out of the one tapped. */
+  var dlg = null, now = null, cards = {};
+  function shut(then) {
+    if (!dlg || !dlg.open) { then(); return; }
+    /* Closing hands back the history entry the pop-up held (ui.js); a tab opened before that would lose its address. */
+    var done = false, go = function () { if (done) return; done = true; global.removeEventListener('popstate', go); then(); };
+    global.addEventListener('popstate', go); setTimeout(go, 400); dlg.close();
+  }
+  function fill() {
+    var c = cards[now], at = dlg.scrollTop; if (!c) return;
+    var said = JSON.stringify(c); if (dlg.dataset.said === said) return; dlg.dataset.said = said;
+    dlg.textContent = ''; dlg.className = 'cd-pop is-' + c.key; dlg.setAttribute('aria-label', c.title);
+    var top = node('div', 'cd-pop-top'), x = node('button', 'cd-pop-x', '\u00d7'); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.addEventListener('click', function () { dlg.close(); });
+    top.appendChild(icon(c.key)); top.appendChild(node('h2', null, c.title)); top.appendChild(x); dlg.appendChild(top);
+    dlg.appendChild(picture(c)); if (c.note && c.key !== 'diary') dlg.appendChild(node('p', 'cd-note', c.note));
+    if (c.todo.length) { var st = node('div', 'cd-steps'); c.todo.forEach(function (t) { st.appendChild(step(t)); }); dlg.appendChild(st); }
+    var who = c.people || [];
+    if (who.length) { var pl = node('div', 'cd-steps'); who.forEach(function (p) { pl.appendChild(person(p)); }); dlg.appendChild(pl); }
+    var foot = link('cd-pop-go', { href: c.href }); foot.textContent = Number(c.figure) > who.length && who.length ? 'See all ' + c.figure : 'Open ' + c.title; dlg.appendChild(foot);
+    dlg.scrollTop = at;
+  }
+  function pop(c, from) {
+    if (!dlg) { dlg = node('dialog', 'cd-pop'); dlg.id = 'cd-pop'; document.body.appendChild(dlg); dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); }); dlg.addEventListener('close', function () { now = null; }); }
+    now = c.key; dlg.dataset.said = ''; fill(); dlg.showModal(); dlg.scrollTop = 0;
+    var a = from.getBoundingClientRect(), b = dlg.getBoundingClientRect(); dlg.style.transformOrigin = Math.round(a.left + a.width / 2 - b.left) + 'px ' + Math.round(a.top + a.height / 2 - b.top) + 'px';
+  }
+  /* A tile opens up when there is more behind it than it can show; otherwise it goes straight to its page. */
+  function tap(cls, c) {
+    if (!(c.todo.length || (c.people || []).length || c.bars)) return link(cls, c);
+    var b = node('button', cls); b.type = 'button'; b.dataset.key = c.key; b.setAttribute('aria-haspopup', 'dialog'); b.addEventListener('click', function () { pop(cards[c.key] || c, b); }); return b;
+  }
+
+  function hero(c) {
+    var a = tap('cd-hero is-' + c.key, c), top = node('span', 'cd-top'), n = c.todo.length;
+    top.appendChild(icon(c.key)); top.appendChild(node('b', null, c.title)); top.appendChild(node('span', 'c-chev', '\u203a')); a.appendChild(top); a.appendChild(picture(c));
+    a.appendChild(node('span', 'cd-foot' + (n ? ' is-todo' : ''), n > 1 ? n + ' things to do' : n ? c.todo[0].text : c.goal ? 'Open the plan' : c.figure == null ? '' : c.note));
+    return a;
+  }
+
   function row(c) {
-    var n = c.todo.length, bad = c.todo.some(function (t) { return t.bad; }), many = n > 1, r = many ? node('summary', 'cd-row') : link('cd-row', n ? { href: c.todo[0].href || c.href, tab: c.todo[0].tab, who: c.todo[0].who } : c);
+    var n = c.todo.length, bad = c.todo.some(function (t) { return t.bad; }), r = tap('cd-row', c);
     r.className += c.figure == null ? '' : bad ? ' is-bad' : n ? ' is-todo' : ' is-good';
     var ic = node('span', 'cd-ic'); ic.appendChild(icon(c.key)); r.appendChild(ic);
     var l = node('span', 'cd-row-l'); l.appendChild(node('b', null, c.title));
-    l.appendChild(node('small', null, n ? (many ? n + ' things to do' : c.todo[0].text) : c.figure == null ? c.sub : c.note || c.sub)); r.appendChild(l);
+    l.appendChild(node('small', null, n ? (n > 1 ? n + ' things to do' : c.todo[0].text) : c.figure == null ? c.sub : c.note || c.sub)); r.appendChild(l);
     var f = node('span', 'cd-row-r'); f.appendChild(node('strong', null, c.figure == null ? '\u2013' : String(c.figure))); f.appendChild(node('small', null, c.unit || '')); r.appendChild(f); r.appendChild(node('span', 'c-chev', '\u203a'));
-    if (!many) return r;
-    var d = node('details', 'cd-many'); d.appendChild(r); var st = node('div', 'cd-steps'); c.todo.forEach(function (t) { st.appendChild(step(t)); }); st.appendChild(step({ text: 'Open ' + c.title, href: c.href })); d.appendChild(st);
-    return d;
+    return r;
   }
 
   function year(y) {
@@ -112,22 +152,64 @@
     return d;
   }
 
-  async function load() {
-    var box = document.getElementById('tab-overview'), d;
-    if (!box.childNodes.length) box.appendChild(node('p', 'state', 'Loading\u2026'));
-    try { d = await U.get('/api/admin/pay?view=dashboard'); } catch (e) { box.textContent = 'The dashboard is for the owners.'; return; }
-    box.textContent = '';
-    var by = {}; d.cards.forEach(function (c) { by[c.key] = c; });
-    var need = d.cards.filter(function (c) { return c.todo.length; }).length, h = Number(new Date().toLocaleString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', hour12: false }));
+  /* Kept while the page is open: the last figures, so what moved can be seen to move. */
+  var seen = {}, shown = null, asking = false, still = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function count(el, key, first) {
+    var to = Number(String(el.textContent).replace(/[^\d.]/g, '')), was = first ? 0 : seen[key]; seen[key] = to;
+    if (still || !isFinite(to) || !/\d/.test(el.textContent) || was === undefined || was === to) return;
+    var text = el.textContent, pre = text.charAt(0) === '\u00a3' ? '\u00a3' : '', dp = /\.\d/.test(text) ? 1 : 0, from = performance.now();
+    if (!first) { el.classList.add('cd-moved'); setTimeout(function () { el.classList.remove('cd-moved'); }, 1600); }
+    (function tick(t) {
+      var k = Math.min(1, Math.max(0, t - from) / 650), e = 1 - Math.pow(1 - k, 3), v = was + (to - was) * e;
+      el.textContent = k < 1 ? pre + v.toLocaleString('en-GB', { minimumFractionDigits: dp, maximumFractionDigits: dp }) : text;
+      if (k < 1 && el.isConnected) requestAnimationFrame(tick);
+    })(from);
+  }
+
+  function draw(box, d) {
+    var first = !shown; shown = d;
+    var wide = box.querySelector('details[open]'), on = document.activeElement && box.contains(document.activeElement) ? document.activeElement.dataset.key : null;
+    box.textContent = ''; box.classList.toggle('cd-first', first && !still);
+    var by = cards = {}; d.cards.forEach(function (c) { by[c.key] = c; });
+    var need = d.cards.filter(function (c) { return c.todo.length; }).length, lost = d.cards.filter(function (c) { return c.figure == null; }).length, h = Number(new Date().toLocaleString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', hour12: false }));
     var head = node('div', 'cd-head'), hl = node('div');
     hl.appendChild(node('h2', null, h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'));
     hl.appendChild(node('p', null, new Date(d.today + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })));
-    head.appendChild(hl); head.appendChild(node('span', 'cd-sum ' + (need ? 'is-todo' : 'is-good'), need ? need + ' of ' + d.cards.length + ' need you' : 'All good'));
+    head.appendChild(hl); head.appendChild(node('span', 'cd-sum ' + (need || lost ? 'is-todo' : 'is-good'), need ? need + ' of ' + d.cards.length + ' need you' : lost ? lost + ' not read' : 'All good'));
     box.appendChild(head);
+    if (d.night) {
+      var n = node('a', 'cd-night'); n.href = '/staff/todo.html?area=damp'; n.appendChild(node('b', null, 'Last 24 hours'));
+      if (!d.night.length) n.appendChild(node('span', null, 'Nothing new'));
+      d.night.forEach(function (l) { var w = node('span'); w.appendChild(node('strong', null, String(l.n))); w.appendChild(document.createTextNode(' ' + ({ enquiries: l.n === 1 ? 'enquiry' : 'enquiries', paid: 'paid in', booked: 'booked', reported: l.n === 1 ? 'report sent' : 'reports sent', emails: l.n === 1 ? 'email filed' : 'emails filed', texts: l.n === 1 ? 'text sent' : 'texts sent' })[l.key])); n.appendChild(w); });
+      box.appendChild(n);
+    }
+    var note = node('p', 'cd-stale'); note.id = 'cd-stale'; note.setAttribute('role', 'status'); note.hidden = true; box.appendChild(note);
     var top = node('div', 'cd-heroes'); HERO.forEach(function (k) { if (by[k]) top.appendChild(hero(by[k])); }); box.appendChild(top);
     var pans = node('div', 'cd-panels');
     PANELS.forEach(function (p) { var s = node('section', 'cd-panel'); s.appendChild(node('h3', null, p[0])); p[1].forEach(function (k) { if (by[k]) s.appendChild(row(by[k])); }); pans.appendChild(s); });
     box.appendChild(pans);
-    box.appendChild(year(d.year));
+    if (d.year) { var y = year(d.year); y.open = Boolean(wide); box.appendChild(y); }
+    box.querySelectorAll('.cd-fig strong, .cd-ring-n strong, .cd-row-r strong').forEach(function (el, i) { count(el, i, first); });
+    if (dlg && dlg.open) fill(); else if (on) { var f = box.querySelector('[data-key="' + on + '"]'); if (f) f.focus({ preventScroll: true }); }
   }
+
+  /* A figure that cannot be fetched again keeps the last one and says when it is from; it never blanks the page. */
+  async function load() {
+    var box = document.getElementById('tab-overview'), d;
+    if (asking) return;
+    if (!box.childNodes.length) { var w = node('div', 'cd-wait'); w.setAttribute('role', 'status'); w.setAttribute('aria-label', 'Loading'); for (var i = 0; i < 6; i += 1) w.appendChild(node('i')); box.appendChild(w); }
+    asking = true;
+    try { d = await U.get('/api/admin/pay?view=dashboard'); } catch (e) {
+      asking = false;
+      if (shown) { var s = document.getElementById('cd-stale'); if (s) { s.hidden = false; s.textContent = 'Could not refresh. These are from ' + new Date(shown.at).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' }) + '.'; } return; }
+      box.textContent = ''; var f = node('div', 'cd-fail'); f.appendChild(node('p', null, /forbidden|owners|403/i.test(e.message || '') ? 'The dashboard is for the owners.' : 'Could not load the dashboard.'));
+      var again = node('button', 'c-ok', 'Try again'); again.type = 'button'; again.addEventListener('click', load); f.appendChild(again); box.appendChild(f); return;
+    }
+    asking = false; draw(box, d);
+  }
+  /* Fresh each minute while it is looked at, and the moment you come back to it; never while a finger is on it. */
+  function fresh() { var box = document.getElementById('tab-overview'); if (shown && box && !box.hidden && !document.hidden && !document.querySelector('#tab-overview :active, #cd-pop :active')) load(); }
+  setInterval(fresh, 60000);
+  document.addEventListener('visibilitychange', fresh);
+  global.addEventListener('online', fresh);
 })(window);
