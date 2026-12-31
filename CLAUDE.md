@@ -1728,6 +1728,14 @@ checks the mechanical ones.
   half an hour is shown. There is one mailbox, ATi's (registry `mailbox`), and every brand's replies go from it; somebody new is the
   company they wrote to (`siteOfEmailer`, add_enquiry's wrote_to), unless their postcode is a separate company's own patch, and a reply
   names only the customer's own company. The inbox sweep not running, or stopping, is one owners' alert (`lib/sweep-alarm.js`, hourly)
+  Tightened on 31 Dec 2026 (the owner: "simply to make Dot exceptionally accurate at handling incoming emails", nothing added to the
+  staff automations; `lib/reply-standing.js`): Dot only answers an email that came in, never repeating a text; a deposit in is never
+  called the balance or paid in full; the survey, size, extras and price match the card and the bedrooms they gave; a free time, a held one
+  and a booking are three things; an estate agent never gets the customer's page link, contact details or payments, and a person reads
+  every reply to one; the subject line is checked as the words are; unsupported claims, advice and promises wait for a person; nobody
+  answered since (email, text or call), or told by an automatic text, is answered again; and the card is read again as a reply is handed
+  over (checked_replies.stamp), anything changed since sending it back. Practice on somebody still waiting is checked against today's card.
+  Of 46 real past replies run through it, 43 stopped
   (`test/reply-check.test.js`, `test/replies.test.js`, `test/replies-e2e.test.js`).
 - Answering customers (`lib/mcp/reply-tools.js`, `lib/mail-attach.js`, `lib/email-html.js`, the owner, 21 Dec 2026):
   log_email's attachments keeps every photo, PDF or Word file a customer emails on their card (fetched once from

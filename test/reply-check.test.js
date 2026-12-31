@@ -8,9 +8,12 @@ import { checkReply } from '../lib/reply-check.js';
 import { SURVEY_BRANDS } from '../lib/survey-brands.js';
 
 const base = { site: 'ati-london', brand: 'ATi Damp Survey', host: 'atidampsurvey.co.uk', today: '2026-12-30', emails: ['kim@x.com'], mailboxes: ['tom@atidampsurvey.co.uk'], phones: ['020 3355 4944', '07700900123'],
-  postcode: 'SE3 7AA', address: '34 Harcourt Road', booked: null, card: null, access: null, pageToken: 'tok_mine', todo: false, reportReady: false,
+  postcode: 'SE3 7AA', address: '34 Harcourt Road', booked: null, card: null, access: null, survey: null, pageToken: 'tok_mine', todo: false, reportReady: false,
   free: [{ date: '2027-01-04', times: ['09:00', '10:00', '14:00'] }, { date: '2027-01-05', times: ['11:00'] }] };
-const run = (words, facts = {}, r = {}, opts) => checkReply({ ...base, ...facts }, { to: ['kim@x.com'], subject: 'Re: Damp', theirWords: 'I have damp in the kitchen.', words, ...r }, opts);
+const FULL = { size: 'full-house', timber: false, extras: [] }, key = { camera: 'camera', drone: 'drone' };
+/* Unless a test gives one, the card holds the survey the reply names, as suggest_survey keeps it first. */
+const onCard = (w) => ({ size: /locali[sz]ed/i.test(w) ? 'localised' : /larger property/i.test(w) ? 'large-property' : 'full-house', timber: /timber/i.test(w), extras: Object.keys(key) });
+const run = (words, facts = {}, r = {}, opts) => checkReply({ ...base, survey: onCard(words), ...facts }, { to: ['kim@x.com'], subject: 'Re: Damp', theirWords: 'I have damp in the kitchen.', words, ...r }, opts);
 const says = (o) => o.checks.filter((c) => !c.ok).map((c) => c.say).join(' | ');
 const GOOD = 'Hello Kim,\n\nOur Full House Damp Survey is £295 in total. We can come on Monday 4 January at 10am or 2pm, or Tuesday 5 January between 11am and 12pm.\n\nYour written report is sent within 24 hours of the visit. The 50% deposit is £147.50.\n\nKind regards,\nTom\nATi Damp Survey';
 
@@ -87,4 +90,58 @@ test('practice on an old email leaves out today\'s diary, not the rest', () => {
   const live = { live: false };
   assert.equal(run('We can do Monday 21 December at 11:15am for the Full House Damp Survey, £295 in total.', { today: '2026-12-14' }, {}, live).verdict, 'send');
   assert.equal(run('We can do Tuesday 21 December.', { today: '2026-12-14' }, {}, live).verdict, 'fix');
+});
+
+test('money: a deposit in is never called the balance or paid in full', () => {
+  const half = { card: { price: 295, deposit: 147.5, balance: 147.5, paid: 147.5, paidInFull: false }, survey: FULL };
+  for (const w of ['Thank you, we have received your balance.', 'Yes, your balance has been paid.', 'There is nothing left to pay.', 'Your account is settled.', 'You are fully paid.', 'Thank you for your final payment.', 'Thank you for your payment.', 'We can confirm your payment has been received.', 'Yes, you have already paid.', 'You have paid the survey in full.']) {
+    const o = run(w, half); assert.equal(o.verdict, 'fix', `sent: ${w}`); assert.match(says(o), /£147\.50/, w);
+  }
+  for (const w of ['Thank you for your deposit.', 'We have received your payment of £147.50, and £147.50 is still outstanding.', 'The balance has not been paid yet.', 'Once the balance is paid your report opens.']) assert.equal(run(w, half).verdict, 'send', w + says(run(w, half)));
+  assert.equal(run('Yes, your balance has been paid.', { card: { ...half.card, balance: 0, paid: 295, paidInFull: true } }).verdict, 'send');
+  assert.equal(run('Thank you for your deposit.').verdict, 'fix', 'nothing is in');
+});
+
+test('the survey, size, extras and price agree with the card and their bedrooms', () => {
+  assert.match(says(run('Our Full House Damp Survey is £295 in total.', { survey: null })), /suggest_survey/);
+  assert.match(says(run('Our Full House Damp Survey is £295 in total.', { survey: { size: 'localised', timber: false, extras: [] } })), /their card says Localised/);
+  assert.match(says(run('Our Full House Damp Survey is £295 in total.', { survey: { ...FULL, timber: true } })), /damp and timber/);
+  assert.match(says(run('Your Localised Damp Survey is £295.', { survey: FULL, card: { price: 295, deposit: 147.5, balance: 295, paid: 0 } })), /card says Full house/, 'the card price does not excuse the wrong survey');
+  assert.match(says(run('The Full House Damp Survey with the camera check is £380 in total.', { survey: FULL })), /camera check, which is not on their card/);
+  assert.match(says(run('Our Full House Damp Survey is £295 in total.', {}, { theirWords: 'We are buying a four bedroom house.' })), /4 bedrooms/);
+  assert.equal(run('Our Full House Damp Survey is £295 in total.', {}, { theirWords: 'We are buying a 3 bed house.' }).verdict, 'send');
+});
+
+test('a free time, a held time and a booking are three different things', () => {
+  const held = { date: '2027-01-06', time: '10:00' };
+  assert.equal(run('We are holding Wednesday 6 January at 10am for you.', { held }).verdict, 'send');
+  assert.match(says(run('You are booked in for Wednesday 6 January at 10am.', { held })), /only held/);
+  assert.match(says(run('We are holding Monday 4 January at 10am for you.', { held })), /held for them is 2027-01-06/);
+  assert.match(says(run('We have reserved Monday 4 January at 10am for you.')), /nothing is held/);
+  assert.match(says(run('Your survey is on Monday 4 January at 10am.')), /nothing is booked/);
+  assert.match(says(run('We could come on Monday 4 January at 10am.', { booked: { date: '2027-01-08', time: '09:00' }, free: [] })), /own page/);
+});
+
+test('an estate agent gets nothing private', () => {
+  const f = { emails: ['kim@x.com', 'ann@agents.com'], customerEmails: ['kim@x.com'], customerPhones: ['07700 900123'], survey: FULL }, to = { to: ['ann@agents.com'] };
+  assert.equal(run('Thank you, that is noted.', f, to).verdict, 'ask', 'a person reads every reply to an agent');
+  for (const [w, re] of [['Here is the page: https://atidampsurvey.co.uk/m/tok_mine', /only ever goes to the customer/], ['Kim can be reached on +44 7700 900123.', /own number/], ['Write to kim@x.com.', /own number or email/], ['Kim still owes the balance.', /not for the estate agent/]]) assert.match(says(run(w, f, to)), re, w);
+  assert.match(says(run('Kim still owes the balance.', f, { to: ['kim@x.com', 'ann@agents.com'] })), /not for the estate agent/, 'copied in counts');
+  assert.doesNotMatch(says(run('The deposit is due.', { ...f, agentPays: true }, to)), /not for the estate agent/);
+  assert.equal(run('Here is your page: https://atidampsurvey.co.uk/m/tok_mine', f).verdict, 'send');
+});
+
+test('the subject line is read too', () => {
+  assert.equal(run('Thank you.', {}, { subject: 'Your survey is booked' }).verdict, 'fix');
+  assert.match(says(run('Thank you.', {}, { subject: 'Your Full House Damp Survey, £215' })), /Subject: /);
+  assert.equal(run('Thank you.', {}, { subject: 'Re: We guarantee it' }).verdict, 'ask', 'their thread cannot be reworded');
+  assert.equal(run('Thank you.', {}, { subject: 'RE: 5 Danvers Road Damp Survey' }).verdict, 'send');
+});
+
+test('claims, advice and promises nobody can check wait for a person', () => {
+  for (const w of ['Your lender will accept our report.', 'It is perfectly safe to live in.', 'There is nothing to worry about.', 'You should open the windows more.', 'This will definitely find the cause.', 'We will make sure Tom sees it.', 'You will have it the same day.', 'The price includes VAT.', 'You need to get a contractor in.', 'We will look at the floor without anything extra.', 'There is no charge for that.']) assert.equal(run(w).verdict, 'ask', w);
+});
+
+test('practice on somebody still waiting is checked as a real reply is', () => {
+  assert.equal(run('We can come on Wednesday 6 January at 10am.', {}, {}, { live: true }).verdict, 'fix');
 });
