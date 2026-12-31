@@ -2915,3 +2915,54 @@ create table if not exists owner_decisions (
   agreed     text
 );
 create unique index if not exists owner_decisions_open_idx on owner_decisions (lower(what)) where agreed_at is null;
+-- Whose assistant each connection is (lib/assistant-signins.js, the owner, 31 Dec 2026: "A name is never proof"). One row
+-- per sign in, not per app: it keeps the name that assistant gave itself and the owner who said "This is mine", through
+-- every renewal of the token. owner_side is as claims.side: 'owners' (the shared code, Scott) or 'p7' (that person).
+create table if not exists mcp_signins (
+  id           text primary key default 'con_' || replace(gen_random_uuid()::text, '-', ''),
+  client_id    text not null references mcp_clients (id) on delete cascade,
+  person_id    bigint references people (id) on delete cascade,
+  shared       boolean not null default false,
+  agent_name   text,
+  owner_side   text check (owner_side ~ '^(owners|p[0-9]+)$'),
+  approved_at  timestamptz,
+  approved_by  text,
+  code_hash    text,
+  code_until   timestamptz,
+  code_tries   int not null default 0,
+  created_at   timestamptz not null default now(),
+  ended_at     timestamptz,
+  ended_by     text
+);
+alter table mcp_tokens add column if not exists signin_id text references mcp_signins (id) on delete cascade;
+create index if not exists mcp_tokens_signin_idx on mcp_tokens (signin_id);
+-- Tokens from before sign ins were kept: each live refresh token is one sign in, with the access token made beside it.
+-- The only one on its registration keeps that registration's id and name, so its claims and what it has read carry on;
+-- with more than one, nobody can say whose the name was, so each names itself again. Never an owner: only an owner
+-- gives that. Also run by the code, for a token the last version gave out while this one was going live.
+create or replace function adopt_mcp_signins() returns void language plpgsql as $fn$
+declare t record; old mcp_signins%rowtype; s text;
+begin
+  if not exists (select 1 from mcp_tokens where signin_id is null and kind = 'refresh' and revoked_at is null and expires_at > now()) then return; end if;
+  perform pg_advisory_xact_lock(hashtext('adopt_mcp_signins'));
+  for t in select client_id, person_id, shared, created_at from mcp_tokens
+            where signin_id is null and kind = 'refresh' and revoked_at is null and expires_at > now() order by created_at loop
+    s := null;
+    if (select count(*) from mcp_tokens where client_id = t.client_id and kind = 'refresh' and revoked_at is null and expires_at > now()) > 1 then
+      insert into mcp_signins (client_id, person_id, shared, created_at) values (t.client_id, t.person_id, t.shared, t.created_at) returning id into s;
+    else
+      select * into old from mcp_signins where id = t.client_id;
+      if not found then
+        insert into mcp_signins (id, client_id, person_id, shared, agent_name, created_at)
+          select c.id, c.id, t.person_id, t.shared, c.agent_name, t.created_at from mcp_clients c where c.id = t.client_id returning id into s;
+      elsif old.ended_at is null and old.owner_side is null and old.shared = t.shared and old.person_id is not distinct from t.person_id then
+        s := old.id;
+      end if;
+    end if;
+    update mcp_tokens set signin_id = s where s is not null and signin_id is null and client_id = t.client_id and shared = t.shared
+       and person_id is not distinct from t.person_id and created_at = t.created_at;
+  end loop;
+end $fn$;
+select adopt_mcp_signins();
+-- The history names the assistant and whose it is (lib/audit.js).
+alter table audit add column if not exists actor_owner text;
