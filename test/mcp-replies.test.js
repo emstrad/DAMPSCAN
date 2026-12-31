@@ -75,7 +75,9 @@ test('every attachment they email is kept on their card; a bad one is said back 
 test('the survey Dot suggests is kept on the enquiry, priced from the one list, with why', async () => {
   const me = await owners();
   await kim();
-  const r = (await call(me, 'suggest_survey', { enquiry: 'kim@home.com', service: 'timber', size: 'full-house', extras: ['camera'], why: 'Their old report found wet rot under the kitchen floor.' })).structuredContent;
+  await call(me, 'save_reading', { enquiry: 'kim@home.com', findings: [{ kind: 'timber', status: 'found', what: 'Wet rot', place: 'kitchen', hidden: true, source: 'call' }, ...['hall', 'bay'].map((place) => ({ kind: 'damp', status: 'said', what: 'Damp', place, source: 'email' }))],
+    home: [{ fact: 'bedrooms', value: 3, source: 'email' }, { fact: 'wooden_floor', value: true, source: 'email' }] });
+  const r = (await call(me, 'suggest_survey', { enquiry: 'kim@home.com', why: 'Their old report found wet rot under the kitchen floor.' })).structuredContent;
   assert.equal(r.ok, true);
   assert.equal(r.survey.price, 445);
   assert.equal(r.survey.total, 530);
@@ -83,8 +85,6 @@ test('the survey Dot suggests is kept on the enquiry, priced from the one list, 
   assert.equal(lead.survey_choice.suggested, true);
   assert.equal(lead.survey_choice.key, 'dt-full-house');
   assert.match(lead.sched_log.at(-1).note, /Suggested Full house damp and timber survey \(£445\) with underfloor camera check \(£85\): Their old report/);
-  assert.match((await call(me, 'suggest_survey', { enquiry: 'kim@home.com', service: 'damp', size: 'full-house' })).structuredContent.error, /why/);
-  assert.equal((await call(me, 'suggest_survey', { enquiry: 'kim@home.com', service: 'damp', size: 'mansion', why: 'x' })).isError, true);
 });
 
 test('our past replies come with what each customer then did', async () => {

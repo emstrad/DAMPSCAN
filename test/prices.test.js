@@ -31,7 +31,7 @@ test('the prices pages and the Lab quiz show the same figures', async () => {
   const S = box.window.SurveyPick;
   const list = JSON.parse(JSON.stringify({ sizes: SIZES, extras: EXTRAS }));
   assert.deepEqual(JSON.parse(JSON.stringify(S.total(list, { size: 'full-house', timber: true, extras: ['drone', 'camera'] }))), { pounds: 295 + 150 + 149 + 85, from: false });
-  assert.equal(S.total(list, { size: 'large-property', timber: false, extras: [] }).from, true, 'a "from" size says so');
+  assert.equal(S.total(list, { size: 'large-property', timber: false, extras: [] }).from, false, 'every survey is a fixed price (31 Dec 2026)');
 });
 
 test('the survey step recommends from what the form told us, and never ticks an extra for them', async () => {

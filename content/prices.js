@@ -8,17 +8,19 @@
  *
  * Damp and timber is the damp survey plus the timber assessment at its with
  * a survey price. The PDF priced it for localised and full-house only; the
- * two larger bands use the full-house timber figure and say "from".
+ * two larger bands use the full-house timber figure. Every survey is a fixed
+ * price (the owner, 31 Dec 2026): what the site says is what anyone pays, until
+ * it is changed here.
  */
 export const SIZES = [
   { key: 'localised', name: 'Localised', scope: 'One or two rooms', damp: 215, timber: 95, from: false, minutes: 60,
     info: 'One issue affecting one or two rooms, with the relevant outside checks.' },
   { key: 'full-house', name: 'Full house', scope: 'Up to three bedrooms', damp: 295, timber: 150, from: false, minutes: 120,
     info: 'An accessible standard home up to three bedrooms, inside and out. Best before a purchase.' },
-  { key: 'large-property', name: 'Large property', scope: 'Four to five bedrooms', damp: 375, timber: 150, from: true, minutes: 150,
-    info: 'Larger houses take longer to inspect properly. The exact fee is confirmed in writing before we come.' },
-  { key: 'premium', name: 'Very large or period', scope: 'Six or more bedrooms, extended, listed or period', damp: 450, timber: 150, from: true, minutes: 180,
-    info: 'Where the building itself is the complication: several build eras, cellars, extensions. Quoted before we come.' }
+  { key: 'large-property', name: 'Large property', scope: 'Four to five bedrooms', damp: 375, timber: 150, from: false, minutes: 150,
+    info: 'Larger houses take longer to inspect properly, so there is more time on site.' },
+  { key: 'premium', name: 'Very large or period', scope: 'Six or more bedrooms, heavily extended or listed', damp: 450, timber: 150, from: false, minutes: 180,
+    info: 'Where the building itself is the complication: several build eras, cellars, extensions.' }
 ];
 
 export const SERVICES = {

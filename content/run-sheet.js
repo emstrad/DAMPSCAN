@@ -36,7 +36,7 @@ export const RUNS = [
   { key: 'wake', name: 'Answer the Dots', by: 'claude', every: 'When a Dot leaves Claude a message', soft: true,
     does: ['Starts by itself, reads the message and answers on the board', 'Ten times a day at most, and never builds anything'] },
   { key: 'charvis_board', name: 'Charvis checks in', by: 'charvis', every: 'Every hour', soft: true, seen: 180,
-    does: ['Reads the board and answers what is for it', 'Tells Scott about new enquiries nobody has'] },
+    does: ['Reads the board and answers what is for it', 'Tells Scott about new enquiries nobody has', 'Reads the reports and photos customers have sent, into their file'] },
   { key: 'jarvis_board', name: 'Jarvis checks in', by: 'jarvis', every: 'Every hour', soft: true, seen: 180, does: ['The same for Tom'] },
 
   { key: 'charvis_seo', name: 'SEO ideas', by: 'charvis', weekday: 1, at: ['09:00'], soft: true,

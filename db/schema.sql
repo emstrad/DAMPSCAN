@@ -2966,3 +2966,46 @@ end $fn$;
 select adopt_mcp_signins();
 -- The history names the assistant and whose it is (lib/audit.js).
 alter table audit add column if not exists actor_owner text;
+-- One file per customer, read once (lib/customer-file.js, the owner, 31 Dec 2026). file_reads: each thing they sent and how
+-- far it has been read. customer_facts: what it says, each with where; a fact replaced or put right is kept with who (gone_at).
+create table if not exists file_reads (
+  path       text primary key,
+  lead_id    bigint references leads (id) on delete cascade,
+  job_id     bigint references jobs (id) on delete cascade,
+  name       text not null,
+  state      text not null check (state in ('read', 'part', 'cannot', 'same', 'not_needed')),
+  pages      int,
+  read_to    int,
+  note       text,
+  postcode   text,
+  dated      text,
+  by_name    text,
+  read_at    timestamptz not null default now()
+);
+create index if not exists file_reads_lead_idx on file_reads (lead_id);
+create index if not exists file_reads_job_idx on file_reads (job_id);
+create table if not exists customer_facts (
+  id         bigserial primary key,
+  lead_id    bigint references leads (id) on delete cascade,
+  job_id     bigint references jobs (id) on delete cascade,
+  part       text not null check (part in ('finding', 'home')),
+  key        text not null,
+  value      jsonb,
+  unsure     boolean not null default false,
+  status     text,
+  what       text,
+  place      text,
+  hidden     boolean not null default false,
+  low        boolean not null default false,
+  source     text not null check (source in ('report', 'photo', 'email', 'form', 'call', 'person')),
+  path       text,
+  page       int,
+  quote      text,
+  checked    boolean not null default false,
+  by_name    text,
+  created_at timestamptz not null default now(),
+  gone_at    timestamptz,
+  gone_by    text
+);
+create index if not exists customer_facts_lead_idx on customer_facts (lead_id) where gone_at is null;
+create index if not exists customer_facts_job_idx on customer_facts (job_id) where gone_at is null;
