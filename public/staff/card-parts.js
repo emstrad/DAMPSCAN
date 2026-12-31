@@ -89,5 +89,25 @@
     if (k.files.length) f.box.appendChild(node('p', 'cp-files', k.files.map(function (x) { return x.name + ' (' + ({ read: 'read', waiting: 'not read yet', part: 'read to page ' + x.upTo, cannot: 'would not open' + (x.why ? ': ' + x.why : ''), same: 'a copy', not_needed: 'not needed' }[x.state]) + ')'; }).join(', ')));
     return f;
   }
-  global.DSCARD = { steps: steps, now: now, reply: reply, fold: fold, past: past, known: known };
+  /* Their own page before they book (lib/book-page.js): what was found, the survey, the price and our times. Copied into an
+     email, or texted from the brand name with two minutes to undo. Nothing goes by itself. */
+  function bookPage(into, p, c) {
+    if (!p) return null;
+    var seen = p.opens ? 'Opened ' + p.opens + (p.opens === 1 ? ' time' : ' times') + ', last ' + new Date(p.openedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' }) : 'Not opened yet';
+    var f = fold(into, 'Their booking page', p.can ? seen : 'Not ready', null, null), said = node('p', 'meta'), row = node('div', 'cp-acts');
+    if (!p.can) { f.box.appendChild(node('p', 'meta', p.why)); return f; }
+    var h = Number(new Date().toLocaleString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', hour12: false })), id = null;
+    var show = function (r) { said.textContent = r.survey + ', \u00a3' + r.price + '. ' + (r.holds ? 'A time they tap is held for you: ' + r.holds + '.' : 'A time they tap is booked there and then.'); };
+    var get = async function (b) { b.disabled = true; var r = await U.send('/api/admin/scheduling', { op: 'book_page', kind: c.kind, id: c.id }); b.disabled = false; if (r.ok) show(r.data); else said.textContent = (r.data && r.data.error) || 'Try again.'; return r.ok ? r.data : null; };
+    row.appendChild(btn('Copy the link', 'c-quiet', async function (b) { var r = await get(b); if (!r) return; (navigator.clipboard ? navigator.clipboard.writeText(r.url) : Promise.reject()).then(function () { b.textContent = 'Copied'; }, function () { global.prompt('Their booking page', r.url); }); }));
+    row.appendChild(btn('See it', 'c-quiet', async function (b) { var r = await get(b); if (!r) return; var a = node('a', 'c-quiet', 'Open it'); a.href = r.url + '?look=1'; a.target = '_blank'; a.rel = 'noopener'; b.replaceWith(a); }));
+    if (c.phone) {
+      var txt = btn('Text them the link', 'c-quiet', async function (b) { b.disabled = true; var r = await U.send('/api/admin/texts', { op: 'booklink', leadId: c.id }); b.disabled = false; if (!r.ok) { said.textContent = (r.data && r.data.error) || 'Not sent. Try again.'; return; } id = r.data.textId; txt.hidden = true; undo.hidden = false; said.textContent = (h >= 21 || h < 9 ? 'Texts them at 9am' : 'Texts them in 2 min') + ': Undo stops it'; });
+      var undo = btn('Undo', 'c-quiet', async function (b) { b.disabled = true; var r = await U.send('/api/admin/texts', { op: 'cancel', id: id }); b.disabled = false; undo.hidden = true; txt.hidden = false; said.textContent = r.ok ? 'Stopped. Nothing sent.' : 'Too late: it has gone.'; });
+      undo.hidden = true; row.appendChild(txt); row.appendChild(undo);
+    }
+    f.box.appendChild(row); f.box.appendChild(said);
+    return f;
+  }
+  global.DSCARD = { bookPage: bookPage, steps: steps, now: now, reply: reply, fold: fold, past: past, known: known };
 })(window);

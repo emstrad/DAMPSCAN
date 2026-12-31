@@ -131,7 +131,7 @@
     if (next) how.addEventListener('change', function () { next.select.hidden = how.value === 'note'; next.date.hidden = how.value === 'note' || next.select.value !== 'date'; });
     if (opts.act) past.box.appendChild(log);
 
-    var knownBox = U.node('div'), todoBox = U.node('div', 'scc-todos'); d.appendChild(knownBox); d.appendChild(todoBox);
+    var knownBox = U.node('div'), pageBox = U.node('div'), todoBox = U.node('div', 'scc-todos'); d.appendChild(knownBox); d.appendChild(pageBox); d.appendChild(todoBox);
     var dt = C.fold(d, 'Their details', [chose(c), (c.issues || []).join(', '), (c.files || []).length ? c.files.length + ' file' + (c.files.length === 1 ? '' : 's') : null].filter(Boolean).join(' \u00b7 ') || c.street || 'Address and enquiry').box;
     [line('Address', [c.street, c.postcode].filter(Boolean).join(', ')), line('Chose', chose(c)), line('Problem', (c.issues || []).join(', ')), line('Message', c.notes)].forEach(function (n) { if (n) dt.appendChild(n); });
     var pics = D && D.photos(c); if (pics) dt.appendChild(pics);
@@ -149,6 +149,7 @@
         /* The server reads emails the board's copy does not hold: it has the last word on who is waiting. */
         if (!c.owed && r.owed) place(r.owed);
         knownBox.textContent = ''; C.known(knownBox, r.known, c, opts.act ? load : null);
+        pageBox.textContent = ''; if (opts.act) C.bookPage(pageBox, r.page, c);
         if (global.DSTODOS) {
           todoBox.textContent = ''; todoBox.className = 'scc-todos sheet-sec';
           if ((r.todos || []).length) todoBox.appendChild(U.node('h3', null, 'To-dos'));

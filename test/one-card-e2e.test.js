@@ -54,6 +54,12 @@ test('the enquiry\'s card: one job, everything so far, what we know put right on
   assert.ok(await card.evaluate((e) => e.scrollWidth <= e.clientWidth + 1));
   await card.locator('summary', { hasText: 'Everything so far' }).click(); assert.match(await card.locator('.cp-past').innerText(), /Did you get this|Re: Damp survey/); await s.shot('oc-past');
   await card.locator('summary', { hasText: 'What we know' }).click(); assert.match(await card.locator('.cp-survey').innerText(), /Large property damp and timber survey/); await card.locator('.cp-facts').scrollIntoViewIfNeeded(); await s.shot('oc-known');
+  /* Their own page before they book (lib/book-page.js): made on a tap, texted with two minutes to undo, never by itself. */
+  await card.locator('summary', { hasText: 'Their booking page' }).click(); await card.getByRole('button', { name: 'Copy the link' }).click();
+  await p.waitForFunction(() => /£525\. A time they tap is/.test(document.querySelector('dialog.scc[open]').innerText)); await s.shot('oc-page');
+  assert.ok((await q('select book_token from leads where id = $1', [cecily]))[0].book_token); assert.equal((await q('select 1 from sms_outbox')).length, 0, 'nothing sent');
+  await card.getByRole('button', { name: 'Text them the link' }).click(); await card.getByRole('button', { name: 'Undo' }).click(); await card.getByText('Stopped. Nothing sent.').waitFor();
+  assert.deepEqual((await q('select status from sms_outbox')).map((r) => r.status), ['cancelled']);
   await card.getByRole('button', { name: 'Not right: Hidden rot' }).click();
   await p.waitForFunction(() => /Large property damp survey/.test((document.querySelector('.cp-survey') || {}).textContent || ''));
   await keepRead({ kind: 'lead', id: cecily }, { findings: [{ kind: 'timber', status: 'not_ruled_out', what: 'Hidden rot', place: 'floor', source: 'report', file: 'old-report.docx' }] }, { by: 'Charvis' });

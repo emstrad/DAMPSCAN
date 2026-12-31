@@ -54,9 +54,9 @@
       var pc = el('lab-pc') ? el('lab-pc').value.trim() : '';
       var data = await U.get('/api/admin/hours?view=slots' + (pc ? '&postcode=' + encodeURIComponent(pc) : ''));
       prices = data.prices; surveyPreview();
-      el('sw-slots').checked = Boolean(data.live); el('sw-quiz').checked = Boolean(data.quiz); if (el('sw-instant')) el('sw-instant').checked = Boolean(data.instant);
-      [['slots', data.live], ['quiz', data.quiz], ['instant', data.instant]].forEach(function (x) { var t = el('st-' + x[0]); if (t) { t.textContent = x[1] ? 'Live' : 'Off'; t.className = 'c-tag ' + (x[1] ? 'is-good' : 'is-warn'); } });
-      el('sw-slots').disabled = el('sw-quiz').disabled = false; if (el('sw-instant')) el('sw-instant').disabled = false;
+      el('sw-slots').checked = Boolean(data.live); el('sw-quiz').checked = Boolean(data.quiz); if (el('sw-instant')) el('sw-instant').checked = Boolean(data.instant); if (el('sw-page')) el('sw-page').checked = Boolean(data.page);
+      [['slots', data.live], ['quiz', data.quiz], ['instant', data.instant], ['page', data.page]].forEach(function (x) { var t = el('st-' + x[0]); if (t) { t.textContent = x[1] ? 'Live' : 'Off'; t.className = 'c-tag ' + (x[1] ? 'is-good' : 'is-warn'); } });
+      el('sw-slots').disabled = el('sw-quiz').disabled = false; if (el('sw-instant')) el('sw-instant').disabled = false; if (el('sw-page')) el('sw-page').disabled = false;
       slots(data.slots);
     } catch (e) { el('slots').textContent = e.message === 'unauthorised' ? '' : 'The Lab is for the owners.'; }
   }
@@ -73,7 +73,7 @@
     if (!frame.firstChild) run('C');
   }
   /* The two switches that put the time picker and the survey step on the sites. */
-  ['sw-slots', 'sw-quiz', 'sw-instant'].forEach(function (id) {
+  ['sw-slots', 'sw-quiz', 'sw-instant', 'sw-page'].forEach(function (id) {
     var box = el(id);
     box.addEventListener('change', async function () {
       /* Everything here is live now (the owner, 16 Nov 2026): turning one off asks first, so a stray tap never takes it off the websites. */
