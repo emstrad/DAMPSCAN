@@ -319,7 +319,10 @@ test('reports owed, the customer story, the same-person link and the Friday mone
   const { matchesFor, linkLead } = await import('../lib/duplicates.js');
   const { alertFridayMoney } = await import('../lib/friday-money.js');
   const scope = await owners();
-  await callTool(scope, { name: 'create_job', arguments: { ...ASKED, job_date: '2026-09-01' } });
+  /* A month ago, and the Friday to come: a fixed day fell off the 120 day list on 31 Dec 2026. */
+  const at = (days, hour) => new Date(new Date(Date.now() + days * 86400000).toISOString().slice(0, 10) + `T${hour}:00:00Z`);
+  const friday = (5 - new Date().getUTCDay() + 7) % 7;
+  await callTool(scope, { name: 'create_job', arguments: { ...ASKED, job_date: at(-30, '12').toISOString().slice(0, 10) } });
   const id = Number((await pool.query('select id from jobs')).rows[0].id);
   assert.equal((await reportsOwed(['ati-london'])).length, 1);
   await pool.query('update jobs set deposit_paid_at = now() where id = $1', [id]);
@@ -330,10 +333,10 @@ test('reports owed, the customer story, the same-person link and the Friday mone
   assert.equal((await linkLead(scope, id, 999999)).error !== undefined, true, 'only a real match links');
   assert.equal((await linkLead(scope, id, lead)).ok, true);
   assert.equal(Number((await pool.query('select lead_id from jobs where id = $1', [id])).rows[0].lead_id), lead);
-  assert.equal((await alertFridayMoney(new Date('2026-10-22T08:00:00Z'))).skipped, 'not Friday');
-  const fri = await alertFridayMoney(new Date('2026-10-23T08:00:00Z'));
+  assert.equal((await alertFridayMoney(at(friday - 1, '08'))).skipped, 'not Friday');
+  const fri = await alertFridayMoney(at(friday, '08'));
   assert.equal(fri.sent, 1);
-  assert.equal((await alertFridayMoney(new Date('2026-10-23T09:00:00Z'))).skipped, 'sent', 'once a Friday');
+  assert.equal((await alertFridayMoney(at(friday, '09'))).skipped, 'sent', 'once a Friday');
   const note = (await pool.query(`select title, message from notifications where kind = 'friday_money'`)).rows[0];
   assert.match(note.title, /1 unpaid, £107\.50/);
   assert.ok(!/Nicholls/.test(note.message));

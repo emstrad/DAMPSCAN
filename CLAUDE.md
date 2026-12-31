@@ -1659,6 +1659,14 @@ checks the mechanical ones.
   brand's Google listing gives (fetchGoogleReviews all, past the website's minimum) with whether we answered;
   review_replied keeps each reply (review_replies) so none is answered twice; ratings_by_surveyor counts the "how did we
   do" stars and Google reviews naming them. Dot asks (once on) and replies itself (`test/mcp-reviews.test.js`).
+- The SEO tool (Company's SEO tab, BH's too; `lib/seo.js`, `lib/seo-google.js`, `lib/seo-changes.js`, `lib/mcp/seo-tools.js`, `company-seo.js`, the owner,
+  30 Dec 2026): the hourly run reads every survey site in the registry from Google once a day (never while a page waits) into seo_sites: near (searches for our
+  work at positions 11 to 20, never our own name, by page, best chance first), unclicked (page one, under 1% clicked), totals against the 28 days before, and
+  hands Google a sitemap it does not have (needs Full in Search Console); a bad day keeps the last figures. Each page of the sitemap is checked weekly, 16 an
+  hour (seo_pages: listed or why not). Changes (seo_changes): an assistant proposes one in full (seo_propose, three a week, one open a page), an owner says yes
+  on the tab only (never through an assistant), Claude Code makes it by the usual PR then seo_live, and 28 full days on it is measured from Google against the
+  28 before with the whole site's movement taken off (verdict: better, worse, no change, too few), then Keep or Undo, the owner's. One alert a day a business;
+  waiting ones are on Overview's Needs you now (`test/seo.test.js`, `test/seo-e2e.test.js`).
 - Phone calls run on Air Landline, never Twilio (the owner, 22 Dec 2026), which emails voicemails and missed calls: Dot
   files each on its card (log_call, or add_enquiry how voicemail for a new caller: New, ring back today, no postcode
   needed). Pages Dot writes go to `claude` on the board to be built; no page editor (the owner: rules for Dot, not more
