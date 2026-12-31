@@ -14,9 +14,39 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  test:
-    name: Schema and tests
+  # After a merge, main is usually file for file what its pull request just passed. Then the tests are not run a second
+  # time (the owner, 31 Dec 2026); scripts/ci/already-passed.js says when, and any doubt runs them all again.
+  before:
+    name: Already checked
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+      checks: read
+    outputs:
+      passed: ${{ steps.look.outputs.passed }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+      - id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          passed=false
+          if [ "$GITHUB_EVENT_NAME" = push ]; then passed=$(node scripts/ci/already-passed.js) || passed=false; fi
+          echo "passed=$passed" | tee -a "$GITHUB_OUTPUT"
+
+  # In parts side by side, so eleven minutes of tests take about three. scripts/ci/shard.js shares the files out.
+  test:
+    name: Tests, part ${{ matrix.part }}
+    needs: before
+    if: ${{ !cancelled() && needs.before.outputs.passed != 'true' }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6]
 
     # Real Postgres, not a mock. The integration tests run the actual handlers
     # and the actual SQL against it.
@@ -76,7 +106,10 @@ jobs:
 
       # Unit tests, API integration tests, and the split-and-apply migration path.
       - name: Run tests
-        run: npm test
+        run: |
+          files=$(node scripts/ci/shard.js ${{ matrix.part }} 6)
+          test -n "$files"
+          npm test -- $files
         env:
           PAGES_CHECK_REQUIRED: '1'
 
@@ -102,11 +135,26 @@ jobs:
           fi
           echo "No em dashes."
 
+  # One name for the lot: green only when every part passed, or the very same files already had.
+  passed:
+    name: Schema and tests
+    needs: [before, test]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          BEFORE: ${{ needs.before.outputs.passed }}
+          TESTS: ${{ needs.test.result }}
+        run: |
+          echo "Tests: $TESTS. Already checked: ${BEFORE:-false}."
+          [ "$TESTS" = success ] || { [ "$TESTS" = skipped ] && [ "$BEFORE" = true ]; }
+
   migrate:
     name: Apply schema to Neon
-    needs: test
+    needs: passed
     # Production only, and only for a real merge, never for a pull request.
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    # (!cancelled, or a skipped test job above would skip this one too.)
+    if: ${{ !cancelled() && needs.passed.result == 'success' && github.ref == 'refs/heads/main' && github.event_name == 'push' }}
     runs-on: ubuntu-latest
 
     steps:

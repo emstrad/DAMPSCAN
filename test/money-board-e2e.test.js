@@ -38,11 +38,11 @@ after(async () => { if (browser) await browser.close(); if (server) server.close
 /* The page at a fixed moment with its own clock, so nothing waits for real seconds. */
 async function open(state, { at = NOON, width = 1920, height = 1080, seen = null } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height }, timezoneId: 'Europe/London', locale: 'en-GB' });
-  const p = await ctx.newPage(); p.errors = [];
+  const p = await ctx.newPage(); p.errors = []; p.posts = [];
   p.on('pageerror', (e) => p.errors.push(e.message)); p.on('console', (m) => { if (['error', 'warning'].includes(m.type())) p.errors.push(m.text()); });
   await p.clock.install({ time: at });
   await p.route('**/api/admin/board*', async (r) => {
-    if (r.request().method() === 'POST') { posts.push(r.request().postDataJSON()); return r.fulfill({ json: { ok: true, path: '/staff/money-board.html#k=abc' } }); }
+    if (r.request().method() === 'POST') { posts.push(r.request().postDataJSON()); p.posts.push(r.request().postDataJSON()); return r.fulfill({ json: { ok: true, path: '/staff/money-board.html#k=abc' } }); }
     return r.fulfill({ json: state.now });
   });
   if (seen) await p.addInitScript((s) => { if (!localStorage.getItem('mb-seen')) localStorage.setItem('mb-seen', JSON.stringify(s)); }, seen);
@@ -124,8 +124,8 @@ test('Friday\'s round-up and the tumbleweed come once, on their day', skip, asyn
 });
 
 test('settings: the Tide balance, a switch, the wall link, and every Try it, on a phone too', skip, async () => {
-  for (const size of [{ width: 1366, height: 768 }, { width: 390, height: 844 }]) {
-    posts = [];
+  /* Both sizes at once: this is the longest test there is. */
+  await Promise.all([{ width: 1366, height: 768 }, { width: 390, height: 844 }].map(async (size) => {
     const p = await open({ now: view() }, size);
     if (size.width === 390 && process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '-phone.png' });
     const gear = async () => { await p.mouse.move(200, 200); await p.mouse.move(210, 210); await p.click('#gear'); await p.waitForSelector('#set[open]'); };
@@ -138,7 +138,7 @@ test('settings: the Tide balance, a switch, the wall link, and every Try it, on 
     await p.locator('#set button', { hasText: 'Make a link' }).click();
     await p.waitForSelector('#set input[readonly]');
     assert.match(await p.locator('#set input[readonly]').inputValue(), /money-board\.html#k=abc$/);
-    assert.deepEqual(posts.map((b) => b.op), ['tide', 'options', 'link']); assert.equal(posts[0].pence, 409773);
+    assert.deepEqual(p.posts.map((b) => b.op), ['tide', 'options', 'link']); assert.equal(p.posts[0].pence, 409773);
     for (const name of ['Deposit', 'Paid in full', 'Big one', 'Record', 'Gold rain', 'Payday', 'Round-up', 'Tumbleweed']) {
       if (!(await p.locator('#set[open]').count())) await gear();
       await p.locator('#set .mb-try button', { hasText: name }).last().click();
@@ -151,5 +151,5 @@ test('settings: the Tide balance, a switch, the wall link, and every Try it, on 
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     assert.deepEqual(p.errors, []);
     await p.context().close();
-  }
+  }));
 });

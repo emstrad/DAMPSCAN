@@ -327,6 +327,8 @@ enforces the mechanical ones in CI.
   (mass failures mean local Postgres died: `service postgresql restart`),
   `npm run build:check`, and the em dash check before pushing.
 - Ship through a PR to main, wait for CI to pass, then merge. Never merge red.
+  CI runs the tests in six parts side by side (`scripts/ci/shard.js`; "Schema and tests" is the one name that says all passed) and, after a merge, not a second time when main
+  is file for file what the PR passed (`scripts/ci/already-passed.js`; any doubt, or a change to the checks, runs them all again; the owner, 31 Dec 2026).
 
 ## How every page is built (locked in by the owner, 28 Oct 2026)
 Everything new, and every change, follows these. `test/guardrails.test.js`

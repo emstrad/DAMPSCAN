@@ -913,11 +913,14 @@ at random. The whole suite still takes a few seconds.
 
 `.github/workflows/ci.yml` runs on every push and every pull request:
 
-1. Starts a real Postgres 16 service container.
-2. Applies `db/schema.sql`, then applies it a second time to prove it is idempotent.
-3. Asserts all four tables exist.
-4. Runs `npm test`, all 56 tests.
-5. Fails the build if an em dash has crept in.
+1. Shares the test files out into six parts that run side by side (`scripts/ci/shard.js`, by the timings in
+   `scripts/ci/times.json`), each with its own real Postgres 16.
+2. In each: checks the built pages, applies `db/schema.sql` twice to prove it is idempotent, runs its tests, and
+   fails if an em dash has crept in.
+3. "Schema and tests" is green only when every part is.
+
+After a merge the tests are not run a second time when `main` is file for file what the pull request just passed
+(`scripts/ci/already-passed.js`). Any doubt, or any change to the checks themselves, runs them all again.
 
 On a push to `main`, and only then, a second job runs `npm run migrate` against
 Neon so the production schema is applied automatically. It needs one repository
