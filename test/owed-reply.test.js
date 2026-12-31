@@ -40,4 +40,18 @@ test('one line for each person: the most urgent, their others beneath; never acr
   assert.deepEqual(out.map((x) => x.key), ['a', 'd', 'e', 'f']);
   assert.deepEqual(out[0].also.map((x) => x.key), ['b', 'c']);
   assert.equal(out[0].owedElsewhere, 100);
+  const two = oneLineEach([r('a', { name: 'Ann', phone: '07700900111' }), r('b', { name: 'Blerim', phone: '07700900111' })]);
+  assert.equal(two.length, 2, 'two people on one number both need answering');
+});
+
+test('our own filing on their card is not an answer', () => {
+  assert.ok(owedReply([them(0), { at: at(1), how: 'note', by: 'Charvis', note: 'Filed 2 things they sent' }]));
+});
+
+test('the line that opened their card and the email it sums up are one email, and an answer between the two counts', () => {
+  const email = them(0, { subject: 'Quote', body: 'Can I have a quote for a survey, please?' }), sum = them(3, { note: 'They emailed: Wants a quote', subject: undefined, body: undefined });
+  assert.equal(owedReply([email, sum]).times, 1);
+  assert.equal(owedReply([email, us(1), sum]), null);
+  assert.ok(owedReply([email, us(1), them(3, { subject: 'Re: Quote', body: undefined })]), 'a later email known by its subject alone is a new one');
+  assert.equal(pastLines([email, sum]).length, 1);
 });
