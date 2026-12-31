@@ -563,7 +563,9 @@ checks the mechanical ones.
   owner, the same day: "world class"): Customers, Emails and Reports open to the people waiting, longest first, each with Call (one a colleague has goes last
   with their name and no Call); the Diary opens to the week's surveys; last 24 hours is one line at the top. It refreshes each minute and on coming back, an open
   pop-up keeps up and a figure that moved glows once; the ring and bars draw themselves on first opening (longer than 300 ms, by the owner's ask, none with reduced motion). A lost
-  connection keeps the figures and says when they are from, and one part failing never takes the page down. Every figure comes from the page it opens, never worked out again, and one that could not be read says so,
+  connection keeps the figures and says when they are from, and one part failing never takes the page down. The Diary warns of surveys in the next 7 days with no deposit (never one
+  still waiting on the agent). "For Scott and Tom" (`lib/decisions.js`, owner_decisions, `company-decide.js`; the owner, the same day) is their agenda: decisions only the two of
+  them can make, added by either or an assistant (decision_add), agreed only by an owner on the page with what was agreed, kept and put back, never deleted. Every figure comes from the page it opens, never worked out again, and one that could not be read says so,
   never a nought. The company year is folded beneath. A new part of the business gets a card here. Its business figures
   (`lib/company-overview.js`, `?view=overview`, also ChatGPT's company_overview) are: Needs you now (the tax pot short, each person
   owed, surveys done and not paid, a salary for Scott or Tom or the Google Ads

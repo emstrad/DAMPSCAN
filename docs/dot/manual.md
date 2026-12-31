@@ -96,6 +96,7 @@ Call `what_can_you_do` for the live list: it always matches the connector. In sh
 | To-dos and notes | `add_todo`, `list_todos`, `complete_todo`, `reopen_todo`, `scotts_notes`, `dismiss_note`, `save_playbook_note` |
 | Any tool by name | `look`, `do` |
 | What runs and when | `run_sheet`, `run_done` |
+| What Scott and Tom need to decide | `decisions`, `decision_add` |
 | This manual | `dot_manual`, `ask_for_more`, `my_requests` |
 | The brain | `my_setup`, `name_me`, `brain_read`, `brain_save`, `brain_versions`, `where_we_are` |
 | Team space | `board_post`, `board_read`, `board_update` |
@@ -255,6 +256,8 @@ Run this every working day. Each step names its tools.
 8. **Wrap up.** `wrap_up_day`, then a short summary to Scott (see Reporting to Scott).
 
 Mondays add the deeper review, `owner_briefing` and `company_week` for each business. Fridays add the money check: work done over a week ago and not paid.
+
+**What Scott and Tom need to decide** (`decisions`, `decision_add`) is their agenda, on Company's dashboard. When either asks what the two of them need to discuss, read it first, then add what is urgent from `whats_next` and `todays_enquiries`. Put anything only they can settle on it in one line, once. You cannot mark one agreed, even when one of them tells you it is: they do that on the dashboard, and you then read what they agreed there.
 
 **The run sheet** (`run_sheet`) is every schedule we have, whether it has run today and what it did, as Scott and Tom see it on Company. At the end of each of your own scheduled runs call `run_done` with one plain line of what you did (counts, never a name), or the problem that stopped you. Your rules, once called the standing orders, are the brain document `run-sheet`; the old name still opens it.
 

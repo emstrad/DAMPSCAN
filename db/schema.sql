@@ -2899,3 +2899,15 @@ create table if not exists inbox_waiting (
 );
 create unique index if not exists inbox_waiting_open_idx on inbox_waiting (key) where done_at is null;
 alter table todos add column if not exists tried jsonb;
+-- For Scott and Tom (the owner, 31 Dec 2026): decisions only the two of them can make, with what they agreed (lib/decisions.js).
+create table if not exists owner_decisions (
+  id         bigserial primary key,
+  what       text not null,
+  why        text,
+  added_by   text not null,
+  added_at   timestamptz not null default now(),
+  agreed_at  timestamptz,
+  agreed_by  text,
+  agreed     text
+);
+create unique index if not exists owner_decisions_open_idx on owner_decisions (lower(what)) where agreed_at is null;

@@ -20,7 +20,7 @@
   };
   function icon(key) {
     var ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg'), p = document.createElementNS(ns, 'path');
-    s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', ICON[key] || ICON.runs); s.appendChild(p); return s;
+    s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', ICON[key === 'decide' ? 'customers' : key] || ICON.runs); s.appendChild(p); return s;
   }
   (global.DSCOTABS = global.DSCOTABS || {}).overview = load;
 
@@ -46,7 +46,7 @@
   /* Someone waiting: tap them for their card, tap Call to ring them there and then. */
   function person(p) {
     var w = node('div', 'cd-person'), a = node('a', 'cd-person-l'); a.href = p.href;
-    var top = node('b', null, p.who); if (p.claim) top.appendChild(node('span', 'c-tag is-info', p.claim + ' has this')); a.appendChild(top); if (p.what) a.appendChild(node('small', null, p.what)); w.appendChild(a);
+    var top = node('b', null, p.who); if (p.claim) top.appendChild(node('span', 'c-tag is-info', p.claim + ' has this')); if (p.flag) top.appendChild(node('span', 'c-tag is-warn', p.flag)); a.appendChild(top); if (p.what) a.appendChild(node('small', null, p.what)); w.appendChild(a);
     if (p.phone && !p.claim) { var t = node('a', 'cd-call', 'Call'); t.href = 'tel:' + String(p.phone).replace(/[^\d+]/g, ''); t.setAttribute('aria-label', 'Call ' + p.who); w.appendChild(t); }
     else a.appendChild(node('span', 'c-chev', '\u203a'));
     return w;
@@ -99,6 +99,7 @@
     dlg.textContent = ''; dlg.className = 'cd-pop is-' + c.key; dlg.setAttribute('aria-label', c.title);
     var top = node('div', 'cd-pop-top'), x = node('button', 'cd-pop-x', '\u00d7'); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.addEventListener('click', function () { dlg.close(); });
     top.appendChild(icon(c.key)); top.appendChild(node('h2', null, c.title)); top.appendChild(x); dlg.appendChild(top);
+    if (c.key === 'decide') { global.DSDECIDE.fill(dlg, c.list, load); dlg.scrollTop = at; return; }
     dlg.appendChild(picture(c)); if (c.note && c.key !== 'diary') dlg.appendChild(node('p', 'cd-note', c.note));
     if (c.todo.length) { var st = node('div', 'cd-steps'); c.todo.forEach(function (t) { st.appendChild(step(t)); }); dlg.appendChild(st); }
     var who = c.people || [];
@@ -108,7 +109,7 @@
   }
   function pop(c, from) {
     if (!dlg) { dlg = node('dialog', 'cd-pop'); dlg.id = 'cd-pop'; document.body.appendChild(dlg); dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); }); dlg.addEventListener('close', function () { now = null; }); }
-    now = c.key; dlg.dataset.said = ''; fill(); dlg.showModal(); dlg.scrollTop = 0;
+    now = c.key; dlg.dataset.said = dlg.dataset.typed = dlg.dataset.agreed = ''; fill(); dlg.showModal(); dlg.scrollTop = 0;
     var a = from.getBoundingClientRect(), b = dlg.getBoundingClientRect(); dlg.style.transformOrigin = Math.round(a.left + a.width / 2 - b.left) + 'px ' + Math.round(a.top + a.height / 2 - b.top) + 'px';
   }
   /* A tile opens up when there is more behind it than it can show; otherwise it goes straight to its page. */
@@ -177,11 +178,17 @@
     hl.appendChild(node('p', null, new Date(d.today + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })));
     head.appendChild(hl); head.appendChild(node('span', 'cd-sum ' + (need || lost ? 'is-todo' : 'is-good'), need ? need + ' of ' + d.cards.length + ' need you' : lost ? lost + ' not read' : 'All good'));
     box.appendChild(head);
+    var strips = node('div', 'cd-strips'); box.appendChild(strips);
+    if (d.decide) {
+      by.decide = { key: 'decide', title: 'For Scott and Tom', list: d.decide, todo: [] };
+      var w = node('button', 'cd-night cd-decide'), m = d.decide.open.length; w.type = 'button'; w.dataset.key = 'decide'; w.setAttribute('aria-haspopup', 'dialog'); w.addEventListener('click', function () { pop(cards.decide, w); });
+      w.appendChild(node('b', null, 'For Scott and Tom')); var ms = node('span'); if (m) ms.appendChild(node('strong', null, String(m))); ms.appendChild(document.createTextNode(m ? ' to decide' : 'Nothing to decide')); w.appendChild(ms); w.appendChild(node('span', 'c-chev', '\u203a')); strips.appendChild(w);
+    }
     if (d.night) {
       var n = node('a', 'cd-night'); n.href = '/staff/todo.html?area=damp'; n.appendChild(node('b', null, 'Last 24 hours'));
       if (!d.night.length) n.appendChild(node('span', null, 'Nothing new'));
-      d.night.forEach(function (l) { var w = node('span'); w.appendChild(node('strong', null, String(l.n))); w.appendChild(document.createTextNode(' ' + ({ enquiries: l.n === 1 ? 'enquiry' : 'enquiries', paid: 'paid in', booked: 'booked', reported: l.n === 1 ? 'report sent' : 'reports sent', emails: l.n === 1 ? 'email filed' : 'emails filed', texts: l.n === 1 ? 'text sent' : 'texts sent' })[l.key])); n.appendChild(w); });
-      box.appendChild(n);
+      d.night.forEach(function (l) { var sp = node('span'); sp.appendChild(node('strong', null, String(l.n))); sp.appendChild(document.createTextNode(' ' + ({ enquiries: l.n === 1 ? 'enquiry' : 'enquiries', paid: 'paid in', booked: 'booked', reported: l.n === 1 ? 'report sent' : 'reports sent', emails: l.n === 1 ? 'email filed' : 'emails filed', texts: l.n === 1 ? 'text sent' : 'texts sent' })[l.key])); n.appendChild(sp); });
+      n.appendChild(node('span', 'c-chev', '\u203a')); strips.appendChild(n);
     }
     var note = node('p', 'cd-stale'); note.id = 'cd-stale'; note.setAttribute('role', 'status'); note.hidden = true; box.appendChild(note);
     var top = node('div', 'cd-heroes'); HERO.forEach(function (k) { if (by[k]) top.appendChild(hero(by[k])); }); box.appendChild(top);
@@ -208,7 +215,7 @@
     asking = false; draw(box, d);
   }
   /* Fresh each minute while it is looked at, and the moment you come back to it; never while a finger is on it. */
-  function fresh() { var box = document.getElementById('tab-overview'); if (shown && box && !box.hidden && !document.hidden && !document.querySelector('#tab-overview :active, #cd-pop :active')) load(); }
+  function fresh() { var box = document.getElementById('tab-overview'); if (shown && box && !box.hidden && !document.hidden && !document.querySelector('#tab-overview :active, #cd-pop :active') && !(dlg && dlg.open && dlg.dataset.typed)) load(); }
   setInterval(fresh, 60000);
   document.addEventListener('visibilitychange', fresh);
   global.addEventListener('online', fresh);

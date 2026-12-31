@@ -22,7 +22,7 @@ const admin = (await import('../api/admin/[action].js')).default;
 const { signSession, COOKIE_NAME } = await import('../lib/session.js');
 const root = new URL('../public', import.meta.url).pathname;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
-const RESET = 'truncate jobs, leads, paid_out, expenses, todos, run_log, cron_beats, check_runs, seo_sites, seo_changes, checked_replies, inbox_waiting, recruits, surveyor_hours, team_board, claims, audit, notifications restart identity cascade';
+const RESET = 'truncate jobs, leads, paid_out, expenses, todos, run_log, cron_beats, check_runs, seo_sites, seo_changes, checked_replies, inbox_waiting, owner_decisions, recruits, surveyor_hours, team_board, claims, audit, notifications restart identity cascade';
 const owners = () => scopeFor({ person: false, name: 'Owners' });
 const q = (t, p) => pool.query(t, p);
 const lead = (n, days) => q("insert into leads (site, stage, first_name, email, phone, postcode, session_id, created_at, issues) values ('ati-london', 'complete', $1, $1 || '@x.com', '07700900111', 'SE3 7AA', gen_random_uuid(), now() - make_interval(hours => ($2::numeric * 24)::int), '{Damp}')", [n, days]);
@@ -65,6 +65,8 @@ test('each card says how it stands and what needs to happen, the worst first', a
   assert.ok(d.cards.every((x) => x.href && x.figure != null && x.todo.every((t) => t.href)));
   assert.deepEqual(c('customers').people.map((p) => p.who), ['Blerim, SE3', 'Ann, SE3']); assert.equal(c('customers').people[0].phone, '07700900111'); assert.match(c('customers').people[0].href, /^\/staff\/schedule\.html\?area=damp#lead-1$/);
   assert.equal(c('emails').people[0].who, 'Cecily, SE5'); assert.match(c('reports').people[0].what, /^Ronnie, \d+ (days|hours) late$/); assert.match(c('diary').people[0].what, /10:00, Ronnie$/);
+  assert.equal(c('diary').todo[0].text, '2 with no deposit'); assert.match(c('diary').todo[0].sub, /^Kim, ME19 is tomorrow$/); assert.equal(c('diary').todo[0].bad, true);
+  assert.deepEqual(c('diary').people.map((p) => p.flag), ['No deposit', null, 'No deposit']);
   assert.ok(d.night.some((l) => l.key === 'enquiries' && l.n === 1), 'the last 24 hours');
   assert.ok(c('pay').todo.length > 1, 'every one of them kept, none lost from Overview');
 });
@@ -113,6 +115,13 @@ for (const [name, width, height] of [['phone', 390, 844], ['desktop', 1366, 900]
     assert.equal(await pop.locator('.cd-person').count(), 3, 'the open pop-up keeps up'); assert.equal([...await sizes('.cd-row')][0], was, 'and no tile has grown');
     assert.ok(await pop.evaluate((e) => { const b = e.getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= innerHeight; }), 'inside the screen');
     await page.goBack(); await page.waitForFunction(() => !document.querySelector('#cd-pop').open); assert.ok(await page.locator('.cd-hero').first().isVisible(), 'back closes it and stays here');
+    /* What Scott and Tom need to decide: added, agreed with what was said, put back, and never lost to a refresh. */
+    await page.locator('.cd-decide').click(); await pop.locator('#cd-dec-what').fill('Who runs the mailbox?'); await page.evaluate(() => window.dispatchEvent(new Event('online'))); await page.waitForTimeout(400);
+    assert.equal(await pop.locator('#cd-dec-what').inputValue(), 'Who runs the mailbox?', 'typing is never wiped'); await pop.locator('.cd-dec-add button').click(); await pop.locator('.cd-dec', { hasText: 'Who runs the mailbox?' }).waitFor();
+    if (process.env.SHOT) { await page.waitForTimeout(500); await page.screenshot({ path: `${process.env.SHOT}/dash-decide-${name}.png` }); }
+    await pop.locator('.cd-dec-tick').click(); await pop.getByPlaceholder('What did you agree?').fill('Charvis'); await pop.getByRole('button', { name: 'Agreed', exact: true }).click();
+    await pop.locator('.cd-dec-done summary').click(); assert.match(await pop.locator('.cd-dec.is-done').textContent(), /Charvis/); await pop.getByRole('button', { name: 'Put back' }).click(); await pop.locator('.cd-dec-tick').waitFor();
+    assert.match(await page.locator('.cd-decide').textContent(), /1 to decide/); assert.equal((await sizes('.cd-strips > *')).size, 1); await pop.locator('.cd-pop-x').click(); await page.waitForTimeout(300);
     await page.locator('.cd-hero.is-diary').click(); assert.equal(await pop.locator('.cd-person').count(), 3);
     if (process.env.SHOT) { await page.waitForTimeout(500); await page.screenshot({ path: `${process.env.SHOT}/dash-diary-${name}.png` }); }
     await pop.locator('.cd-pop-x').click(); await page.waitForTimeout(200);
