@@ -36,6 +36,8 @@ test('one time of a run: done, to come, late, and an assistant\'s own never call
   const late = slotState(s, '14:48', [mark('05:49')], at('17:00')); assert.equal(late.state, 'late'); assert.match(late.said, /today 5:49am/);
   assert.equal(slotState(s, '05:48', [mark('05:49', true, '2027-01-05')], at('09:00')).state, 'late', 'yesterday\'s is not today\'s');
   assert.equal(slotState(s, '05:48', [mark('05:49', false)], at('07:00')).state, 'problem');
+  assert.equal(slotState(s, '05:48', [], at('17:00'), at('15:50')).state, 'quiet', 'the day the log began is no false alarm');
+  assert.equal(slotState(s, '05:48', [], at('17:00'), at('15:50', '2027-01-05')).state, 'late');
   assert.equal(slotState(run('jarvis_outcome'), '18:30', [], at('22:00')).state, 'quiet');
 });
 
@@ -46,6 +48,7 @@ test('one that keeps going: running, stopped, resting overnight', () => {
   assert.equal(loopState(h, [], at('11:00')).state, 'late');
   assert.equal(loopState(t, [{ at: at('20:59', '2027-01-05') }], at('06:00')).said, 'Resting until 8:15am');
   assert.equal(loopState(t, [{ at: at('09:00') }], at('09:30')).state, 'late');
+  assert.equal(loopState(run('jarvis_board'), [{ at: at('10:00', '2027-01-04') }], at('11:00')).state, 'quiet', 'not seen for days is not running');
   assert.equal(cadence(run('charvis_seo')), 'Mondays at 9am'); assert.equal(cadence(run('ai_check')), 'The 2nd of each month at 11:23am');
 });
 

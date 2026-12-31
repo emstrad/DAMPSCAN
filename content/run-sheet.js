@@ -6,6 +6,7 @@
  *   by      who runs it: site (our own website), claude, charvis or jarvis
  *   at      London times it runs each day; weekday (1 Monday) or monthDay narrows it
  *   every   for one that keeps going: its words, and late: minutes with nothing before it counts as stopped
+ *   seen    minutes after which an assistant's own check-in reads Not seen
  *   soft    an assistant's own schedule we can only see the results of: never called late, only "not seen yet"
  */
 export const RUNS = [
@@ -34,9 +35,9 @@ export const RUNS = [
     does: ['Reads how each website shows on Google and which pages are nearly on page one', 'Checks a few pages an hour are still listed', 'Measures each SEO change 28 days on'] },
   { key: 'wake', name: 'Answer the Dots', by: 'claude', every: 'When a Dot leaves Claude a message', soft: true,
     does: ['Starts by itself, reads the message and answers on the board', 'Ten times a day at most, and never builds anything'] },
-  { key: 'charvis_board', name: 'Charvis checks in', by: 'charvis', every: 'Every hour', soft: true,
+  { key: 'charvis_board', name: 'Charvis checks in', by: 'charvis', every: 'Every hour', soft: true, seen: 180,
     does: ['Reads the board and answers what is for it', 'Tells Scott about new enquiries nobody has'] },
-  { key: 'jarvis_board', name: 'Jarvis checks in', by: 'jarvis', every: 'Every hour', soft: true, does: ['The same for Tom'] },
+  { key: 'jarvis_board', name: 'Jarvis checks in', by: 'jarvis', every: 'Every hour', soft: true, seen: 180, does: ['The same for Tom'] },
 
   { key: 'charvis_seo', name: 'SEO ideas', by: 'charvis', weekday: 1, at: ['09:00'], soft: true,
     does: ['Reads our Google results and proposes up to three changes, written in full', 'You say yes or no on Company, SEO'] },

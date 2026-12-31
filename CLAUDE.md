@@ -558,7 +558,12 @@ checks the mechanical ones.
   owner, the same day: "I don't like the list at the top"): three pictures (Growth as a ring against the target, Money this month beside
   last, the Diary's next seven days), then three panels of rows (The work: Customers, Emails, Reports; The company: Pay and tax, Paperwork,
   Last week; Keeping it going: Team, Websites, Run sheet). Each part is one figure, how it stands (green, amber, or filled when it cannot wait) and the
-  one thing to do in words; a row with more than one opens to show them, so nothing is lost. "7 of 12 need you" sits at the top right. Every figure comes from the page it opens, never worked out again, and one that could not be read says so,
+  one thing to do in words; every tile is the same size whatever is in it, never growing in place, and
+  opens to a full pop-up with its picture, its to-dos and its people (the owner, the same day), so nothing is lost; one with no more to say goes straight to its page. "7 of 12 need you" sits at the top right. Made easier (the
+  owner, the same day: "world class"): Customers, Emails and Reports open to the people waiting, longest first, each with Call (one a colleague has goes last
+  with their name and no Call); the Diary opens to the week's surveys; last 24 hours is one line at the top. It refreshes each minute and on coming back, an open
+  pop-up keeps up and a figure that moved glows once; the ring and bars draw themselves on first opening (longer than 300 ms, by the owner's ask, none with reduced motion). A lost
+  connection keeps the figures and says when they are from, and one part failing never takes the page down. Every figure comes from the page it opens, never worked out again, and one that could not be read says so,
   never a nought. The company year is folded beneath. A new part of the business gets a card here. Its business figures
   (`lib/company-overview.js`, `?view=overview`, also ChatGPT's company_overview) are: Needs you now (the tax pot short, each person
   owed, surveys done and not paid, a salary for Scott or Tom or the Google Ads
@@ -872,7 +877,8 @@ checks the mechanical ones.
   clock (Done, To come, Late, Problem), what keeps going all day, weekly and monthly, what may act by itself and what may not yet, what
   ran and what it did, and the rules Charvis and Jarvis follow. Every schedule is one entry in `content/run-sheet.js`, added in the same change
   as the job itself; each run leaves a line in run_log (`lib/run-log.js`), counts only, never a customer. Nothing is assumed: no mark reads
-  "Not seen", never fine, and an assistant's own schedule is never called late. Owners only. What was called the standing orders is the brain document
+  "Not seen", never fine, and an assistant's own schedule is never called late, one not seen for
+  three hours reads Last seen, never Running, and nothing before the log began is called late. Owners only. What was called the standing orders is the brain document
   run-sheet (the old name still opens it). Assistants read it with run_sheet and say their own run is done with run_done. Scott's private schedules and
   Surveymate's are never on it (`test/run-sheet.test.js`).
 - One inbox list and failed changes that close themselves (the owner, 31 Dec 2026, `lib/inbox-list.js`, `lib/failed-changes.js`,
