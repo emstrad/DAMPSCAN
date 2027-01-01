@@ -1,0 +1,11 @@
+/* The advertising cookie choice (consent.js): Accept and Reject look the same, as neither is the
+   answer we push. Above the phone's action bar, and out of the way while a booking is being made. */
+.ads-ask { position: fixed; left: 14px; right: 14px; bottom: calc(14px + var(--bar-h, 0px)); z-index: 80; max-width: 640px; margin-inline: auto; padding: 14px 16px;
+  display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; background: #fff; color: #14233f; border: 1px solid rgba(17, 33, 60, .18); border-radius: 14px; box-shadow: 0 20px 50px -20px rgba(17, 33, 60, .35); }
+.ads-ask p { flex: 1 1 280px; margin: 0; font-size: 14px; line-height: 1.45; color: inherit; }
+.ads-ask a { color: inherit; text-decoration: underline; }
+.ads-ask div { display: flex; gap: 10px; flex: 1 1 200px; }
+.ads-ask button, .ads-choice button { flex: 1; min-height: 44px; padding: 0 18px; font: 600 15px/1 inherit; font-family: inherit; color: #14233f; background: #eef2f8; border: 1px solid rgba(17, 33, 60, .22); border-radius: 10px; cursor: pointer; }
+.ads-choice { display: flex; gap: 10px; max-width: 340px; margin: 12px 0; }
+.ads-choice button[aria-pressed="true"] { background: #14233f; color: #fff; }
+.ht-booking .ads-ask { display: none; }

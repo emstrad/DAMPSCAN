@@ -38,20 +38,29 @@ const DS = (function visitContext(){
     const utm = {};
     try {
       new URLSearchParams(location.search).forEach((v, k) => {
-        if (/^(utm_|gclid$|gbraid$|wbraid$|fbclid$|ag$)/i.test(k)) utm[k.toLowerCase()] = v.slice(0, 120);
+        if (/^(utm_|gclid$|gbraid$|wbraid$|fbclid$|ag$)/i.test(k)) utm[k.toLowerCase()] = v.slice(0, /clid$|braid$/i.test(k) ? 512 : 120);
       });
       /* Back days after an ad click: Google's own tag keeps the click id (_gcl_aw, _gcl_gb), so a
          paying customer is still told to Google Ads. Read only; nothing new is stored. */
       if (!utm.gclid && !utm.gbraid && !utm.wbraid) {
         const jar = document.cookie || '';
-        const got = (name) => { const m = jar.match(new RegExp('(?:^|;\\s*)' + name + '=GCL\\.\\d+\\.([^;]+)')); return m ? decodeURIComponent(m[1]).slice(0, 120) : ''; };
+        const got = (name) => { const m = jar.match(new RegExp('(?:^|;\\s*)' + name + '=GCL\\.\\d+\\.([^;]+)')); return m ? decodeURIComponent(m[1]).slice(0, 512) : ''; };
         if (got('_gcl_aw')) utm.gclid = got('_gcl_aw'); else if (got('_gcl_gb')) utm.gbraid = got('_gcl_gb');
       }
     } catch (e) {}
     attr = { referrer: document.referrer || '', utm, landingPage: location.pathname + location.search };
     try { sessionStorage.setItem(ATTR, JSON.stringify(attr)); } catch (e) {}
   }
-  return { id: id, referrer: attr.referrer, utm: attr.utm, landingPage: attr.landingPage };
+  return {
+    id: id, referrer: attr.referrer, landingPage: attr.landingPage,
+    /* ad_ok: they accepted advertising cookies (consent.js), so Google may be told what became of the
+       click. Read each time, as they may answer, or change their mind, part way through the form. */
+    get utm() {
+      let ok = false;
+      try { ok = localStorage.getItem('ad-choice') === 'yes'; } catch (e) {}
+      return ok ? Object.assign({}, attr.utm, { ad_ok: '1' }) : attr.utm;
+    }
+  };
 })();
 
 /* Fire and forget. Analytics must never slow the page or surface an error. */

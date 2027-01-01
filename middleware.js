@@ -198,9 +198,11 @@ export default function middleware(request) {
      shows on a survey company's own host: elsewhere they are not there. */
   if (path.startsWith('/jobs/') && knownHost(host)) return NOT_FOUND();
   if ((path === '/staff' || path.startsWith('/staff/')) && OWN_HOSTS.some((h) => h.test(host))) return NOT_FOUND();
-  if (path === '/staff' || path.startsWith('/staff/') || path === '/privacy' || path === '/privacy/' || path.startsWith('/damp-surveyor-jobs')) return next();
+  if (path === '/staff' || path.startsWith('/staff/') || path.startsWith('/damp-surveyor-jobs')) return next();
   const london = LONDON_HOST.test(host);
   const key = siteFor(host);
+  /* Privacy and the advertising cookie choice, for the brand that runs adverts (scripts/privacy-page.js). */
+  if (path === '/privacy' || path === '/privacy/') return london ? rewrite(new URL('/hubs/ati/privacy.html', request.url)) : next();
   const site = SITES[key];
 
   if (knownHost(host) && otherBrandsFile(key, path)) {

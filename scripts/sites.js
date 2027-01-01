@@ -111,7 +111,8 @@ export const SITES = {
       { href: '/guides', label: 'Guides' },
       { href: '/pricing', label: 'Prices' },
       { href: '/seasonal', label: 'Seasonal advice' },
-      { href: '/our-independence', label: 'Our independence' }
+      { href: '/our-independence', label: 'Our independence' },
+      { href: '/privacy', label: 'Privacy and cookies' }
     ],
     profileUrl: 'https://share.google/UR3GLPt8y1SyLr5FV',
     og: '/assets/ati-og.png',

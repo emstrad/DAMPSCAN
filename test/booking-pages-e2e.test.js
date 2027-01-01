@@ -71,7 +71,7 @@ async function run(path, width, height, label, touch = false) {
   p.on('pageerror', (e) => errors.push(e.message));
   await p.goto(base + path); await p.waitForSelector('#ht-next');
   /* The cookie note would sit over the form's foot on a phone; a visitor taps it away first. */
-  await p.evaluate(() => { const c = document.querySelector('.cookie'); if (c) c.remove(); });
+  await p.evaluate(() => { const c = document.querySelector('.cookie, .ads-ask'); if (c) c.remove(); });
   const email = `${label.replace(/\W+/g, '').toLowerCase()}.${width}@example.com`;
   await p.fill('#f-name', 'Rosa Diaz'); await p.fill('#f-phone', '07700 900456'); await p.fill('#f-email', email);
   /* A postcode in the page's own brand's region (its booking card says which), so the times step follows. */

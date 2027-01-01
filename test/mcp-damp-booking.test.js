@@ -201,7 +201,7 @@ test('a phone alert button ticks paid in full for its job only, and a forged one
 test('a paid job from a Google Ads click is in the brand\'s feed, behind its key, with no customer details', async () => {
   const { feedKey } = await import('../lib/ads-conversions.js');
   const conversions = (await import('../lib/routes/admin/conversions.js')).default;
-  const lead = (await pool.query(`insert into leads (session_id, site, stage, first_name, phone, email, postcode, utm) values (gen_random_uuid(), 'ati-london', 'complete', 'Jo', '07000 000000', 'jo@example.com', 'SW2 2JX', '{"gclid":"abc123"}') returning id`)).rows[0].id;
+  const lead = (await pool.query(`insert into leads (session_id, site, stage, first_name, phone, email, postcode, utm) values (gen_random_uuid(), 'ati-london', 'complete', 'Jo', '07000 000000', 'jo@example.com', 'SW2 2JX', '{"gclid":"abc123","ad_ok":"1"}') returning id`)).rows[0].id;
   await callTool(await owners(), { name: 'create_job', arguments: { ...ASKED, lead_id: Number(lead) } });
   await pool.query(`update jobs set paid_at = now()`);
   const hit = async (qs) => { let body = ''; const res = { statusCode: 200, setHeader() {}, getHeader() {}, write(c) { body += c; }, end(c) { if (c) body += c; } };
@@ -210,7 +210,7 @@ test('a paid job from a Google Ads click is in the brand\'s feed, behind its key
   assert.equal((await hit(`site=dampscan&key=${feedKey('ati-london')}`)).status, 404, 'another brand\'s key');
   const ok = await hit(`site=ati-london&key=${feedKey('ati-london')}`);
   assert.equal(ok.status, 200);
-  assert.match(ok.body, /^Parameters:TimeZone=Europe\/London\nGoogle Click ID,Conversion Name,Conversion Time,Conversion Value,Conversion Currency\nabc123,Paid job,\d{4}-\d\d-\d\d \d\d:\d\d:\d\d,215\.00,GBP\n$/);
+  assert.match(ok.body, /^Parameters:TimeZone=Europe\/London\nGoogle Click ID,Conversion Name,Conversion Time,Conversion Value,Conversion Currency\nabc123,Booked survey,\d{4}-\d\d-\d\d \d\d:\d\d:\d\d,215\.00,GBP\nabc123,Paid job,\d{4}-\d\d-\d\d \d\d:\d\d:\d\d,215\.00,GBP\n$/);
   assert.ok(!/Nicholls|Jo|SW2/.test(ok.body));
 });
 

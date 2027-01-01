@@ -795,7 +795,7 @@ checks the mechanical ones.
   (`lib/ads-conversions.js`, the owner, 16 Nov 2026): each brand's private file
   address for Google Ads' scheduled upload (Paid job, valued at the money that
   came in, less refunds; cancelled ones drop out), when Google last read it
-  (cron_beats ads_feed_<site>, also in Settings' Left to set up); iPhone click
+  (cron_beats ads_feed_<site>, also in Settings' Left to set up); and since 1 Jan 2027 (the owner) also "Booked survey" the moment a time is set, online or by the team, at its price. The cookie choice (the same day, `public/assets/consent.js`, ATi only as only it runs adverts): nothing of Google's loads until the visitor taps Accept (Reject looks the same, asked once, changed on /privacy, `scripts/privacy-page.js`, whose every line must stay true: change what we keep or who we use and change it there); measuring adverts only, never personalised ads; a yes travels with the enquiry (utm.ad_ok) and nobody else's click is ever in the file. Calls from adverts: `calls` in `scripts/ads-tag.js`, empty until the owners give its label, then an ad visitor sees a Google number that rings ours (`test/consent-e2e.test.js`); iPhone click
   ids (gbraid, wbraid) count as Google Ads, and a visitor back days after an ad
   click keeps its click id from Google's own cookie (read only). Estate agents
   (`lib/agent-referrals.js`, `company-agents.js`), one brand at a time: each
