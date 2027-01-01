@@ -23,7 +23,8 @@ import { BUILD_KEYS } from '../lib/survey-brands.js';
    A static page cannot read environment variables, so they live in SITES.
    The closing script tags are split so this file cannot terminate the script
    block of the page it is generating. */
-function bookScripts(site) {
+/** What counts a visit, a call and an email: every page, with a form on it or not. */
+function visitScripts(site) {
   const b = site.book;
   return `
 <script>
@@ -35,7 +36,10 @@ window.DS_CONFIG = {
   dataLayerEvent: '${b.dataLayerEvent}'
 };
 </scr` + `ipt>
-<scr` + `ipt src="/assets/visit.js"></scr` + `ipt>
+<scr` + `ipt src="/assets/visit.js"></scr` + `ipt>`;
+}
+function bookScripts(site) {
+  return visitScripts(site) + `
 <scr` + `ipt src="/assets/partial.js"></scr` + `ipt>` + (BUILD_KEYS.includes(site.key)
     /* The damp sites' booking form (public/assets/bf.js); the quoted trades keep book.js. */
     ? `
@@ -283,4 +287,4 @@ ${nearby.length ? `
   });
 }
 
-export { SITES, bookScripts, verifiedBadge, shell };
+export { SITES, bookScripts, visitScripts, verifiedBadge, shell };

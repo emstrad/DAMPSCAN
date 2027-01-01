@@ -28,12 +28,19 @@ import { SITES } from './sites.js';
 
    `calls` is the send_to of the "Calls from a number on your website" action. Once it is here,
    somebody who came from an advert sees a Google number that rings our own phone; empty, every
-   number stays ours. */
+   number stays ours.
+
+   `phoneClick`, `emailClick` and `partialLead` (1 Jan 2027): a phone number or email address tapped
+   (visit.js), and a form left after the contact details (bf-live.js). `conversion` is "Completed
+   enquiry" in the account. */
 const TAGS = {
   ati: {
     id: 'AW-18439115177',
     conversion: 'AW-18439115177/BEE7CIGjvPIcEKmjuthE',
-    calls: ''
+    calls: 'AW-18439115177/F9ZDCLS4qNodEKmjuthE',
+    phoneClick: 'AW-18439115177/hFJmCLe4qNodEKmjuthE',
+    emailClick: 'AW-18439115177/Wg2LCLq4qNodEKmjuthE',
+    partialLead: 'AW-18439115177/mIENCL24qNodEKmjuthE'
   }
 };
 
@@ -44,7 +51,7 @@ const TAGS = {
 export function adsTag(siteKey) {
   const tag = TAGS[siteKey];
   if (!tag) return '';
-  const ads = { id: tag.id, calls: tag.calls || '', phone: SITES[siteKey].phoneLabel, tel: SITES[siteKey].phone };
+  const ads = { id: tag.id, calls: tag.calls || '', phoneClick: tag.phoneClick || '', emailClick: tag.emailClick || '', partialLead: tag.partialLead || '', phone: SITES[siteKey].phoneLabel, tel: SITES[siteKey].phone };
   return `<!-- Google Ads, only once the visitor accepts (public/assets/consent.js) -->
 <script>window.DS_ADS = ${JSON.stringify(ads)}; window.DS_ADS_CONVERSION = ${JSON.stringify(tag.conversion || '')};</script>
 <link rel="stylesheet" href="/assets/consent.css" />

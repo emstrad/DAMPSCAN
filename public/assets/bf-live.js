@@ -99,7 +99,7 @@
       var opened = false;
       card.addEventListener('focusin', function () { if (opened) return; opened = true; send('form_open'); send('form_step', { step: 1 }); });
       /* Step 1 saved quietly at once, and a dropout's details sent as they leave (partial.js). */
-      if (global.DS_HELD_PARTIAL) partial = global.DS_HELD_PARTIAL({ payload: function () { return payload(d, 'partial'); }, send: function () { return post(payload(d, 'partial')); }, email: function () { return false; }, endpoint: '/api/lead' });
+      if (global.DS_HELD_PARTIAL) partial = global.DS_HELD_PARTIAL({ payload: function () { return payload(d, 'partial'); }, send: function () { return post(payload(d, 'partial')); }, email: function () { return false; }, endpoint: '/api/lead', left: function () { if (global.DS_AD) global.DS_AD('partialLead', V.id); } });
       card.addEventListener('input', function () { if (partial) partial.bump(); });
     },
     step1: function (d) { if (partial && !(d && d.leadId)) partial.arm(); send('form_step', { step: 2 }); },
