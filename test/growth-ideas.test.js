@@ -70,12 +70,19 @@ test('an agent\'s statement holds first name and district only, one brand at a t
 });
 
 test('Google Ads is told what a paid click really paid, and a cancelled one drops out', async () => {
-  const paid = await job(await lead({ gclid: 'G-1' }), { status: 'paid', paid: true });
+  const paid = await job(await lead({ gclid: 'G-1', ad_ok: '1' }), { status: 'paid', paid: true });
   await pool.query(`insert into job_payments (job_id, amount_pence, label) values ($1, 29500, 'balance'), ($1, -5000, 'refund')`, [paid]);
-  await job(await lead({ gclid: 'G-2' }), { status: 'cancelled', paid: true });
+  await job(await lead({ gclid: 'G-2', ad_ok: '1' }), { status: 'cancelled', paid: true });
   await job(await lead({}), { status: 'paid', paid: true });
+  await job(await lead({ gclid: 'G-3' }), { status: 'paid', paid: true }); // never accepted advertising cookies
+  await job(await lead({ gclid: 'G-4', ad_ok: '1' }), { status: 'booked' });
+  await pool.query(`update jobs set booked_at = '2026-12-30T10:00:00Z', survey_price_pence = 29500 where lead_id in (select id from leads where utm->>'gclid' in ('G-3', 'G-4'))`);
+  await pool.query(`update jobs set booked_at = null where lead_id in (select id from leads where utm->>'gclid' = 'G-1')`);
   const rows = await A.conversionsFor('dampscan');
   assert.deepEqual(rows.map((r) => [r.gclid, Number(r.pence)]), [['G-1', 24500]]);
+  const booked = (await A.bookedFor('dampscan')).filter((r) => r.gclid !== 'G-2');
+  assert.deepEqual(booked.map((r) => [r.gclid, Number(r.pence)]), [['G-4', 29500]], 'told when it is booked, and nobody who did not say yes');
+  assert.match(A.conversionsCsv(rows, booked), /\nG-4,Booked survey,2026-12-30 10:00:00,295\.00,GBP\nG-1,Paid job,[^\n]+,245\.00,GBP\n$/);
   const before = await A.feedStatus('dampscan');
   assert.equal(before.lastFetched, null);
   assert.match(before.url, /\/api\/admin\/conversions\?site=dampscan&key=[0-9a-f]{32}$/);

@@ -5,18 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="business-profile-verification" content="Syh75wmJoGjyHfdLNlsLPQ25_-ttwp69S5BKw-0fRSU">
 <!-- ads-tag:start, filled by scripts/build-pages.js -->
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=AW-18439115177"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'AW-18439115177');
-</script>
-<!-- Which conversion action a booking counts as. Read by public/assets/bf-live.js (damp) and book.js
-     on a successful submission: see the note above on why not in the head. -->
-<script>window.DS_ADS_CONVERSION = "AW-18439115177/BEE7CIGjvPIcEKmjuthE";</script>
+<!-- Google Ads, only once the visitor accepts (public/assets/consent.js) -->
+<script>window.DS_ADS = {"id":"AW-18439115177","calls":"","phone":"020 3355 4944","tel":"+442033554944"}; window.DS_ADS_CONVERSION = "AW-18439115177/BEE7CIGjvPIcEKmjuthE";</script>
+<link rel="stylesheet" href="/assets/consent.css?v=27e5eee3" />
+<script src="/assets/consent.js?v=36b81afb" defer></script>
 <!-- ads-tag:end -->
 <title>Independent Damp &amp; Mould Surveys in London | ATi Damp Survey</title>
 <meta name="description" content="Independent damp and mould surveys across every London borough. We sell no treatment, so no hard sell. Written report the next day. 5-star Google reviews." />
@@ -316,12 +308,6 @@ details.qa p{color:var(--muted);font-size:15.5px;line-height:1.68;padding-bottom
 body{--bar-h:78px}
 html{scroll-padding-top:88px}
 }
-
-/* ---------- Cookie notice ---------- */
-.cookie{position:fixed;left:14px;right:14px;bottom:calc(14px + var(--bar-h));z-index:80;background:var(--slate);border:1px solid var(--line-strong);border-radius:14px;padding:16px 18px;display:none;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;max-width:640px;margin-inline:auto;box-shadow:0 20px 50px -20px rgba(17,33,60,.3)}
-.cookie.is-open{display:flex}
-.cookie p{font-size:13px;color:var(--muted);flex:1 1 260px;line-height:1.5}
-.cookie .btn{min-height:42px;padding:0 18px;font-size:13.5px}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}html{scroll-behavior:auto}}
 
@@ -1091,6 +1077,7 @@ html{scroll-padding-top:88px}
       <span>© 2026 ATI Damp Survey. All rights reserved.</span>
       <span>Independent damp surveys &amp; reports · London</span>
       <span>Website by <a href="https://claimyour.website" target="_blank" rel="noopener">VERTISE Studios</a></span>
+      <a class="staff-login" href="/privacy">Privacy and cookies</a>
       <a class="staff-login" href="/staff">Staff login</a>
       <p class="foot-legal">ATi Damp Survey is a trading name of Damp Surveying Limited. Registered in England and Wales, company number 17574155.</p>
     </div>
@@ -1102,12 +1089,6 @@ html{scroll-padding-top:88px}
   <a href="tel:+442033554944" class="btn btn--ghost"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1.9.3 1.8.6 2.6a2 2 0 01-.5 2.1L8.1 9.5a16 16 0 006 6l1.1-1.1a2 2 0 012.1-.5c.8.3 1.7.5 2.6.6a2 2 0 011.7 2z"/></svg>Call Now</a>
   <a href="#book" class="btn btn--primary" data-focus-form>Request a Survey</a>
 </nav>
-
-<!-- ============================= COOKIE NOTICE ============================= -->
-<div class="cookie" id="cookie" role="region" aria-label="Privacy notice">
-  <p>We use Google Ads cookies to see which adverts lead to enquiries, alongside anonymous first-party analytics that tell us how the site is used. We also store one small preference locally so this notice stays dismissed.</p>
-  <button class="btn btn--primary" id="cookie-ok">Got it</button>
-</div>
 
 <script>
 /* Per site values for the shared scripts below. A static page cannot read
@@ -1121,7 +1102,7 @@ window.DS_CONFIG = {
 };
 </script>
 <link rel="stylesheet" href="/assets/bf.css?v=d1ec2a81" />
-<script src="/assets/visit.js?v=3bb6cc54"></script>
+<script src="/assets/visit.js?v=5de01642"></script>
 <script src="/assets/partial.js?v=98b6b5bc"></script>
 <script src="/assets/bf-need.js?v=74e04a07"></script>
 <script src="/assets/bf-done.js?v=b2f7fb80"></script>
@@ -1133,7 +1114,7 @@ window.DS_CONFIG = {
 /* =========================================================================
    ATI, site interactions
    Sections: service data · reviews · FAQ · multi-step booking form
-   · sticky nav state · cookie notice
+   · sticky nav state
    ---------------------------------------------------------------------
    FORM BACKEND: leads are emailed via FormSubmit (LEAD_ENDPOINT) and also
    pushed to pushLeadToCRM(), wire that one function to your CRM/webhook.
@@ -1240,19 +1221,6 @@ window.DS_CONFIG = {
     });
   }, { rootMargin: '-40% 0px -55% 0px', threshold: 0 });
   sections.forEach(s => obs.observe(s));
-})();
-
-/* ---------- Privacy-first cookie notice (no tracking cookies set) ---------- */
-(function cookieNotice(){
-  const el = document.getElementById('cookie');
-  const KEY = 'ati-damp-privacy-ack';
-  let acked = null;
-  try { acked = localStorage.getItem(KEY); } catch (e) {}
-  if (!acked) setTimeout(() => el.classList.add('is-open'), 1400);
-  document.getElementById('cookie-ok').addEventListener('click', () => {
-    el.classList.remove('is-open');
-    try { localStorage.setItem(KEY, '1'); } catch (e) {}
-  });
 })();
 </script>
 <script src="/assets/season.js?v=a69f3a69" defer></script>

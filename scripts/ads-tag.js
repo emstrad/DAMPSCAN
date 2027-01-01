@@ -7,18 +7,12 @@
  * its own without touching anything but this map, and so that ATi's tag can
  * never end up on a DampScan page.
  *
- * This is the base tag only. It records page views for the account, which is
- * what remarketing and enhanced conversions need, but it does not by itself
- * record a booking as a conversion: that needs a second call naming a
- * conversion action, gtag('event', 'conversion', { send_to: 'AW-x/label' }),
- * fired when the form succeeds. The label comes from the conversion action in
- * the Google Ads account and is not something that can be guessed here.
- *
- * Note for whoever adds that: the booking form already pushes a lead event into
- * window.dataLayer from pushLeadToCRM in public/assets/book.js, at both the
- * partial and complete stages. That is the hook, and complete is the one that
- * means a booking.
+ * Nothing of Google's loads until the visitor says yes (the owner, 1 Jan 2027: a proper cookie
+ * choice). The head only carries the settings; public/assets/consent.js asks, remembers the answer
+ * in their browser, and on a yes loads Google's tag with advertising measurement allowed and
+ * personalised ads not. The privacy page (scripts/privacy-page.js) changes the answer at any time.
  */
+import { SITES } from './sites.js';
 
 /* Site key to Google Ads account, and the conversion action a booking counts
    as. A site with no entry gets no tag, and that is the whole opt in: nothing
@@ -30,11 +24,16 @@
    it never navigates to a confirmation page, it submits in place and swaps to
    a success panel. A page load snippet in the head would count every visitor
    to every page as a booking. So the id travels to the browser as a value and
-   book.js fires the event at the point a booking actually succeeds. */
+   bf-live.js fires the event at the point a booking actually succeeds.
+
+   `calls` is the send_to of the "Calls from a number on your website" action. Once it is here,
+   somebody who came from an advert sees a Google number that rings our own phone; empty, every
+   number stays ours. */
 const TAGS = {
   ati: {
     id: 'AW-18439115177',
-    conversion: 'AW-18439115177/BEE7CIGjvPIcEKmjuthE'
+    conversion: 'AW-18439115177/BEE7CIGjvPIcEKmjuthE',
+    calls: ''
   }
 };
 
@@ -45,21 +44,11 @@ const TAGS = {
 export function adsTag(siteKey) {
   const tag = TAGS[siteKey];
   if (!tag) return '';
-  /* Google's snippet, exactly as their setup screen gives it, then one line of
-     ours. Kept as separate blocks so the first stays theirs and comparable
-     against what the account shows. */
-  return `<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=${tag.id}"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', '${tag.id}');
-</script>
-<!-- Which conversion action a booking counts as. Read by public/assets/bf-live.js (damp) and book.js
-     on a successful submission: see the note above on why not in the head. -->
-<script>window.DS_ADS_CONVERSION = ${JSON.stringify(tag.conversion || '')};</script>`;
+  const ads = { id: tag.id, calls: tag.calls || '', phone: SITES[siteKey].phoneLabel, tel: SITES[siteKey].phone };
+  return `<!-- Google Ads, only once the visitor accepts (public/assets/consent.js) -->
+<script>window.DS_ADS = ${JSON.stringify(ads)}; window.DS_ADS_CONVERSION = ${JSON.stringify(tag.conversion || '')};</script>
+<link rel="stylesheet" href="/assets/consent.css" />
+<script src="/assets/consent.js" defer></script>`;
 }
 
 export const taggedSites = Object.keys(TAGS);

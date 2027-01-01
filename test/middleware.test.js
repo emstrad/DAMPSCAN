@@ -357,3 +357,8 @@ test('every survey brand in lib/survey-brands.js has its own files in the matche
     if (s !== 'dampscan') assert.equal(rewrittenTo(call(b.host, '/')), b.files.home, `${b.name} home on ${b.host}`);
   }
 });
+
+test('privacy and the cookie choice: the brand that runs adverts, on its own host', () => {
+  assert.equal(rewrittenTo(call(LONDON, '/privacy')), '/hubs/ati/privacy.html');
+  assert.equal(rewrittenTo(call(KENT, '/privacy')), null);
+});

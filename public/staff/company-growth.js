@@ -19,14 +19,14 @@
     var d = document.createElement('details'); d.className = 'pay-surveys';
     var seen = feeds.filter(function (f) { return f.lastFetched; });
     var s = document.createElement('summary'); s.className = 'c-row';
-    var l = node('span', 'c-l'); l.appendChild(node('b', null, 'Paid customers sent to Google Ads'));
+    var l = node('span', 'c-l'); l.appendChild(node('b', null, 'Bookings and payments sent to Google Ads'));
     l.appendChild(node('small', null, seen.length ? 'Google reads it daily' : 'Not set up in Google Ads yet'));
     var r = node('span', 'c-r'); r.appendChild(node('span', 'c-tag ' + (seen.length ? 'is-good' : 'is-warn'), seen.length ? 'On' : 'To set up')); r.appendChild(node('span', 'c-chev', '›'));
     s.appendChild(l); s.appendChild(r); d.appendChild(s);
     var body = node('div', 'ag-body');
     feeds.forEach(function (f) {
       body.appendChild(node('span', 'c-label', BRAND[f.site] || f.site));
-      body.appendChild(node('small', 'c-sub', (f.lastFetched ? 'Last read ' + new Date(f.lastFetched).toLocaleString('en-GB', { timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Not read yet') + ', ' + f.paid + ' paid in the last 90 days'));
+      body.appendChild(node('small', 'c-sub', (f.lastFetched ? 'Last read ' + new Date(f.lastFetched).toLocaleString('en-GB', { timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Not read yet') + ', ' + f.paid + ' paid in the last 90 days, from visitors who accepted cookies'));
       if (!f.url) { body.appendChild(node('small', 'c-sub', 'Needs SESSION_SECRET in Vercel.')); return; }
       body.appendChild(node('small', 'ag-link', f.url));
       var c = node('button', 'btn', 'Copy address'); c.type = 'button';
@@ -34,7 +34,7 @@
       body.appendChild(c);
     });
     var how = node('ol', 'ag-steps');
-    ['Google Ads: Goals, Conversions, New, Import, Other data sources, Track conversions from clicks. Name it Paid job, value: use different values.',
+    ['Google Ads: Goals, Conversions, New, Import, Other data sources, Track conversions from clicks. Make two, Booked survey and Paid job, value: use different values.',
       'Goals, Uploads, Schedules, New, HTTPS: paste the address, daily.'].forEach(function (t) { how.appendChild(node('li', null, t)); });
     body.appendChild(how);
     d.appendChild(body);
