@@ -94,7 +94,8 @@ test('Quick book: booked, the same buyer again is shown their survey, and anothe
   assert.deepEqual([job[0].customer_name, job[0].survey_type, job[0].agent_access], ['Sam Patel', 'full-house', 'agent']);
   await p.click('.ag-sheet .pt-btn');
   /* The card (the owner, 17 Dec 2026): who it is for as they said, the survey in words, getting in, no Call or Email to themselves. */
-  await p.waitForSelector('.ag-card');
+  /* The page draws the enquiry first and the booking a moment later: read the card once the booking is on it. */
+  await p.waitForFunction(() => /full house/.test((document.querySelector('.ag-card') || {}).innerText || ''), null, { timeout: 10000 });
   const card = (await p.innerText('.ag-card')).replace(/\s+/g, ' ');
   assert.match(card, /Tenant Sam Patel/);
   assert.match(card, /Survey Damp survey, full house/);
