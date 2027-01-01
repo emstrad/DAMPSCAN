@@ -23,10 +23,10 @@
   }
 
   function row(c) {
-    var li = U.node('li', 'as-row'), name = c.name || 'No name yet';
+    var li = U.node('li', 'as-row'), name = c.name || (c.readOnly ? c.app : 'No name yet');
     var head = U.node('div', 'as-head');
     head.appendChild(U.node('b', null, name));
-    head.appendChild(U.node('span', 'c-tag ' + (c.owner ? 'is-good' : 'is-warn'), c.owner ? (c.mine ? 'Yours' : c.owner + '\u2019s') : c.waiting ? 'Showing a code' : 'No owner yet'));
+    head.appendChild(U.node('span', 'c-tag ' + (c.readOnly ? '' : c.owner ? 'is-good' : 'is-warn'), c.readOnly ? 'Read only' : c.owner ? (c.mine ? 'Yours' : c.owner + '\u2019s') : c.waiting ? 'Showing a code' : 'No owner yet'));
     li.appendChild(head);
     var used = c.usedAt ? new Date(c.usedAt).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : null;
     li.appendChild(U.node('small', 'as-meta', c.app + ', ' + (c.shared ? 'on the Owners code' : 'on ' + c.owner + '\u2019s own code') + '. ' + (used ? 'Last used ' + used + '.' : 'Not used yet.')));
