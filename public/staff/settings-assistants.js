@@ -65,6 +65,9 @@
     all.forEach(function (c) { ul.appendChild(row(c)); });
     if (!all.length) ul.appendChild(U.node('li', null, 'None connected.'));
     ul.hidden = false;
+    /* Somebody turned away lately: what asked and why, so a connection that will not go through can be put right. */
+    var no = el('as-refused') || ul.parentNode.insertBefore(U.node('small', 'as-meta'), ul.nextSibling); no.id = 'as-refused'; no.hidden = !d.refused;
+    if (d.refused) no.textContent = 'Last turned away: ' + d.refused.name + ', ' + new Date(d.refused.at).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + ', ' + d.refused.why + (d.refused.uris.length ? ': ' + d.refused.uris.join(', ') : '') + '.';
     /* A code is waiting to be typed: open, so it is in view. */
     if (all.some(function (c) { return c.waiting; })) el('p-ai').open = true;
   }

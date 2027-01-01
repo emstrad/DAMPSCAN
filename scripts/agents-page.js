@@ -5,6 +5,7 @@
  * Agents are a different audience from buyers, so this is its own page,
  * linked from a slim line on the home page rather than a home page section.
  */
+import { visitScripts } from './area-template.js';
 import { shell } from './page-shell.js';
 import { SITES } from './sites.js';
 import { phone, shot } from './home-tour.js';
@@ -72,7 +73,7 @@ export function renderAgents(site = SITES.ati) {
     site, url,
     title: `For Estate Agents: Quick Book Damp Surveys | ${site.brand}`,
     metaDescription: `Estate agents in London: quick book a damp survey in a minute. Your buyer gets their own page; you see every property live, with fewer calls.`,
-    body, aside, scripts: '', styles: ['/assets/tour.css', '/assets/agents-page.css']
+    body, aside, scripts: visitScripts(site), styles: ['/assets/tour.css', '/assets/agents-page.css']
   });
 }
 

@@ -26,6 +26,15 @@
     if (global.MutationObserver) new MutationObserver(each).observe(document.body, { childList: true, subtree: true });
   }
 
+  /* One of the smaller things an advert led to (visit.js, bf-live.js): once each a visit, and only with
+     a yes behind it. The visit's own random number lets Google drop a repeat. */
+  global.DS_AD = function (kind, id) {
+    if (!A[kind] || get() !== 'yes' || typeof global.gtag !== 'function') return;
+    try { if (sessionStorage.getItem('ad-' + kind)) return; sessionStorage.setItem('ad-' + kind, '1'); } catch (e) {}
+    var what = { send_to: A[kind], transport_type: 'beacon' }; if (id) what.transaction_id = kind + '-' + id;
+    global.gtag('event', 'conversion', what);
+  };
+
   function load() {
     if (loaded) return; loaded = true;
     global.dataLayer = global.dataLayer || [];

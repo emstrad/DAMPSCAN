@@ -104,12 +104,13 @@ function placementOf(el){
 
 (function tracking(){
   track('page_view');
+  const ad = kind => { if (window.DS_AD) window.DS_AD(kind, DS.id); };
   document.addEventListener('click', e => {
     const a = e.target.closest('a');
     if (!a) return;
     const href = a.getAttribute('href') || '';
-    if (href.indexOf('tel:') === 0) track('call_click', { placement: placementOf(a) });
-    else if (href.indexOf('mailto:') === 0) track('email_click', { placement: placementOf(a) });
+    if (href.indexOf('tel:') === 0) { track('call_click', { placement: placementOf(a) }); ad('phoneClick'); }
+    else if (href.indexOf('mailto:') === 0) { track('email_click', { placement: placementOf(a) }); ad('emailClick'); }
     else if (href === '#book') track('cta_click', { placement: placementOf(a) });
   }, true);
 })();

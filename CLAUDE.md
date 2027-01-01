@@ -795,7 +795,7 @@ checks the mechanical ones.
   (`lib/ads-conversions.js`, the owner, 16 Nov 2026): each brand's private file
   address for Google Ads' scheduled upload (Paid job, valued at the money that
   came in, less refunds; cancelled ones drop out), when Google last read it
-  (cron_beats ads_feed_<site>, also in Settings' Left to set up); and since 1 Jan 2027 (the owner) also "Booked survey" the moment a time is set, online or by the team, at its price. The cookie choice (the same day, `public/assets/consent.js`, ATi only as only it runs adverts): nothing of Google's loads until the visitor taps Accept (Reject looks the same, asked once, changed on /privacy, `scripts/privacy-page.js`, whose every line must stay true: change what we keep or who we use and change it there); measuring adverts only, never personalised ads; a yes travels with the enquiry (utm.ad_ok) and nobody else's click is ever in the file. Calls from adverts: `calls` in `scripts/ads-tag.js`, empty until the owners give its label, then an ad visitor sees a Google number that rings ours (`test/consent-e2e.test.js`); iPhone click
+  (cron_beats ads_feed_<site>, also in Settings' Left to set up); and since 1 Jan 2027 (the owner) also "Booked survey" the moment a time is set, online or by the team, at its price. The cookie choice (the same day, `public/assets/consent.js`, ATi only as only it runs adverts): nothing of Google's loads until the visitor taps Accept (Reject looks the same, asked once, changed on /privacy, `scripts/privacy-page.js`, whose every line must stay true: change what we keep or who we use and change it there); measuring adverts only, never personalised ads; a yes travels with the enquiry (utm.ad_ok) and nobody else's click is ever in the file. Calls from adverts: `calls` in `scripts/ads-tag.js`: an ad visitor sees a Google number that rings ours. Beside "Completed enquiry" (the same day), each once a visit and only after a yes: a phone number or email tapped (visit.js, /estate-agents too) and a form left after the contact details (partial.js) (`test/consent-e2e.test.js`); iPhone click
   ids (gbraid, wbraid) count as Google Ads, and a visitor back days after an ad
   click keeps its click id from Google's own cookie (read only). Estate agents
   (`lib/agent-referrals.js`, `company-agents.js`), one brand at a time: each
@@ -1673,8 +1673,9 @@ checks the mechanical ones.
   `test/assistant-owners-e2e.test.js`).
 - The read-only checker (the owner, 1 Jan 2027: "I'm giving Grokbot a read-only access to keep you in check, keep everyone in
   check"; `lib/read-only-client.js`): Atlas, Scott's Grok assistant on his own computer, signs in with the staff code and PKCE
-  as the others do. Any registration that lists http://localhost:8787/callback is read only, whoever signs in and whatever name
-  it gives. It may call only tools marked as reads that make nothing (`mayRead`), no staff route changes anything for it
+  as the others do. Any registration that lists one of its exact addresses (READ_ONLY_REDIRECTS: its own computer's, and Cursor's and Grok's, which Grok Bot sends several of
+  at once) is read only, whoever signs in and whatever name it gives; an address we do not know is left out and never sent a code. Every refusal is kept with what it asked
+  (`lib/oauth-refused.js`, mcp_refused, no code, secret or readable IP) and the last one is said on Settings, ChatGPT and Claude. It may call only tools marked as reads that make nothing (`mayRead`), no staff route changes anything for it
   (`callRoute`), a private link (a customer's, an agent's, a booking or quote page) reads "[private link]", and it moves nobody's
   catch-up mark. Its own instructions say it is a checker and not Dot; Settings shows it as Read only, with Remove and nothing
   to approve. It is his operations manager: it checks everybody's work is correct, emails included, and never runs the day to day.

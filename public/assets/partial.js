@@ -16,7 +16,7 @@
  * Loaded before book.js, not deferred, because book.js calls it as it sets up.
  * Does nothing on its own: book.js hands it how to build and send the payload.
  */
-window.DS_HELD_PARTIAL = function heldPartial({ payload, send, email, endpoint }){
+window.DS_HELD_PARTIAL = function heldPartial({ payload, send, email, endpoint, left }){
   const IDLE_MS = 180000;
   const HIDDEN_MS = 45000;
   let armed = false;
@@ -41,6 +41,7 @@ window.DS_HELD_PARTIAL = function heldPartial({ payload, send, email, endpoint }
     done = true;
     clearTimeout(idleTimer);
     clearTimeout(hiddenTimer);
+    if (left) left();
     if (leaving && navigator.sendBeacon) {
       const emailed = email ? email() === true : false;
       const body = new Blob([JSON.stringify({ ...payload(), emailedOnLeave: emailed })], { type: 'application/json' });

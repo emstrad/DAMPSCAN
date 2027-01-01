@@ -16,8 +16,9 @@ let chromium = null;
 try { chromium = createRequire(import.meta.url)('playwright').chromium; } catch { /* CI installs it */ }
 const root = new URL('../public', import.meta.url).pathname;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2' };
-const AT = { '/': '/london.html', '/privacy': '/hubs/ati/privacy.html' };
-let server, base, browser, calls = '';
+const CALLS = 'AW-18439115177/F9ZDCLS4qNodEKmjuthE', PHONE = 'AW-18439115177/hFJmCLe4qNodEKmjuthE', EMAIL = 'AW-18439115177/Wg2LCLq4qNodEKmjuthE', PARTIAL = 'AW-18439115177/mIENCL24qNodEKmjuthE';
+const AT = { '/': '/london.html', '/estate-agents': '/hubs/ati/estate-agents.html', '/privacy': '/hubs/ati/privacy.html' };
+let server, base, browser;
 
 before(async () => {
   if (!chromium) return;
@@ -26,8 +27,7 @@ before(async () => {
     if (u.pathname.startsWith('/api/')) { res.writeHead(200, { 'content-type': 'application/json' }); return res.end('{"ok":true}'); }
     const p = AT[u.pathname] || u.pathname;
     try {
-      let body = await readFile(join(root, p));
-      if (calls && p.endsWith('.html')) body = String(body).replace('"calls":""', `"calls":"${calls}"`);
+      const body = await readFile(join(root, p));
       res.writeHead(200, { 'content-type': TYPES[extname(p)] || 'application/octet-stream' }); res.end(body);
     } catch { res.writeHead(404); res.end(); }
   });
@@ -96,12 +96,11 @@ test('a yes loads it, is remembered and travels with the enquiry; the privacy pa
 
 test('calls from adverts: Google\'s number when it gives one, ours otherwise', async (t) => {
   if (!chromium) return t.skip('no browser');
-  calls = 'AW-1/calls';
-  try {
+  {
     const v = await visitor({ width: 1280, height: 800 });
     await v.p.goto(base + '/'); await v.p.waitForSelector('.ads-ask');
     await v.p.click('.ads-ask [data-ads="yes"]');
-    const cfg = (await v.p.evaluate(() => { const c = [...window.dataLayer].find((x) => x[0] === 'config' && x[1] === 'AW-1/calls'); window.__swap = c[2].phone_conversion_callback; return c[2].phone_conversion_number; }));
+    const cfg = (await v.p.evaluate((id) => { const c = [...window.dataLayer].find((x) => x[0] === 'config' && x[1] === id); window.__swap = c[2].phone_conversion_callback; return c[2].phone_conversion_number; }, CALLS));
     assert.equal(cfg, '020 3355 4944');
     const all = () => v.p.$$eval('a[href^="tel:"]', (a) => a.map((x) => [x.getAttribute('href'), x.textContent.trim()]));
     assert.ok((await all()).every(([h]) => h === 'tel:+442033554944'), 'ours until Google answers');
@@ -111,5 +110,45 @@ test('calls from adverts: Google\'s number when it gives one, ours otherwise', a
     assert.ok(now.length > 2 && now.every(([h]) => h === 'tel:+448001112222'));
     assert.ok(!now.some(([, w]) => w.includes('3355')), 'what they read is what they ring');
     assert.deepEqual(v.errors, []); await v.ctx.close();
-  } finally { calls = ''; }
+  }
+});
+
+async function fillFirst(p) {
+  for (const [k, v] of [['#f-name', 'Rosa Diaz'], ['#f-phone', '07700 900456'], ['#f-email', 'rosa@example.com'], ['#f-postcode', 'SE18 3NJ'], ['#f-addr1', '2 Rose Court'], ['#f-town', 'London']]) await p.fill(k, v);
+}
+
+/* Every conversion told to Google on this page, by its label; nothing is dialled, mailed or sent. */
+const told = (v) => v.p.evaluate(() => [...(window.dataLayer || [])].filter((x) => x[0] === 'event').map((x) => x[2].send_to));
+const quiet = (p) => p.evaluate(() => window.addEventListener('click', (e) => { if (e.target.closest('a')) e.preventDefault(); }));
+const tap = (v, href) => v.p.evaluate((h) => document.querySelector(`a[href^="${h}"]`).click(), href);
+
+test('a number or email tapped is told once, on the estate agents page too, and never without a yes', async (t) => {
+  if (!chromium) return t.skip('no browser');
+  for (const path of ['/', '/estate-agents']) {
+    const v = await visitor({ width: 1280, height: 800 });
+    await v.p.goto(base + path); await v.p.waitForSelector('.ads-ask'); await quiet(v.p);
+    await tap(v, 'tel:'); await tap(v, 'mailto:');
+    assert.deepEqual(await told(v), [], 'not asked yet');
+    await v.p.click('.ads-ask [data-ads="no"]'); await tap(v, 'tel:');
+    assert.deepEqual(await told(v), [], 'said no');
+    await v.p.evaluate(() => localStorage.removeItem('ad-choice')); await v.p.reload(); await v.p.waitForSelector('.ads-ask'); await quiet(v.p);
+    await v.p.click('.ads-ask [data-ads="yes"]');
+    await tap(v, 'tel:'); await tap(v, 'tel:'); await tap(v, 'mailto:');
+    assert.deepEqual(await told(v), [PHONE, EMAIL], path);
+    assert.deepEqual(v.errors, []); await v.ctx.close();
+  }
+});
+
+test('a form left after the contact details is told once; one never started is not', async (t) => {
+  if (!chromium) return t.skip('no browser');
+  const v = await visitor({ width: 1280, height: 800 });
+  await v.p.goto(base + '/'); await v.p.waitForSelector('.ads-ask'); await v.p.click('.ads-ask [data-ads="yes"]');
+  const leave = () => v.p.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+  await leave(); assert.deepEqual(await told(v), [], 'nothing typed');
+  await fillFirst(v.p); await v.p.click('#ht-next');
+  await v.p.waitForFunction(() => document.querySelector('.ht-tile'));
+  assert.deepEqual(await told(v), [], 'still going');
+  await leave(); await leave();
+  assert.deepEqual(await told(v), [PARTIAL]);
+  assert.deepEqual(v.errors, []); await v.ctx.close();
 });

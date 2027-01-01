@@ -28,7 +28,7 @@ export function renderPrivacy(site) {
 
   <section class="sec" id="cookies">
     <h2>Advertising cookies</h2>
-    <p>If you accept, Google sets cookies that tell us and Google which advert you came from, whether you booked a survey and what it cost. We do not use them to show you personalised adverts, and no name, email, phone number or address goes with them. If you reject, nothing from Google Ads is loaded. The site works the same either way.</p>
+    <p>If you accept, Google sets cookies that tell us and Google which advert you came from, whether you tapped our phone number or email, started or sent the booking form, or booked a survey, and what it cost. We do not use them to show you personalised adverts, and we send no name, email, phone number or address with them. If you came from an advert, the number you see may be a Google one that rings our phone: Google then records that you called, from which number, when and for how long. If you reject, nothing from Google Ads is loaded. The site works the same either way.</p>
     <p id="ads-now"></p>
     <div class="ads-choice"><button type="button" data-ads="no">Reject</button><button type="button" data-ads="yes">Accept</button></div>
     <p>We also keep a few things in your browser so the site works: your answer above, and your place in the booking form until you close the tab. Our own count of visits uses a random number, not your name, and we never store your internet address in a form that can be read.</p>

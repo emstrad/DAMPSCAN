@@ -3044,3 +3044,14 @@ alter table leads add column if not exists book_opens int not null default 0;
 alter table leads add column if not exists book_opened_at timestamptz;
 create unique index if not exists leads_book_token on leads (book_token) where book_token is not null;
 insert into lab_flags (key, enabled) values ('booking_page', true) on conflict (key) do nothing;
+
+-- Assistants turned away at sign in (the owner, 1 Jan 2027: Grok Bot was refused and nothing said what it had asked,
+-- lib/oauth-refused.js). The newest 50; the address it came from is hashed, and no code, secret or token is kept.
+create table if not exists mcp_refused (
+  id       bigserial primary key,
+  at       timestamptz not null default now(),
+  step     text not null,
+  why      text not null,
+  asked    jsonb not null default '{}'::jsonb,
+  ip_hash  text
+);

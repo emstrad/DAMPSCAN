@@ -81,9 +81,38 @@ test('the read-only assistant registers from its one address, and nothing near i
   const ok = await call(oauth, { url: step('register'), body: { client_name: 'Grok Bot', redirect_uris: [REDIRECT] } });
   assert.equal(ok.statusCode, 201);
   assert.match(ok.json().client_id, /^mcp_/);
-  for (const uri of ['http://localhost:8788/callback', 'http://localhost:8787/other', 'http://localhost:8787/callback?x=1', 'http://127.0.0.1:8787/callback', 'http://localhost:8787.evil.example/callback', 'https://localhost:8787/callback', 'http://evil.example/callback'])
+  for (const uri of ['http://localhost:8788/callback', 'http://localhost:8787/other', 'http://localhost:8787/callback?x=1', 'http://127.0.0.1:8788/callback', 'https://www.cursor.com/other', 'https://cursor.com.evil.example/agents/mcp/oauth/callback', 'cursor://other/oauth/callback', 'https://grok.com/other', 'http://localhost:8787.evil.example/callback', 'https://localhost:8787/callback', 'http://evil.example/callback'])
     assert.equal((await call(oauth, { url: step('register'), body: { redirect_uris: [uri] } })).statusCode, 400, uri);
   assert.equal((await call(oauth, { url: step('register'), body: { redirect_uris: [CHATGPT] } })).statusCode, 201, 'the others still can');
+});
+
+test('Grok Bot lists several addresses at once: let in, read only, and one we do not know never gets a code', async () => {
+  const GROK = ['cursor://anysphere.cursor-mcp/oauth/callback', 'https://www.cursor.com/agents/mcp/oauth/callback', REDIRECT];
+  const reg = await call(oauth, { url: step('register'), body: { client_name: 'Grok Bot', redirect_uris: [...GROK, 'https://evil.example/cb'] } });
+  assert.equal(reg.statusCode, 201);
+  assert.deepEqual(reg.json().redirect_uris, GROK);
+  const ask = (uri) => call(oauth, { method: 'GET', url: step('authorize') + '&' + new URLSearchParams({ response_type: 'code', client_id: reg.json().client_id, redirect_uri: uri, code_challenge: 'x'.repeat(43), code_challenge_method: 'S256' }) });
+  for (const uri of GROK) { const p = await ask(uri); assert.equal(p.statusCode, 200, uri); assert.match(p.body, /It can only read/); }
+  assert.equal((await ask('https://evil.example/cb?code=hush')).statusCode, 400);
+  await person('dot-code', ['dampscan']);
+  for (const uri of GROK) {
+    const a = await connect('dot-code', { name: 'Grok Bot', uris: [uri, ...GROK.filter((u) => u !== uri)] });
+    assert.equal(a.scope, 'staff:read', uri);
+  }
+});
+
+test('a refusal is kept with what was asked, never a code, a secret or an address in the clear', async () => {
+  const { lastRefused } = await import('../lib/oauth-refused.js');
+  await pool.query('truncate mcp_refused');
+  await call(oauth, { url: step('register'), headers: { 'user-agent': 'Some-Bot/1.0' }, body: { client_name: 'Some Bot', redirect_uris: ['https://evil.example/cb?code=hush'], scope: 'staff', client_secret: 'hush', code: 'hush' } });
+  const { rows } = await pool.query('select * from mcp_refused');
+  assert.equal(rows.length, 1);
+  assert.deepEqual(rows[0].asked, { redirect_uris: ['https://evil.example/cb'], client_name: 'Some Bot', scope: 'staff', userAgent: 'Some-Bot/1.0' });
+  assert.ok(!JSON.stringify(rows).includes('hush') && !JSON.stringify(rows).includes('198.51.100.77'));
+  const last = await lastRefused();
+  assert.deepEqual([last.name, last.why], ['Some Bot', 'no return address we know']);
+  await call(oauth, { method: 'GET', url: step('authorize') + '&client_id=never&redirect_uri=' + encodeURIComponent(REDIRECT) });
+  assert.equal((await lastRefused()).why, 'not registered here');
 });
 
 test('it still needs the staff code and PKCE, and the page says it can only read', async () => {
