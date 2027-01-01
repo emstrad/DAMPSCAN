@@ -2915,6 +2915,24 @@ create table if not exists owner_decisions (
   agreed     text
 );
 create unique index if not exists owner_decisions_open_idx on owner_decisions (lower(what)) where agreed_at is null;
+-- Checks: what Atlas, a Dot or Claude found wrong or could be better, the other side, and the owners' answer (lib/audits.js, 1 Jan 2027).
+create table if not exists audit_checks (
+  id          bigserial primary key,
+  by_name     text not null,
+  kind        text not null check (kind in ('wrong', 'better', 'fine')),
+  about       text not null,
+  what        text not null,
+  evidence    text not null,
+  suggest     text,
+  side        text,
+  side_by     text,
+  status      text not null default 'open' check (status in ('open', 'yes', 'no', 'done', 'fine')),
+  answer      text,
+  answered_by text,
+  answered_at timestamptz,
+  created_at  timestamptz not null default now()
+);
+create unique index if not exists audit_checks_open_idx on audit_checks (lower(what)) where status in ('open', 'yes');
 -- Whose assistant each connection is (lib/assistant-signins.js, the owner, 31 Dec 2026: "A name is never proof"). One row
 -- per sign in, not per app: it keeps the name that assistant gave itself and the owner who said "This is mine", through
 -- every renewal of the token. owner_side is as claims.side: 'owners' (the shared code, Scott) or 'p7' (that person).

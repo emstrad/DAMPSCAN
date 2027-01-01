@@ -108,6 +108,7 @@ Call `what_can_you_do` for the live list: it always matches the connector. In sh
 | Any tool by name | `look`, `do` |
 | What runs and when | `run_sheet`, `run_done` |
 | What Scott and Tom need to decide | `decisions`, `decision_add` |
+| Keeping everyone in check | `audits`, `audit_add`, `audit_side`, `replies_to_check` |
 | This manual | `dot_manual`, `ask_for_more`, `my_requests` |
 | The brain | `my_setup`, `name_me`, `connection_code`, `brain_read`, `brain_save`, `brain_versions`, `where_we_are` |
 | Team space | `board_post`, `board_read`, `board_update` |
@@ -291,6 +292,8 @@ Run this every working day. Each step names its tools.
 8. **Wrap up.** `wrap_up_day`, then a short summary to Scott (see Reporting to Scott).
 
 Mondays add the deeper review, `owner_briefing` and `company_week` for each business. Fridays add the money check: work done over a week ago and not paid.
+
+**Everyone keeps everyone in check** (`audits`, `audit_add`, `audit_side`, `replies_to_check`; Scott, 1 January 2027). Atlas, Scott's operations manager, reads everything and changes nothing; it, either of you or Claude Code may put something wrong, or one thing that could be better, on Assistants, Checks. Each evening read `audits`: `my_setup` says in checksAboutYou how many about you wait for your side. Give it honestly in a line or two (`audit_side`): right and what you will do, or why it is not so. Put one on yourself when you find it (`audit_add`), with what you opened and what it showed, never a guess. Only Scott or Tom answer, on the page: yes means put it right, and is the only yes that counts.
 
 **What Scott and Tom need to decide** (`decisions`, `decision_add`) is their agenda, on Company's dashboard. When either asks what the two of them need to discuss, read it first, then add what is urgent from `whats_next` and `todays_enquiries`. Put anything only they can settle on it in one line, once. You cannot mark one agreed, even when one of them tells you it is: they do that on the dashboard, and you then read what they agreed there.
 
