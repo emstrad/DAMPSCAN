@@ -1668,6 +1668,13 @@ checks the mechanical ones.
   (audit.actor_name, actor_owner). One on somebody's own staff code is theirs with nothing to approve. Connections from before
   were each given a sign in with no owner (adopt_mcp_signins in schema.sql) (`test/assistant-owners.test.js`,
   `test/assistant-owners-e2e.test.js`).
+- The read-only checker (the owner, 1 Jan 2027: "I'm giving Grokbot a read-only access to keep you in check, keep everyone in
+  check"; `lib/read-only-client.js`): Atlas, Scott's Grok assistant on his own computer, signs in with the staff code and PKCE
+  as the others do. Any registration that lists http://localhost:8787/callback is read only, whoever signs in and whatever name
+  it gives. It may call only tools marked as reads that make nothing (`mayRead`), no staff route changes anything for it
+  (`callRoute`), a private link (a customer's, an agent's, a booking or quote page) reads "[private link]", and it moves nobody's
+  catch-up mark. Its own instructions say it is a checker and not Dot; Settings shows it as Read only, with Remove and nothing
+  to approve. It never posts to the board: what it finds goes to Scott (`test/read-only-assistant.test.js`).
 - Two Dots in sync (the owners, 29 Dec 2026: "it should not be one over another"): Charvis (Scott's Dot) and Jarvis
   (Tom's; whose is whose is above) are equals on the same cards, brain and board. Who has each customer (`lib/claims.js`, one row per customer in claims,
   kept under their enquiry so it follows them once booked): the first to claim gets it, however close together, and
