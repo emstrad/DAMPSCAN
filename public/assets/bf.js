@@ -177,7 +177,7 @@
     var pane = el('div', n === 2 ? 'ht-pane ht-pane--need' : n === 4 ? 'ht-pane ht-pane--c ht-done' : 'ht-pane ht-pane--c'); body.appendChild(pane);
     if (n === 2) { if (prices) global.HTNEED.draw(pane, d, prices, submit); else pane.appendChild(el('p', 'ht-sub', 'Loading...')); }
     if (n === 3) global.HTWHEN.draw(pane, { api: api, d: d, go: go, nice: nice, short: short, clock: clock });
-    if (n === 4) global.HTDONE.draw(pane, d, { money: money, nice: nice, clock: clock, sizes: prices.sizes, again: again, live: api.live, extras: api.extras });
+    if (n === 4) global.HTDONE.draw(pane, d, { money: money, nice: nice, clock: clock, sizes: prices.sizes, again: again, live: api.live, extras: api.extras, found: api.found });
     /* A new step starts at its top, under the site's header. */
     if (stage && stage.classList.contains('is-shown')) toTop();
   }

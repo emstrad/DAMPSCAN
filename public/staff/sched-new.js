@@ -12,6 +12,7 @@
   global.DSSURVEY.sites(global.DSSURVEY.here()).forEach(function (site) {
     var o = document.createElement('option'); o.value = site; o.textContent = global.DSSURVEY.name(site); el('nc-site').appendChild(o);
   });
+  global.DSFOUND.fill(el('nc-foundUs'));
   el('newc-open').addEventListener('click', function () { el('newc-form').reset(); el('newc-note').textContent = ''; el('newc-open-same').hidden = true; same = null; force = false; if (global.DSAREA && global.DSSURVEY.own(global.DSAREA.area)) el('nc-site').value = global.DSSURVEY.sites(global.DSAREA.area)[0]; dlg.showModal(); el('nc-name').focus(); });
   /* Phone boxes take only digits, spaces and a leading +. */
   el('nc-phone').addEventListener('input', function () { var v = this.value.replace(/[^\d\s+]/g, ''); this.value = v.charAt(0) + v.slice(1).replace(/\+/g, ''); });
@@ -23,7 +24,7 @@
     var digits = el('nc-phone').value.replace(/\s/g, '').replace(/^\+44/, '0');
     if (digits && !/^0\d{10}$/.test(digits)) { el('newc-note').textContent = 'The phone number should be 11 digits.'; el('nc-phone').focus(); return; }
     var body = { op: 'create', force: force };
-    ['site', 'name', 'phone', 'email', 'postcode', 'address', 'note'].forEach(function (k) { body[k] = el('nc-' + k).value; });
+    ['site', 'name', 'phone', 'email', 'postcode', 'address', 'note', 'foundUs'].forEach(function (k) { body[k] = el('nc-' + k).value; });
     var r = await U.send('/api/admin/scheduling', body);
     if (!r.ok) { el('newc-note').textContent = (r.data && r.data.error) || 'That did not save.'; return; }
     if (r.data.same) {

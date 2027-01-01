@@ -29,6 +29,7 @@
         .then(json).then(function (x) { return { slots: x.slots || [], instant: true }; });
     },
     call: function () { return Promise.resolve(); },
+    found: function () { return Promise.resolve({ ok: true }); },
     pick: function () { return Promise.resolve({ ok: true, booked: true }); },
     extras: function () { return Promise.resolve({ ok: true }); }
   };
@@ -143,6 +144,7 @@
         return { ok: true, booked: Boolean(x.booked), page: x.page || null };
       }); });
     },
+    found: function (d, key) { return Promise.resolve(pending).then(function () { return post({ op: 'found', leadId: leadId || d.leadId, sessionId: V.id, found: key }); }).catch(function () { return { ok: false }; }); },
     /* After the booking, all optional: photos, a note and a previous survey on the same enquiry (no second alert). */
     extras: function (d) { return Promise.resolve(pending).then(function () { return live.extrasNow(d); }); },
     extrasNow: function (d) {

@@ -2915,6 +2915,12 @@ create table if not exists owner_decisions (
   agreed     text
 );
 create unique index if not exists owner_decisions_open_idx on owner_decisions (lower(what)) where agreed_at is null;
+-- How they say they found us, asked once after booking or said by whoever added them (lib/found-us.js, 1 Jan 2027).
+alter table leads add column if not exists found_us text;
+alter table jobs add column if not exists found_us text;
+-- A link shared on Facebook carries fbclid and was counted as an ad; only what says it was paid for is one.
+update events set channel = 'social' where channel = 'paid' and utm ? 'fbclid' and not (utm ?| array['gclid', 'gbraid', 'wbraid'])
+  and coalesce(utm->>'utm_medium', '') !~* '(cpc|ppc|paid|cpm|cpv|display|retargeting)';
 -- Checks: what Atlas, a Dot or Claude found wrong or could be better, the other side, and the owners' answer (lib/audits.js, 1 Jan 2027).
 create table if not exists audit_checks (
   id          bigserial primary key,
