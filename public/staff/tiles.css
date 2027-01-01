@@ -35,3 +35,6 @@ a.tl-hero:hover,a.tl-tile:hover,button.tl-hero:hover,button.tl-tile:hover{color:
 .nu-money-l small{color:var(--muted-2);font-size:13px}
 .nu-money-amt{color:var(--good,#5fd39a);white-space:nowrap}
 .nu-money-row.is-out .nu-money-amt{color:var(--warn)}
+/* A check opened (company-checks.js). */
+.au-words{margin:0 2px;line-height:1.5;overflow-wrap:anywhere}
+.au-note{width:100%;box-sizing:border-box;margin:16px 0 12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel-2);color:var(--text);font:inherit;font-size:16px}

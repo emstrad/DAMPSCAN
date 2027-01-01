@@ -11,11 +11,11 @@
     ['Diary', [['Booking', 'schedule.html', '', 'manage'], ['Day plan', 'day.html'], ['Hours', 'hours.html']]],
     ['Money', [['Pay', 'company.html', 'pay', 'owner'], ['In and out', 'company.html', 'money', 'owner'], ['Bank check', 'company.html', 'bank', 'owner'], ['Accountant', 'company.html', 'accountant', 'owner'], ['Prices', 'prices.html', '', 'manage']]],
     ['Growth', [['Plan', 'company.html', 'growth', 'owner'], ['Last week', 'company.html', 'week', 'owner'], ['Website', 'dashboard.html'], ['SEO', 'company.html', 'seo', 'owner'], ['Agents', 'agents.html'], ['Records', 'records.html']]],
-    ['Assistants', [['Replies', 'company.html', 'replies', 'owner'], ['What they did', 'company.html', 'did', 'owner'], ['Run sheet', 'run-sheet.html', '', 'owner']]],
+    ['Assistants', [['Replies', 'company.html', 'replies', 'owner'], ['Checks', 'company.html', 'checks', 'owner'], ['What they did', 'company.html', 'did', 'owner'], ['Run sheet', 'run-sheet.html', '', 'owner']]],
     ['Team', [['Surveyors', 'recruits.html', '', 'manage', 'view=team'], ['Applicants', 'recruits.html', '', 'manage', 'view=applicants'], ['Leaderboard', 'company.html', 'leaderboard', 'owner']]]
   ];
   /* Panels only ATi and DampScan have; a company that pays through Stripe has Payouts in their place. */
-  var ONLY_MAIN = ['overview', 'pay', 'money', 'bank', 'accountant', 'replies', 'did', 'leaderboard'];
+  var ONLY_MAIN = ['overview', 'pay', 'money', 'bank', 'accountant', 'replies', 'checks', 'did', 'leaderboard'];
   var may = null;
 
   function groups(own, pays) {

@@ -100,7 +100,7 @@ test('every change is refused, by its own name and through do and look, and noth
   const id = await aJob(), t = await connect('1290');
   const listed = (await rpc(t.access_token, 'tools/list')).json().result.tools;
   assert.ok(listed.length > 90);
-  assert.ok(listed.every((x) => x.annotations.readOnlyHint === true));
+  assert.deepEqual(listed.filter((x) => x.annotations.readOnlyHint !== true).map((x) => x.name), ['audit_add'], 'the one thing it may write');
   const before = JSON.stringify((await pool.query('select * from jobs')).rows), todos = (await pool.query('select count(*) from todos')).rows[0].count;
   const names = new Set(listed.map((x) => x.name)), refused = TOOLS.filter((x) => !names.has(x.name));
   assert.ok(refused.length > 100);
@@ -152,6 +152,7 @@ test('catching up moves nobody\'s mark, and its instructions say it is a checker
   const hello = (await rpc(t.access_token, 'initialize', {})).json().result.instructions;
   assert.match(hello, /read only/);
   assert.doesNotMatch(hello, /You are Dot/);
+  assert.match(hello, /audit_add/);
 });
 
 test('Settings shows it as read only, with nothing to approve and Remove ending it at once', async () => {

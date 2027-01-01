@@ -562,7 +562,7 @@ checks the mechanical ones.
   Partial, and it never counts as a website booking.
 - The survey companies' menu (the owner, 31 Dec 2026: "we've got so many tabs now": 23 in two rows down to seven in one, `public/staff/survey-nav.js`,
   `test/staff-menu.test.js`): Dashboard, Customers (Next, Board, Reports, Texts, Everyone), Diary (Booking, Day plan, Hours), Money (Pay, In and out, Bank check,
-  Accountant, Prices), Growth (Plan, Last week, Website, SEO, Agents, Records), Assistants (Replies, What they did, Run sheet) and Team (Surveyors, Applicants, Leaderboard). A tab's parts are a
+  Accountant, Prices), Growth (Plan, Last week, Website, SEO, Agents, Records), Assistants (Replies, Checks, What they did, Run sheet) and Team (Surveyors, Applicants, Leaderboard). A tab's parts are a
   switch beneath it, each a page or a panel of company.html by its #name, so every old link and alert still lands. A new screen goes under one of the seven, never a tab of
   its own. Owners' parts show to the owners only; a manager of one brand opens on Customers. BH has the same menu without the Dashboard and Assistants, with Payouts in
   Money. The Lab is Settings, On the websites. "Company" below means these panels.
@@ -1674,7 +1674,15 @@ checks the mechanical ones.
   it gives. It may call only tools marked as reads that make nothing (`mayRead`), no staff route changes anything for it
   (`callRoute`), a private link (a customer's, an agent's, a booking or quote page) reads "[private link]", and it moves nobody's
   catch-up mark. Its own instructions say it is a checker and not Dot; Settings shows it as Read only, with Remove and nothing
-  to approve. It never posts to the board: what it finds goes to Scott (`test/read-only-assistant.test.js`).
+  to approve. It is his operations manager: it checks everybody's work is correct, emails included, and never runs the day to day.
+  The one thing it may write is audit_add, below (`test/read-only-assistant.test.js`).
+- Checks (the owner, 1 Jan 2027: "somewhere where it suggests what could be better... so everyone is always keeping everyone in
+  check"; `lib/audits.js`, audit_checks, `public/staff/company-checks.js`, under Assistants): Atlas, either Dot or Claude Code puts
+  what is wrong, or one thing that could be better, with how they know (audit_add: ten a day each, no email, number, full postcode
+  or link, never the same one twice); whoever was checked gives their side (audit_side; my_setup says how many wait for it); and
+  only Scott or Tom answer, on the page: Yes put it right, No, then Done, each with who and when, never through an assistant and
+  never deleted. Something wrong is one owners' alert. replies_to_check lets anybody checking read each reply beside the customer's
+  email before it is marked, and marks nothing (`test/audits.test.js`).
 - Two Dots in sync (the owners, 29 Dec 2026: "it should not be one over another"): Charvis (Scott's Dot) and Jarvis
   (Tom's; whose is whose is above) are equals on the same cards, brain and board. Who has each customer (`lib/claims.js`, one row per customer in claims,
   kept under their enquiry so it follows them once booked): the first to claim gets it, however close together, and
