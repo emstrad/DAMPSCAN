@@ -18,6 +18,7 @@ import { alertPartials } from '../lib/daily-alerts.js';
 import { cardPartials } from '../lib/partial-cards.js';
 import { timesFor, pickTime, saveSurvey } from '../lib/web-booking.js';
 import { recordOutcome } from '../lib/form-outcome.js';
+import { saveFound } from '../lib/found-us.js';
 import { mergeDuplicates } from '../lib/merge-dupes.js';
 import { agentFromLead } from '../lib/estate-agents.js';
 import { referralFromLead } from '../lib/agent-referrals.js';
@@ -97,6 +98,11 @@ export default async function handler(req, res) {
       const out = await applyRecruit(body, hash);
       json(res, out.errors ? 400 : 200, out.errors ? { ok: false, errors: out.errors } : { ok: true });
     } catch (err) { console.error('application failed:', err.message); json(res, 500, { ok: false }); }
+    return;
+  }
+  /* "How did you find us?", tapped after the form (lib/found-us.js). */
+  if (body.op === 'found') {
+    try { const out = await saveFound(body); json(res, out.error ? 400 : 200, { ok: !out.error }); } catch (err) { console.error('found us failed:', err.message); json(res, 500, { ok: false }); }
     return;
   }
   /* Where the booking form ended (lib/form-outcome.js): "Call me to arrange" tapped, told to the team at once. */

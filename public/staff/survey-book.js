@@ -97,6 +97,8 @@
     ag.appendChild(wait.label);
     form.appendChild(ag);
     form.appendChild(row('Note', f.note, 'bk-note', '(access, keys, parking)'));
+    /* An enquiry already knows; somebody new has only what they tell us. */
+    var from = global.DSFOUND.fill(document.createElement('select')); if (!lead) form.appendChild(row('How they found us', from, 'bk-found'));
     var err = U.node('p', 'err');
     err.setAttribute('role', 'alert');
     form.appendChild(err);
@@ -120,7 +122,7 @@
         var card = lead && lead.leadId ? { kind: 'lead', id: lead.leadId } : null;
         if (!card) {
           var c = await U.send('/api/admin/scheduling', { op: 'create', site: f.site.value, name: f.name.value.trim(), phone: f.phone.value.trim(),
-            email: f.email.value.trim(), postcode: f.postcode.value.trim(), address: f.address.value.trim(), note: f.note.value.trim() });
+            email: f.email.value.trim(), postcode: f.postcode.value.trim(), address: f.address.value.trim(), note: f.note.value.trim(), foundUs: from.value });
           if (!c.ok) throw new Error((c.data && c.data.error) || 'Could not add them.');
           card = c.data.same ? { kind: c.data.same.kind, id: c.data.same.id } : { kind: c.data.kind, id: c.data.id };
         }
@@ -165,7 +167,7 @@
       var body = { site: f.site.value, leadId: lead ? lead.leadId : undefined, customerName: f.name.value.trim(), customerPhone: f.phone.value.trim(),
         customerEmail: f.email.value.trim(), customerAddress: f.address.value.trim(), customerPostcode: f.postcode.value.trim(),
         surveyType: f.type.value, surveyPricePence: Math.round(Number(f.price.value) * 100), surveyor: f.surveyor.value,
-        jobDate: f.date.value, jobTime: f.time.value, note: f.note.value.trim(), depositPaid: dep.box.checked, status: 'booked' };
+        jobDate: f.date.value, jobTime: f.time.value, note: f.note.value.trim(), depositPaid: dep.box.checked, status: 'booked', foundUs: from.value };
       if (a.name.value.trim()) body.estateAgent = { name: a.name.value.trim(), branch: a.branch.value.trim(), phone: a.phone.value.trim(), email: a.email.value.trim() };
       body.awaitingAgent = Boolean(body.estateAgent) && wait.box.checked;
       save.disabled = true;

@@ -298,3 +298,6 @@ body.ht-booking .cookie { display: none; }
 .ht-bar { flex-wrap: nowrap; }
 /* A file that did not send, said beside its name (7 Dec 2026). */
 .ht-later .file-list .ht-fail { color: var(--amber, #f0b429); }
+/* How did you find us?, on Done: two across on a phone, four on a wide card. */
+.ht-foundrow { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); gap: 8px; }
+.ht-foundtile { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 8px; text-align: center; font-size: 14px; font-weight: 600; line-height: 1.25; }

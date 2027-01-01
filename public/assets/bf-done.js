@@ -80,6 +80,22 @@
     return wrap;
   }
 
+  /* Asked once, after everything that matters to them (lib/found-us.js): one tap, changed as often as they like. */
+  var FOUND = [['google', 'Google search'], ['google_ad', 'A Google advert'], ['ai', 'ChatGPT or another AI'], ['friend', 'A friend or family'], ['agent', 'An estate agent'], ['social', 'Facebook or Instagram'], ['before', 'Used you before'], ['other', 'Somewhere else']];
+  function found(d, h) {
+    var wrap = el('div', 'ht-later ht-found'), row = el('div', 'ht-foundrow'), note = el('p', 'ht-sub', ''); wrap.appendChild(el('p', 'ht-label', 'How did you find us?')); note.setAttribute('role', 'status'); note.hidden = true;
+    row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'How did you find us?');
+    FOUND.forEach(function (x) {
+      var b = el('button', 'ht-tile ht-foundtile', x[1]); b.type = 'button'; b.dataset.found = x[0]; b.setAttribute('aria-pressed', String(d.found === x[0]));
+      b.addEventListener('click', function () {
+        d.found = x[0]; row.querySelectorAll('button').forEach(function (z) { z.setAttribute('aria-pressed', String(z === b)); });
+        h.found(d, x[0]).then(function (r) { if (d.found !== x[0]) return; note.hidden = false; note.textContent = r && r.ok ? 'Thank you, that helps.' : 'That did not save. Tap it again.'; });
+      });
+      row.appendChild(b);
+    });
+    wrap.appendChild(row); wrap.appendChild(note); return wrap;
+  }
+
   /* h: { money, nice, clock, sizes, again, live, extras } from bf.js. */
   function draw(pane, d, h) {
     var booked = Boolean(d.when) && !d.requested, asked = Boolean(d.when) && d.requested;
@@ -124,6 +140,7 @@
       pane.appendChild(el('p', 'ht-sub', 'We\'ve texted the link to ' + d.phone + ' too.'));
     }
     pane.appendChild(later(d, h));
+    pane.appendChild(found(d, h));
     if (h.live) return;
     pane.appendChild(el('p', 'ht-sub ht-trialnote', 'Trial only: nothing was saved or sent. Live, this ' + (booked ? 'books the time, tells the surveyor and texts ' + d.name + ' their page link.' : 'makes their card on Scheduling and alerts you.')));
     var again = el('button', 'bt-skip', 'Start again'); again.type = 'button'; again.addEventListener('click', h.again);

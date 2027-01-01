@@ -774,7 +774,10 @@ checks the mechanical ones.
   click id): enquiries, booked, money paid, cost per enquiry and per booking,
   and the return per pound; then month by month (visitors, enquiries, booked
   with its rate, paid, money) and every source over the company year, best
-  money first, phone callers apart; a form sent twice counts once; AI assistants are their own source
+  money first; where somebody came from (the owner, 1 Jan 2027: 19 of 48 booked surveys had no source at all, `lib/found-us.js`): what their visit
+  showed first (an ad click, an AI answer, a search), then what they said, asked once on Done ("How did you find us?", one tap, never before a booking) or said by
+  whoever adds them by hand (New customer, New survey, add_enquiry's found_us), never guessed; a survey booked by hand with no enquiry counts too, and a link shared
+  on Facebook (fbclid alone) is Social media, never an ad (`test/found-us.test.js`); a form sent twice counts once; AI assistants are their own source
   ("AI assistant", events.channel 'ai', `aiToolFor` in lib/attribution.js, the owner, 19 Dec 2026: ChatGPT,
   Gemini, Perplexity, Copilot, Claude and the like by utm_source or referrer, and Google's AI answers by the
   googsrc=ai on the link; an ad stays Google Ads), with last week's visits by tool, enquiries and booked on
