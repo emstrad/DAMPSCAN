@@ -1834,12 +1834,16 @@ checks the mechanical ones.
   whole home, then bedrooms; timber only from evidence or a report that asks; each extra with its own reason, a small opening never by itself; an old house alone is not
   period. An unread file waits, too little asks one or two questions, and another address, a listed or shared building or anything urgent is a person's. suggest_survey keeps
   only what the rules give, extras offered as the customer's choice and never in the total, and never writes over a survey picked online. No opinion on another surveyor's report, no cause before the visit. Two cards made one keep both lots of files. Every survey price is fixed, as on
-  the site, until changed in content/prices.js (`test/survey-rules.test.js`, `test/customer-file.test.js`). A reply rests on it (`lib/reply-file.js`): everything read first, no price
+  the site, until changed in content/prices.js (`test/survey-rules.test.js`, `test/customer-file.test.js`). One place is one room or one wall (the owner, 1 Jan 2027: a whole flat's
+  ground floor was saved as one place and priced at £215; `lib/survey-places.js`): "ground floor" or "rooms not known" asks which rooms and gives no price, "throughout" or "widespread"
+  that somebody found is the whole home (a customer's own "everywhere" is asked about), "kitchen, hall and lounge" is three, and one bedroom saved under four names (TW7) is one. A survey we suggested comes off the card, with a history line,
+  as soon as what was found no longer gives it (`lib/suggested-survey.js`, on each reading or correction and hourly); what they picked online themselves never does. A reply rests on it (`lib/reply-file.js`): everything read first, no price
   while something must be asked, and what their report found named with its page. Practice started again that day, five at a time, and Go live needs the last five right.
 - Their page before booking (the owner, 31 Dec 2026, `lib/book-page.js`, `public/book.html`, `public/assets/book-page.js`, /b/<token>, leads.book_token, `test/book-page.test.js`): one link per
   open enquiry that shows what their report found with its page and what we would check there, the survey the rules give at the site's price, extras with a reason (never ticked for them), and
   our real free times. It can be passed on, so never the report, contact details, messages or their payment page; a finding shows only when its words were found on the page quoted (never one read
-  by eye) and never with a cause, blame, price or number in it. Refused, with why, until everything sent is read and the survey is settled; a survey they picked online themselves is never written
+  by eye) and never with a cause, blame, price or number in it. A note we wrote to ourselves while reading, or a finding said twice, is left off, and while the rules are still asking it shows no survey and no price.
+  Refused, with why, until everything sent is read and the survey is settled; a survey they picked online themselves is never written
   over. A time tapped is booked there and then through the website's own path; it is held for a person instead when they change the survey, the estate agent lets us in, or something new came in
   unread. Only what we do not hold is asked (address, mobile, who lets us in), and the link never changes what we do. Made from the enquiry's card (Their booking page: Copy the link, See it,
   Text them the link with two minutes to undo) or by booking_page; never sent by itself. Opening it is in their history once and shows on What's next. Off switch in the Lab (booking_page).

@@ -137,6 +137,29 @@ test('no address yet is asked first; two cards made one keep the link; a wrong l
   assert.equal(await bookView('x'.repeat(24)), null); assert.equal(await bookView('../..'), null);
 });
 
+test('a suggestion what was found no longer gives: no price on the page, nothing to book, and off the card', async () => {
+  const id = await cecily(), t = await tokenOf(id);
+  const offered = '{"service":"damp","size":"localised","key":"localised","name":"Localised damp survey","price":215,"suggested":true}';
+  await q('update leads set survey_choice = $1::jsonb', [offered]);
+  await q("update customer_facts set gone_at = now() where key in ('damp', 'timber', 'air', 'bedrooms')");
+  await q("insert into customer_facts (lead_id, part, key, status, what, place, source, checked, by_name) values ($1, 'finding', 'damp', 'found', 'High readings', 'Ground floor', 'report', true, 'Charvis')", [id]);
+  const s = { date: '2027-06-01', time: '10:00', ticket: 'tom.' + 'a'.repeat(32) };
+  assert.equal((await bookView(t)).state, 'checking'); assert.ok(!JSON.stringify(await bookView(t)).includes('215'));
+  assert.equal((await bookPick(t, s)).error, 'checking'); assert.match((await bookLinkFor(id)).error, /Which rooms/);
+  const { settleSuggestions } = await import('../lib/suggested-survey.js');
+  assert.equal(await settleSuggestions(), 1); assert.equal(await settleSuggestions(), 0);
+  let l = await leadRow(id); assert.equal(l.survey_choice, null); assert.match(l.sched_log.at(-1).note, /Took off the suggested Localised damp survey \(£215\)/);
+  await q("update leads set survey_choice = $1::jsonb - 'suggested'", [offered]);
+  assert.equal(await settleSuggestions(), 0); l = await leadRow(id); assert.equal(l.survey_choice.key, 'localised', 'what they picked themselves is never touched');
+});
+
+test('our own notes and a finding said twice never reach their page', async () => {
+  const id = await cecily(), t = await tokenOf(id), was = (await bookView(t)).findings.length, [f] = await q("select * from customer_facts where key = 'damp' and page = 40 limit 1");
+  const add = (what, page, quote) => q("insert into customer_facts (lead_id, part, key, status, what, place, source, path, page, quote, checked, by_name) values ($1, 'finding', 'damp', 'found', $2, $3, 'report', $4, $5, $6, true, 'Charvis')", [id, what, f.place, f.path, page, quote]);
+  await add('High readings, do not assume cause', 41, 'one'); await add('Outside requested scope', 41, 'two'); await add('Customer to confirm', 41, 'three'); await add(f.what, 88, 'again');
+  const v = await bookView(t); assert.equal(v.findings.length, was, JSON.stringify(v.findings)); assert.doesNotMatch(JSON.stringify(v.findings), /assume|scope|confirm/i);
+});
+
 test('the assistants and the team: made, never sent; only this customer\'s own link passes; texted with two minutes to undo', async () => {
   const id = await cecily(), me = { ...(await scopeFor({ person: false, name: 'Owners' })), viaAssistant: true };
   const r = (await callTool(me, { name: 'booking_page', arguments: { ref: `lead:${id}` } })).structuredContent;
