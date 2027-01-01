@@ -66,3 +66,46 @@ test('the SE5 buyer: "damp and timber specialist" is a large property survey wit
     { kind: 'air', status: 'found', what: 'Front vents part blocked', page: 42 }, { kind: 'timber', status: 'not_ruled_out', what: 'Hidden rot', place: 'lower ground floor', hidden: true, page: 42 }]);
   assert.equal(short(d), 'survey timber large-property camera');
 });
+
+test('a whole flat, a floor or "throughout" is never one place (the W5 flat priced at £215, 1 Jan 2027)', () => {
+  for (const place of ['Flat 1 ground-level walls and floors', 'Ground floor', 'Ground-floor room not identified', 'Affected rooms not yet known', 'Basement', 'Internal walls', 'Bedrooms', 'Lower ground floor', 'The property', 'Downstairs']) {
+    const d = pick({}, [damp(place)]);
+    assert.equal(short(d), 'ask', place); assert.match(d.ask[0], /Which rooms is it in\?/, place);
+  }
+  assert.equal(short(pick({ bedrooms: 2 }, [damp('Ground floor')])), 'ask', 'knowing the bedrooms does not say which rooms');
+  for (const place of ['Kitchen', 'Ground floor WC', 'Ground-floor rear bedroom', 'Flat 1 kitchen', 'Ground floor rear wall', 'Chimney breast', 'Throughout the kitchen', 'Wall between the kitchen and the hall', 'Front bay', 'Basement store room'])
+    assert.equal(short(pick({}, [damp(place)])), 'survey damp localised', place);
+});
+
+test('found right through the home is the whole home: bedrooms are asked, then it is priced by them', () => {
+  const all = { what: 'Widespread damp coming up through the floor', source: 'report', page: 35 };
+  for (const f of [damp('Ground floor', all), damp('Throughout the ground floor', { source: 'report' }), damp('Whole flat')]) {
+    assert.deepEqual(pick({}, [f]).ask, ['How many bedrooms does it have?']);
+    assert.equal(pick({ bedrooms: 2 }, [f]).survey.size, 'full-house');
+  }
+  assert.equal(short(pick({ bedrooms: 2 }, [damp('Everywhere', { status: 'said', source: 'email' })])), 'ask', 'a customer saying everywhere is asked which rooms');
+  assert.equal(short(pick({}, [damp('Kitchen', { what: 'Damp, not widespread' })])), 'survey damp localised');
+  assert.equal(short(pick({}, [damp('Kitchen', { what: 'Extensive damp to the rear wall' })])), 'survey damp localised', 'extensive in one room is one room');
+});
+
+test('one room saved under several names is one place (the TW7 bedroom counted as four, 1 Jan 2027)', () => {
+  const four = ['Main bedroom external wall', 'Main bedroom wall finish', 'Main bedroom below window', 'Main bedroom cupboard wall'].map((p) => damp(p));
+  assert.equal(short(pick({}, four)), 'survey damp localised'); assert.equal(pick({}, four).basis.places.length, 1);
+  assert.equal(short(pick({}, [...four, damp('Bedroom and bathroom')])), 'survey damp localised', 'the bedroom again, and the bathroom');
+  assert.equal(short(pick({}, [damp('Kitchen party wall'), damp('Ground-floor kitchen'), damp('Kitchen sink and worktop')])), 'survey damp localised');
+  assert.equal(short(pick({ bedrooms: 3 }, [damp('Main bedroom'), damp('Second bedroom'), damp('Rear bedroom')])), 'survey damp full-house', 'three bedrooms are three');
+  assert.equal(short(pick({ bedrooms: 3 }, [damp('Kitchen, reception, both bedrooms and hallway')])), 'survey damp full-house');
+  assert.equal(pick({ bedrooms: 3 }, [damp('Utility/WC'), damp('Left party wall')]).basis.places.length, 3);
+});
+
+test('several rooms saved as one place are counted as several', () => {
+  assert.equal(short(pick({ bedrooms: 3 }, [damp('Kitchen, hall and lounge')])), 'survey damp full-house');
+  assert.equal(short(pick({ bedrooms: 3, buying: true }, [damp('Kitchen and hall')])), 'survey damp full-house');
+  assert.equal(short(pick({ bedrooms: 3 }, [damp('Kitchen and hall'), damp('Kitchen')])), 'survey damp localised');
+});
+
+test('a humid room or a broken fan is not a reason to check timbers; blocked floor vents are', () => {
+  const air = (what, place) => ({ kind: 'air', status: 'found', what, place });
+  for (const a of [air('Humidity 78 to 84 percent each morning with a dehumidifier', 'Main bedroom'), air('The extractor fan is not working', 'Bathroom'), air('Trickle vents closed', 'Window openings')]) assert.equal(pick({}, [damp('Main bedroom'), a]).survey.service, 'damp', a.what);
+  for (const a of [air('Vents part blocked', 'Front wall'), air('Air bricks covered by paint', null), air('Poor airflow', 'Suspended floor void')]) assert.equal(pick({}, [damp('Kitchen'), a]).survey.service, 'timber', a.what);
+});
