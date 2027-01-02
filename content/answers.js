@@ -7,7 +7,8 @@
  *
  * asks: how the question reads in an email. say: our words. from: where the answer comes from.
  */
-import { SIZES } from './prices.js';
+import { SIZES, EXTRAS } from './prices.js';
+const DRONE = EXTRAS.find((x) => x.key === 'drone').withSurvey;
 const TIMBER = `Timber can be added to the same visit: £${SIZES[0].timber} more for one or two rooms, or £${SIZES[1].timber} more for a whole home.`;
 const PRICES = `Our damp surveys are ${SIZES.map((s) => `£${s.damp} for ${s.scope.charAt(0).toLowerCase()}${s.scope.slice(1)}`).join('; ')}.`;
 export const ANSWERS = [
@@ -25,6 +26,9 @@ export const ANSWERS = [
   { key: 'permission', asks: /permission|(?:seller|vendor|owner)s?(?:'|\u2019)?s? (?:consent|agreement)/i, say: 'The permission can be asked for by you, the estate agent or us, whichever is easiest.', from: 'Scott, 2 Jan 2027' },
   { key: 'neighbour', asks: /neighbour|next door|adjoining (?:flat|house|property|owner)/i, say: 'We can take readings on the neighbour\u2019s side too, if the neighbour agrees.', from: 'Scott, 2 Jan 2027' },
   { key: 'dispute', asks: /\bdisput|neighbour[^.?!\n]{0,60}\b(?:responsib|fault|claim|party wall)|(?:mine|ours|my side|our side)[^.?!\n]{0,40}neighbour/i, say: 'We don\u2019t get involved in disputes, but you\u2019ll have a clear, independent report of what we found.', from: 'Scott, 2 Jan 2027' },
+  { key: 'leaks', asks: /(?:check|look|inspect|test|whether|find|identify|detect|rule out|trace)[^?\n]{0,60}\b(?:leak|plumb)/i, say: 'We look for signs of plumbing leaks as part of the survey. If one needs tracing, the report will say so.', from: 'Scott, 2 Jan 2027' },
+  { key: 'roof', asks: /(?:check|look|inspect|survey|whether|cover|includ|assess)[^?\n]{0,80}\b(?:roof|gutter)/i, say: `We check the affected area, the rooms around it and the outside, including gutters and the roof as far as we can see from the ground. If you\u2019d like the roof seen close up, a drone roof check can be added for £${DRONE}.`, from: 'Scott, 2 Jan 2027, and the price list' },
+  { key: 'behind', asks: /borescope|boroscope|endoscope|(?:bring|use|with|have) an? (?!thermal)(?:\w+ )?camera (?:to|that|for)|behind (?:it\b|(?:the |a |our |my )?(?:\w+ )?(?:bench|unit|cupboard|wardrobe|bath|furniture))/i, say: 'We can look behind with a small camera if there\u2019s a gap. If there isn\u2019t, we\u2019d agree a small opening with you first.', from: 'Scott, 2 Jan 2027' },
   { key: 'photos', asks: /send[^.?!\n]{0,25}\b(?:photos?|pictures?|images?|videos?)\b/i, say: 'Please do send photos, by replying to this email.', from: 'how the inbox works' },
   { key: 'prices', asks: /(?:survey|price|pricing) options|options[^.?!\n]{0,30}\b(?:cost|price)|types? of survey|cost of each|price list/i, say: `${PRICES} ${TIMBER}`, from: 'price list' },
   { key: 'who', asks: /\bwho (?:would|will|is|does)\b.{0,30}\b(?:survey|visit|inspect|attend|com(?:e|ing)|carry(?:ing)? (?:it )?out)|\bsurveyor.s name\b/i, say: 'One of our own surveyors comes, and your page shows you who once you\u2019ve booked.', from: 'their page (lib/portal-view.js)' },

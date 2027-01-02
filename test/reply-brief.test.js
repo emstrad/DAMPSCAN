@@ -130,3 +130,15 @@ test('it says when not to write, and a price once told is never quietly changed'
   const [f] = await q("select id from customer_facts where part = 'finding'"); await tool('save_reading', { take_back: [Number(f.id)] });
   assert.equal((await q("select 1 from customer_facts where part = 'finding' and gone_at is null")).length, 0, 'a fact kept badly is taken back');
 });
+
+test('leaks, the roof and behind fitted units have answers, and a question nobody answered is found', async () => {
+  const { answersFor } = await import('../content/answers.js'), { missed, scoreOf } = await import('../lib/reply-score.js');
+  const say = (t) => answersFor(t).map((a) => a.say).join(' ');
+  const roof = 'What is checked, just the wall or also the bathroom, roof and gutters?', bench = 'Could you bring a borescope camera to look behind the bench?', leak = 'Would you check for plumbing leaks?';
+  assert.match(say(roof), /from the ground.*drone roof check can be added for £149/); assert.match(say(bench), /small camera/); assert.match(say(leak), /signs of plumbing leaks/);
+  for (const t of [roof, bench, leak]) { assert.equal(missed(t, 'We recommend the damp survey.').length, 1, t); assert.deepEqual(missed(t, say(t)), []); }
+  assert.deepEqual(missed('We had a roof leak last year and it was fixed. How much is it?', 'It is £215.'), [], 'only what they ask');
+  assert.deepEqual(missed('Will you use a thermal camera?', 'It is £215.'), []);
+  const ok = { kind: 'price', ok: true, say: '90% sure of the one price (90 or more gives it)' }, ask = { kind: 'other', ok: false, level: 'ask', say: 'x' };
+  assert.deepEqual([scoreOf([]), scoreOf([ok]), scoreOf([ask]), scoreOf([ok, ask]), scoreOf([{ ...ask, level: 'person' }])], [100, 90, 85, 75, 40]);
+});
