@@ -1,7 +1,7 @@
 /**
  * Replies to customers from checked to sent (lib/replies.js, the owner, 30 Dec
- * 2026): practice only until switched on, the first twenty read by an owner,
- * then by themselves, a mistake putting that kind of fact back to asking, and
+ * 2026): practice only until switched on, then 90% sure or more by themselves
+ * and the rest waiting for an owner, a mistake putting that kind of fact back to asking, and
  * the yes never given through an assistant.
  */
 import { test, before, beforeEach, after, mock } from 'node:test';
@@ -23,13 +23,13 @@ const repliesRoute = (await import('../lib/routes/admin/replies.js')).default;
 const SITES = ['ati-london', 'dampscan'];
 const owners = async () => scopeFor({ person: false, name: 'Owners' });
 const dot = async (key = 'a', name = 'Charvis') => ({ ...(await owners()), viaAssistant: true, agentKey: key, agentName: name });
-const FIVE = "insert into checked_replies (site, lead_id, live, to_email, words, their_words, verdict, status, mark, decided_at) select 'ati-london', 1, false, 'k@x.com', 'x', 'five ' || g, 'send', 'practice', 'right', now() from generate_series(1, 5) g";
-const tap = async (b) => { if (b.op === 'live' && b.on) await pool.query(FIVE); return press(b); };
-const press = async (b) => decide(await owners(), SITES, b, { owner: true });
+const tap = async (b) => decide(await owners(), SITES, b, { owner: true });
 const q = async (t, p) => (await pool.query(t, p)).rows;
 let n = 0;
 const ask = async (over = {}, who) => (await callTool(who || await dot(), { name: 'check_reply', arguments: { enquiry: 'Kim SE3 7AA', to: ['kim@x.com'], subject: 'Re: Damp', words: 'Hello Kim,\n\nOur Full House Damp Survey is £295 in total.\n\nTom', their_words: 'How much is a full house survey', files: [], message_id: `m${n += 1}`, ...over } }));
-const approved = (c) => pool.query(`insert into checked_replies (site, lead_id, live, to_email, words, verdict, status, decided_at) select 'ati-london', 1, true, 'kim@x.com', 'x', 'send', 'sent', now() from generate_series(1, $1)`, [c]);
+/* One that waits for a person: we cannot be as sure of a bedroom only seen in a photo. */
+const unsure = () => pool.query("update customer_facts set source = 'photo' where key = 'bedrooms'");
+const held = async (over = {}, who) => ask({ words: 'Hello Kim,\n\nOur Full House Damp Survey is £295 in total. There is nothing to worry about.\n\nTom', ...over }, who);
 
 before(async () => { await pool.query(await readFile(new URL('../db/schema.sql', import.meta.url), 'utf8')); });
 beforeEach(async () => {
@@ -56,16 +56,14 @@ test('practice: nothing live goes, and the owners mark it', async () => {
   const s = await replyState(); assert.deepEqual([s.marked, s.right, s.live], [1, 1, false]);
 });
 
-test('practice goes five at a time, and going live needs the last five right', async () => {
+test('practice goes five at a time, and going live is an owner\u2019s own tap', async () => {
   for (let i = 0; i < 5; i += 1) assert.ok((await ask({ practice: true, their_words: `Email ${i}` })).structuredContent.id);
   assert.equal((await ask({ practice: true, their_words: 'Email 6' })).structuredContent.verdict, 'enough');
   const ids = (await q('select id from checked_replies order by id')).map((r) => Number(r.id));
   await tap({ op: 'mark', id: ids[0], kinds: ['generic'], note: 'Could be anybody' });
   for (const id of ids.slice(1)) await tap({ op: 'mark', id, right: true });
-  assert.equal((await replyState()).streak, 4);
-  assert.match((await press({ op: 'live', on: true })).error, /last 5/);
-  const one = (await ask({ practice: true, their_words: 'Email 7' })).structuredContent; await tap({ op: 'mark', id: one.id, right: true });
-  assert.ok((await press({ op: 'live', on: true })).ok);
+  const s = await replyState(); assert.deepEqual([s.marked, s.right, s.live], [5, 4, false]);
+  assert.ok((await tap({ op: 'live', on: true })).ok); assert.equal((await replyState()).live, true);
 });
 
 test('a reply rests on their file: read first, the page named, and every price it could be while something must be asked', async () => {
@@ -82,11 +80,11 @@ test('a reply rests on their file: read first, the page named, and every price i
   assert.doesNotMatch(JSON.stringify(said.put_right || []), /Tell them the price|which page/);
 });
 
-test('live: an owner reads the first twenty, each is given out once and kept on the card', async () => {
+test('live: under 90% sure waits for an owner, then is given out once and kept on the card', async () => {
   assert.ok((await tap({ op: 'live', on: true })).ok);
-  const r = (await ask()).structuredContent;
-  assert.equal(r.verdict, 'send'); assert.equal(r.send_now, undefined, 'the first twenty wait');
-  assert.match((await q("select message from notifications where kind = 'reply_waiting'"))[0].message, /Kim, SE3/);
+  const r = (await held()).structuredContent;
+  assert.equal(r.score, 85); assert.equal(r.verdict, 'ask'); assert.equal(r.send_now, undefined, 'under 90 waits');
+  assert.match((await q("select message from notifications where kind = 'reply_waiting'"))[0].message, /Kim, SE3.*85% sure/);
   assert.equal((await callTool(await dot(), { name: 'replies_to_send', arguments: {} })).structuredContent.send.length, 0, 'not before a yes');
   await tap({ op: 'approve', id: r.id });
   const s = (await callTool(await dot(), { name: 'replies_to_send', arguments: {} })).structuredContent.send;
@@ -96,22 +94,20 @@ test('live: an owner reads the first twenty, each is given out once and kept on 
   assert.equal((await callTool(await dot(), { name: 'reply_sent', arguments: { id: r.id } })).isError, true);
   const l = (await q('select sched_log, sched_stage from leads where id = 1'))[0];
   assert.equal(l.sched_log.filter((e) => e.how === 'email' && e.dir === 'out').length, 1); assert.equal(l.sched_stage, 'contacted');
-  assert.equal((await replyState()).approved, 1);
+  assert.equal((await replyState()).sent, 1);
 });
 
-test('after twenty: checked ones go by themselves, the rest still wait, and a mistake puts that kind back', async () => {
-  await tap({ op: 'live', on: true }); await approved(19);
-  assert.equal((await ask()).structuredContent.send_now, undefined, 'nineteen is not twenty');
-  await approved(1);
+test('live: 90% sure or more goes by itself from the first, the rest wait, and a mistake puts that kind back', async () => {
+  await tap({ op: 'live', on: true });
   const r = (await ask()).structuredContent;
-  assert.match(r.send_now.text, /£295/);
+  assert.equal(r.score, 100); assert.match(r.send_now.text, /£295/);
   assert.equal((await ask({ words: 'There is nothing to worry about.' })).structuredContent.verdict, 'ask');
   assert.equal((await ask({ their_words: 'I want a refund.' })).structuredContent.verdict, 'person');
   const wrong = (await ask({ words: 'The Full House Damp Survey is £215.' })).structuredContent;
   assert.equal(wrong.verdict, 'fix'); assert.match(wrong.put_right[0], /£295/);
   await callTool(await dot(), { name: 'reply_sent', arguments: { id: r.send_now.id } });
   await tap({ op: 'wrong', id: r.send_now.id, kinds: ['price'], note: 'Said full house, theirs is a flat' });
-  await approved(1); await wrote();
+  await wrote();
   const again = (await ask()).structuredContent;
   assert.equal(again.send_now, undefined); assert.match(again.why.join(), /Prices: asking first/);
   assert.match(JSON.stringify((await callTool(await dot(), { name: 'reply_lessons', arguments: {} })).structuredContent.lessons), /theirs is a flat/);
@@ -119,14 +115,23 @@ test('after twenty: checked ones go by themselves, the rest still wait, and a mi
   assert.ok((await ask()).structuredContent.send_now, 'trusted again');
 });
 
+test('not sure of the price, or a question our words never mention, waits and says why', async () => {
+  await tap({ op: 'live', on: true });
+  const m = (await ask({ their_words: 'How much is a full house survey. Could you bring a borescope to look behind the bench, and check for plumbing leaks.' })).structuredContent;
+  assert.equal(m.send_now, undefined); assert.equal(m.score, 70); assert.match(m.why.join(), /a camera or borescope.*leaks or plumbing/);
+  await unsure();
+  const p = (await ask({ words: 'Hello Kim,\n\nThe damp survey is a fixed price: £295 for up to three bedrooms or £375 for four or five bedrooms.\n\nTom' })).structuredContent;
+  assert.equal(p.send_now, undefined, JSON.stringify(p)); assert.match((p.why || p.put_right).join(), /Only 80% sure of the price/);
+  assert.equal((await replyBoard(SITES)).waiting.find((x) => x.id === p.id).score, p.score);
+});
+
 test('one reply per email, words the owner changed are the ones sent, and a no comes back with why', async () => {
   await tap({ op: 'live', on: true });
-  const a = (await ask({ message_id: 'same' })).structuredContent;
+  const a = (await held({ message_id: 'same' })).structuredContent;
   assert.equal((await ask({ message_id: 'same' }, await dot('b', 'Jarvis'))).structuredContent.verdict, 'already');
   await tap({ op: 'approve', id: a.id, words: 'Hello Kim, our Full House Damp Survey is £295. Scott' });
   assert.match((await callTool(await dot(), { name: 'replies_to_send', arguments: {} })).structuredContent.send[0].text, /Scott/);
-  assert.equal((await replyState()).approved, 0, 'one that was changed does not count towards the twenty');
-  const b = (await ask()).structuredContent;
+  const b = (await held()).structuredContent;
   await tap({ op: 'back', id: b.id, note: 'Ask how many bedrooms' });
   assert.equal((await callTool(await dot(), { name: 'replies_to_send', arguments: {} })).structuredContent.back[0].put_right, 'Ask how many bedrooms');
 });
@@ -158,7 +163,7 @@ test('nobody is answered twice: an email, a call, a text, or the same one practi
 test('the card is read again as it goes: anything changed since the yes sends it back', async () => {
   await tap({ op: 'live', on: true });
   const go = async (change) => {
-    const r = (await ask()).structuredContent; await tap({ op: 'approve', id: r.id }); if (change) await change();
+    const r = (await held()).structuredContent; await tap({ op: 'approve', id: r.id }); if (change) await change();
     return (await callTool(await dot(), { name: 'replies_to_send', arguments: {} })).structuredContent;
   };
   assert.equal((await go()).send.length, 1);

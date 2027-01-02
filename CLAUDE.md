@@ -1816,8 +1816,9 @@ checks the mechanical ones.
   price, date, time, link, number, postcode, payment, booking and promise, whose customer they are and who it goes to, and answers send,
   fix (Dot puts it right), ask (advice on a report, a cause, anything not in our records, any number nothing accounted for) or person (a
   complaint, a refund, anything legal, a lower price, a cancellation). Practice first (old emails answered again, marked Right or Not
-  right, never sent), then live: an owner reads the first 20 (one they changed does not count), then fully checked ones send themselves
-  and the rest always wait; a reply marked wrong puts that kind of fact back to asking until an owner lets it go. All on What's next's
+  right, never sent), then live (the owner, 2 Jan 2027: "anything over 90% auto sends. Anything under... needs to flag, and we manual review"; no first 20 and no five in a row
+  any more): each reply is scored out of 100 from its checks, never by the assistant (`lib/reply-score.js`: 15 off for each thing a person must look at, 60 for a complaint, refund or
+  legal matter, and whatever the price is short of sure; a question our words never mention is looked for on the server too), 90 or more sends itself and the rest always wait; a reply marked wrong puts that kind of fact back to asking until an owner lets it go. All on What's next's
   "Replies to customers" (`public/staff/charvis-replies.js`, `/api/admin/replies`, `lib/replies.js`, checked_replies, dot_controls 'replies'):
   Send it, Change it, Don't send, This was wrong, Go live and Stop replies, never through an assistant. The server cannot send email: Dot
   sends exactly what `check_reply` or `replies_to_send` gives back, once, then `reply_sent` files it; one cleared and not confirmed in
@@ -1858,7 +1859,7 @@ checks the mechanical ones.
   ground floor was saved as one place and priced at £215; `lib/survey-places.js`): "ground floor" or "rooms not known" asks which rooms and gives no price, "throughout" or "widespread"
   that somebody found is the whole home (a customer's own "everywhere" is asked about), "kitchen, hall and lounge" is three, and one bedroom saved under four names (TW7) is one. A survey we suggested comes off the card, with a history line,
   as soon as what was found no longer gives it (`lib/suggested-survey.js`, on each reading or correction and hourly); what they picked online themselves never does. A reply rests on it (`lib/reply-file.js`): everything read first, no price
-  while something must be asked, and what their report found named with its page. Practice started again that day, five at a time, and Go live needs the last five right.
+  while something must be asked, and what their report found named with its page. Practice started again that day, five at a time.
 - Their page before booking (the owner, 31 Dec 2026, `lib/book-page.js`, `public/book.html`, `public/assets/book-page.js`, /b/<token>, leads.book_token, `test/book-page.test.js`): one link per
   open enquiry that shows what their report found with its page and what we would check there, the survey the rules give at the site's price, extras with a reason (never ticked for them), and
   our real free times. It can be passed on, so never the report, contact details, messages or their payment page; a finding shows only when its words were found on the page quoted (never one read

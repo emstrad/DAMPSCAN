@@ -46,7 +46,7 @@
       room.textContent = ''; if (!queue.length) { finished(); return; }
       var r = queue[0], g = r.group, n = total - queue.length + 1;
       var bar = node('div', 'cr-bar'), i = node('i'); i.style.width = Math.round(100 * (n - 1) / total) + '%'; bar.appendChild(i); room.appendChild(bar);
-      var head = node('div', 'cr-head'); head.appendChild(node('b', null, who(r))); head.appendChild(node('span', 'c-tag' + (g === 'practice' ? ' is-info' : ' is-warn'), g === 'practice' ? 'Practice, never sent' : g === 'waiting' ? 'Waiting for your yes' : 'Did this go?')); if (r.sure != null) head.appendChild(node('span', 'c-tag' + (r.sure >= 90 ? ' is-good' : ' is-warn'), r.sure + '% sure of the price')); head.appendChild(node('span', 'cr-n', n + ' of ' + total)); room.appendChild(head);
+      var head = node('div', 'cr-head'); head.appendChild(node('b', null, who(r))); head.appendChild(node('span', 'c-tag' + (g === 'practice' ? ' is-info' : ' is-warn'), g === 'practice' ? 'Practice, never sent' : g === 'waiting' ? 'Waiting for your yes' : 'Did this go?')); if (r.score != null) head.appendChild(node('span', 'c-tag' + (r.score >= data.state.sendAt ? ' is-good' : ' is-warn'), r.score + '% sure')); head.appendChild(node('span', 'cr-n', n + ' of ' + total)); room.appendChild(head);
       if (g === 'stuck') room.appendChild(node('p', 'cr-why', 'Cleared to go but never confirmed. Look in Sent Items.'));
       if (r.why.length) { var ul = node('ul', 'cr-why'); r.why.forEach(function (w) { ul.appendChild(node('li', null, w)); }); room.appendChild(ul); }
       var two = node('div', 'cr-two'); two.appendChild(letter('They wrote', r.theirs || 'Not kept')); two.appendChild(letter((r.by || 'Charvis') + (g === 'practice' ? ' would say' : ' says'), r.words, ' is-ours')); room.appendChild(two);
@@ -59,21 +59,27 @@
       else if (g === 'waiting') { row.appendChild(btn('cr-go', 'Send it', function () { send({ op: 'approve', id: r.id }, note); })); row.appendChild(btn('cr-no', 'Change it', function () { open(change(r, note)); })); row.appendChild(btn('cr-no', 'Don\u2019t send', function () { send({ op: 'drop', id: r.id }, note); })); }
       else row.appendChild(btn('cr-go', 'Dealt with', function () { send({ op: 'drop', id: r.id }, note); }));
       if (queue.length > 1) row.appendChild(btn('cr-skip', 'Later', function () { queue.push(queue.shift()); box.dataset.typed = ''; draw(); box.scrollTop = 0; }));
-      room.appendChild(row);
+      room.appendChild(row); var sw = node('p', 'cr-note'); sw.setAttribute('role', 'status'); if (data.owner) { var end = node('div', 'cr-acts cr-switch'); end.appendChild(onOff(sw)); room.appendChild(end); room.appendChild(sw); }
+    }
+
+    /* Going live, or stopping, in two taps, always in reach. */
+    function onOff(note) {
+      var s = data.state, sure = false;
+      return btn(s.live ? 'cr-no' : 'cr-go', s.live ? 'Stop replies' : 'Go live', function (b) {
+        if (!sure) { sure = true; b.textContent = s.live ? 'Yes, stop all replies' : 'Yes, go live'; note.textContent = s.live ? 'Charvis goes back to practice.' : 'Replies ' + s.sendAt + '% sure or more send themselves. The rest wait for you.'; return; }
+        send({ op: 'live', on: !s.live }, note, true);
+      });
     }
 
     /* Nothing left to read: how it is doing, going live, and what went this week. */
     function finished() {
       var s = data.state, note = node('p', 'cr-note'), e = node('div', 'cr-end'); note.setAttribute('role', 'status');
       e.appendChild(node('b', null, s.live ? 'Nothing waiting for you' : s.marked ? 'All marked' : 'No replies yet'));
-      e.appendChild(node('p', null, !s.live ? (s.marked ? s.right + ' of ' + s.marked + ' right' + (s.streak >= s.round ? ', the last ' + s.round + ' in a row' : ', ' + s.streak + ' of the ' + s.round + ' in a row needed to go live') : 'Practice ones show here as they come in') : s.alone ? 'Live. Fully checked ones send themselves' : 'Live. ' + s.approved + ' of the first ' + s.first + ' read by you')); room.appendChild(e);
+      e.appendChild(node('p', null, !s.live ? (s.marked ? s.right + ' of ' + s.marked + ' right' : 'Practice ones show here as they come in') : 'Live. ' + s.sendAt + '% sure or more sends itself, the rest wait for you')); room.appendChild(e);
       if (data.owner) {
-        var acts = node('div', 'cr-acts'), sure = false;
+        var acts = node('div', 'cr-acts');
         Object.keys(s.asking).forEach(function (k) { acts.appendChild(btn('cr-no', data.kinds[k] + ': stop asking first', function () { send({ op: 'trust', kinds: [k] }, note, true); })); });
-        if (s.live || s.streak >= s.round) acts.appendChild(btn(s.live ? 'cr-no' : 'cr-go', s.live ? 'Stop replies' : 'Go live', function (b) {
-          if (!sure) { sure = true; b.textContent = s.live ? 'Yes, stop all replies' : 'Yes, go live'; note.textContent = s.live ? 'Charvis goes back to practice.' : 'You read the first ' + s.first + ' before they go.'; return; }
-          send({ op: 'live', on: !s.live }, note, true);
-        }));
+        acts.appendChild(onOff(note));
         room.appendChild(acts);
       }
       room.appendChild(note);
