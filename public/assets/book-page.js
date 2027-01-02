@@ -39,7 +39,9 @@
     return z.damp + (pick.service === 'timber' ? z.timber : 0) + page.extras.reduce(function (n, x) { return n + (pick.extras.indexOf(x.key) !== -1 ? x.price : 0); }, 0);
   }
   var changed = function () { return pick.service !== page.survey.service || pick.size !== page.survey.size; };
-  var books = function () { return page.books && !changed() && pick.access !== 'agent'; };
+  /* A fuller survey than we recommend is theirs to book; anything else they change is checked with them first. */
+  var odd = function () { return changed() && !(page.more || []).some(function (m) { return m.service === pick.service && m.size === pick.size; }); };
+  var books = function () { return page.books && !odd() && pick.access !== 'agent'; };
 
   function findings() {
     var list = page.findings; if (!list.length) return;
@@ -136,7 +138,7 @@
     lastThings(form); form.appendChild(b); form.appendChild(hint); go.appendChild(form); box.appendChild(go);
     label = function () {
       b.firstChild.textContent = (books() ? 'Book ' : 'Ask for ') + short(slot.date) + ' at ' + clock(slot.time);
-      hint.textContent = pounds(total()) + ' in total. ' + (books() ? 'You pay the ' + pounds(total() / 2) + ' deposit next. Move it or cancel free up to 48 hours before.' : (changed() ? 'You changed the survey, so we\u2019ll check it with you first. ' : pick.access === 'agent' || page.agent ? 'We\u2019ll agree it with the estate agent first. ' : 'We\u2019ll confirm it with you first. ') + 'Nothing to pay now.');
+      hint.textContent = pounds(total()) + ' in total. ' + (books() ? 'You pay the ' + pounds(total() / 2) + ' deposit next. Move it or cancel free up to 48 hours before.' : (odd() ? 'You changed the survey, so we\u2019ll check it with you first. ' : pick.access === 'agent' || page.agent ? 'We\u2019ll agree it with the estate agent first. ' : 'We\u2019ll confirm it with you first. ') + 'Nothing to pay now.');
     };
     label();
     form.addEventListener('submit', function (e) {

@@ -1841,7 +1841,7 @@ checks the mechanical ones.
 - What a reply is written from (the owner, 2 Jan 2027: "give the actual price. It needs to have a confidence score, and if it hits all the rules... then it offers the price"; no more
   typed dates, "so we don't offer loads of people certain days and then they all come back wanting the same day"). `prepare_reply` (`lib/reply-brief.js`) settles the facts before a word is
   written: the survey kept on the card, their booking page made, the price with its score, our findings grouped by what we would check, and our answers to what they asked. The score
-  (`lib/price-offer.js`) is 100 less a fixed amount for each thing that could move the price: 90 or more gives the one price, less gives every price it could be beside its answer, so nobody asks
+  (`lib/price-offer.js`) is 100 less a fixed amount for each thing that could move the price: 90 or more recommends one survey at its price and offers the next one up as their choice (the owner, the same day; tapped on their page, it books like ours), less gives every price it could be beside its answer, so nobody asks
   how much and is not told. A new enquiry's reply always has the price and ends with their page, and never a day or time typed by us; a day they asked about is answered free or not. It says read (a file, their own email, or a
   wrong postcode first), person (a death, somebody already surveyed, a price different from one we told them) or nothing (answered, or they asked for nothing). Its sentences live in `lib/reply-lines.js`
   and the questions customers always ask in `content/answers.js` (from the playbook, the price list and the website only; a new answer is Scott's or Tom's), and check_reply takes both as right word for
