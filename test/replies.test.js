@@ -33,10 +33,13 @@ const approved = (c) => pool.query(`insert into checked_replies (site, lead_id, 
 
 before(async () => { await pool.query(await readFile(new URL('../db/schema.sql', import.meta.url), 'utf8')); });
 beforeEach(async () => {
-  await pool.query('truncate checked_replies, claims, leads, jobs, todos, audit, notifications, check_runs, cron_beats restart identity cascade');
+  await pool.query('truncate checked_replies, claims, customer_facts, file_reads, leads, jobs, todos, audit, notifications, check_runs, cron_beats restart identity cascade');
   await pool.query(`update dot_controls set value = '{"live": false, "asking": {}}' where key = 'replies'`);
   await pool.query("insert into leads (site, stage, first_name, email, phone, postcode, session_id) values ('ati-london', 'complete', 'Kim', 'kim@x.com', '07700900123', 'SE3 7AA', gen_random_uuid())");
   await pool.query(`update leads set survey_choice = '{"key": "full-house", "addOns": []}'`);
+  /* What they told us is read and kept: damp in three rooms of a three bedroom home, so £295. */
+  await pool.query("insert into customer_facts (lead_id, part, key, status, what, place, source, by_name) select 1, 'finding', 'damp', 'said', 'Damp patches', r, 'email', 'Charvis' from unnest(array['Kitchen', 'Hall', 'Bedroom']) r");
+  await pool.query("insert into customer_facts (lead_id, part, key, value, source, by_name) values (1, 'home', 'bedrooms', '3', 'email', 'Charvis')");
 });
 /* Another email from them, a moment after anything already on the card. */
 const wrote = (at = new Date(Date.now() + 1000)) => pool.query(`update leads set sched_log = coalesce(sched_log, '[]') || jsonb_build_array(jsonb_build_object('at', $1::text, 'how', 'email', 'dir', 'in', 'subject', 'Again')) where id = 1`, [at.toISOString()]);
@@ -65,8 +68,8 @@ test('practice goes five at a time, and going live needs the last five right', a
   assert.ok((await press({ op: 'live', on: true })).ok);
 });
 
-test('a reply rests on their file: read first, the page named, and no price while something must be asked', async () => {
-  await pool.query("update leads set files = '{leads/2026-12-31/old-report.docx}'");
+test('a reply rests on their file: read first, the page named, and every price it could be while something must be asked', async () => {
+  await pool.query("update leads set files = '{leads/2026-12-31/old-report.docx}'"); await pool.query('delete from customer_facts');
   const files = [{ name: 'old-report.docx', opened: true, shows: 'Damp in the kitchen' }], p = { practice: true, files };
   assert.match((await ask({ ...p, their_words: 'a' })).structuredContent.put_right.join(), /Read old-report\.docx first/);
   const keep = async (findings) => (await callTool(await dot(), { name: 'save_reading', arguments: { enquiry: 'Kim SE3 7AA', reads: [{ name: 'old-report.docx', outcome: 'read' }], findings } })).structuredContent;
@@ -74,7 +77,9 @@ test('a reply rests on their file: read first, the page named, and no price whil
   await keep([damp('kitchen', 7)]);
   assert.match((await ask({ ...p, their_words: 'b' })).structuredContent.put_right.join(), /which page.*kitchen \(page 7\)/);
   await keep([damp('kitchen'), damp('hall'), damp('bay')]);
-  assert.match((await ask({ ...p, their_words: 'c' })).structuredContent.put_right.join(), /How many bedrooms/);
+  assert.match((await ask({ ...p, their_words: 'c' })).structuredContent.put_right.join(), /£295 for up to three bedrooms or £375 for four or five/);
+  const both = 'Hello Kim,\n\nThe damp survey is a fixed price: £295 for up to three bedrooms or £375 for four or five bedrooms. Page 7 of your report has high readings in the kitchen.\n\nTom', said = (await ask({ ...p, their_words: 'd', words: both })).structuredContent;
+  assert.doesNotMatch(JSON.stringify(said.put_right || []), /Tell them the price|which page/);
 });
 
 test('live: an owner reads the first twenty, each is given out once and kept on the card', async () => {
@@ -100,7 +105,7 @@ test('after twenty: checked ones go by themselves, the rest still wait, and a mi
   await approved(1);
   const r = (await ask()).structuredContent;
   assert.match(r.send_now.text, /£295/);
-  assert.equal((await ask({ words: 'This sounds like condensation.' })).structuredContent.verdict, 'ask');
+  assert.equal((await ask({ words: 'There is nothing to worry about.' })).structuredContent.verdict, 'ask');
   assert.equal((await ask({ their_words: 'I want a refund.' })).structuredContent.verdict, 'person');
   const wrong = (await ask({ words: 'The Full House Damp Survey is £215.' })).structuredContent;
   assert.equal(wrong.verdict, 'fix'); assert.match(wrong.put_right[0], /£295/);
@@ -130,7 +135,7 @@ test('a time taken after the yes is not offered: it comes back instead', async (
   await tap({ op: 'live', on: true });
   await pool.query(`insert into checked_replies (site, lead_id, live, message_id, to_email, words, their_words, verdict, status, decided_at) values ('ati-london', 1, true, 'z', 'kim@x.com', 'We can come on 4 March at 10am.', 'When?', 'ask', 'approved', now())`);
   const out = (await callTool(await dot(), { name: 'replies_to_send', arguments: {} })).structuredContent;
-  assert.equal(out.send.length, 0); assert.match(out.back[0].put_right, /nobody is free/);
+  assert.equal(out.send.length, 0); assert.match(out.back[0].put_right, /only ever on their booking page/);
 });
 
 test('nobody is answered twice: an email, a call, a text, or the same one practised again', async () => {

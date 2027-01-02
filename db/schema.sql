@@ -3036,6 +3036,8 @@ create index if not exists customer_facts_job_idx on customer_facts (job_id) whe
 -- The practice replies from before files were read start again (the owner, 31 Dec 2026: "none of them were correct"): kept, with
 -- their marks, but none counts and each email may be practised afresh (lib/replies.js).
 update checked_replies set status = 'dropped' where not live and status = 'practice' and created_at < timestamptz '2026-12-31 20:00:00+00';
+-- And those from before the price, the page and the answers were settled first (the owner, 2 Jan 2027, lib/reply-brief.js): kept, none counts.
+update checked_replies set status = 'dropped' where not live and status = 'practice' and created_at < timestamptz '2027-01-02 02:45:00+00';
 -- A fact a manager said was wrong stays gone when the file is read again (lib/known.js).
 alter table customer_facts add column if not exists gone_by_person boolean not null default false;
 -- A customer's own page before they book (/b/<token>, lib/book-page.js, the owner, 31 Dec 2026), and when it was opened.

@@ -93,6 +93,8 @@ test('a forwarded email is kept on the card, and one that only says it is one is
 
 test('practice shows the files, and is tried again only after a Not right, counting once', async () => {
   const ask = async (words, over = {}) => (await callTool({ ...(await owners()), viaAssistant: true, agentKey: 'a', agentName: 'Charvis' }, { name: 'check_reply', arguments: { enquiry: 'Kim SE3 7AA', to: ['kim@x.com'], subject: 'Re: Damp', words, their_words: 'Survey attached. How much is a full house survey', practice: true, files: [{ name: 'S.pdf', opened: false, shows: 'Would not open' }], ...over } })).structuredContent;
+  await pool.query("insert into customer_facts (lead_id, part, key, status, what, place, source) select 1, 'finding', 'damp', 'said', 'Damp patches', r, 'email' from unnest(array['Kitchen', 'Hall', 'Bedroom']) r");
+  await pool.query("insert into customer_facts (lead_id, part, key, value, source) values (1, 'home', 'bedrooms', '3', 'email')");
   const tap = async (b) => decide(await owners(), ['ati-london'], b, { owner: true }), GOOD = 'Hello Kim,\n\nOur Full House Damp Survey is £295 in total.\n\nTom';
   assert.equal((await ask(GOOD, { files: undefined })).verdict, 'fix');
   const one = await ask(GOOD); assert.equal(one.verdict, 'ask'); assert.match(one.why.join(), /Not opened: S\.pdf/);

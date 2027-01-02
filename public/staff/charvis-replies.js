@@ -46,7 +46,7 @@
       room.textContent = ''; if (!queue.length) { finished(); return; }
       var r = queue[0], g = r.group, n = total - queue.length + 1;
       var bar = node('div', 'cr-bar'), i = node('i'); i.style.width = Math.round(100 * (n - 1) / total) + '%'; bar.appendChild(i); room.appendChild(bar);
-      var head = node('div', 'cr-head'); head.appendChild(node('b', null, who(r))); head.appendChild(node('span', 'c-tag' + (g === 'practice' ? ' is-info' : ' is-warn'), g === 'practice' ? 'Practice, never sent' : g === 'waiting' ? 'Waiting for your yes' : 'Did this go?')); head.appendChild(node('span', 'cr-n', n + ' of ' + total)); room.appendChild(head);
+      var head = node('div', 'cr-head'); head.appendChild(node('b', null, who(r))); head.appendChild(node('span', 'c-tag' + (g === 'practice' ? ' is-info' : ' is-warn'), g === 'practice' ? 'Practice, never sent' : g === 'waiting' ? 'Waiting for your yes' : 'Did this go?')); if (r.sure != null) head.appendChild(node('span', 'c-tag' + (r.sure >= 90 ? ' is-good' : ' is-warn'), r.sure + '% sure of the price')); head.appendChild(node('span', 'cr-n', n + ' of ' + total)); room.appendChild(head);
       if (g === 'stuck') room.appendChild(node('p', 'cr-why', 'Cleared to go but never confirmed. Look in Sent Items.'));
       if (r.why.length) { var ul = node('ul', 'cr-why'); r.why.forEach(function (w) { ul.appendChild(node('li', null, w)); }); room.appendChild(ul); }
       var two = node('div', 'cr-two'); two.appendChild(letter('They wrote', r.theirs || 'Not kept')); two.appendChild(letter((r.by || 'Charvis') + (g === 'practice' ? ' would say' : ' says'), r.words, ' is-ours')); room.appendChild(two);

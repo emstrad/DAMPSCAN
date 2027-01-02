@@ -21,7 +21,7 @@ let chromium = null;
 try { ({ chromium } = createRequire(import.meta.url)('playwright')); } catch { /* CI installs it */ }
 
 const quote = (await import('../api/quote.js')).default;
-const { bookLinkFor, bookView, bookTimes, bookPick, bookWhere, bookLeave } = await import('../lib/book-page.js');
+const { bookLinkFor, bookView, bookTimes, bookPick, bookWhere, bookLeave, bookAnswer } = await import('../lib/book-page.js');
 const { mergeDuplicates } = await import('../lib/merge-dupes.js');
 const { flushDue } = await import('../lib/texts.js');
 const { queueBookLink } = await import('../lib/text-reply.js');
@@ -114,7 +114,7 @@ test('no page until it is settled, a gone time keeps the card as it was, and a f
   const id = await cecily(); await q("update file_reads set state = 'part', read_to = 20");
   assert.match((await bookLinkFor(id)).error, /not been read yet/);
   await q("update file_reads set state = 'read'"); await q("update customer_facts set gone_at = now() where key = 'bedrooms'");
-  assert.match((await bookLinkFor(id)).error, /How many bedrooms/);
+  const ask = await bookLinkFor(id); assert.deepEqual([ask.survey, ask.asks], [null, ['bedrooms']]); assert.deepEqual(ask.prices.map((p) => p.price), [445, 525]);
   await q('update customer_facts set gone_at = null');
   await q("update leads set survey_choice = '{\"service\":\"damp\",\"size\":\"localised\",\"key\":\"localised\",\"name\":\"Localised damp survey\"}'");
   assert.match((await bookLinkFor(id)).error, /they chose the Localised damp survey online/, 'their own choice is never written over');
@@ -144,13 +144,24 @@ test('a suggestion what was found no longer gives: no price on the page, nothing
   await q("update customer_facts set gone_at = now() where key in ('damp', 'timber', 'air', 'bedrooms')");
   await q("insert into customer_facts (lead_id, part, key, status, what, place, source, checked, by_name) values ($1, 'finding', 'damp', 'found', 'High readings', 'Ground floor', 'report', true, 'Charvis')", [id]);
   const s = { date: '2027-06-01', time: '10:00', ticket: 'tom.' + 'a'.repeat(32) };
-  assert.equal((await bookView(t)).state, 'checking'); assert.ok(!JSON.stringify(await bookView(t)).includes('215'));
-  assert.equal((await bookPick(t, s)).error, 'checking'); assert.match((await bookLinkFor(id)).error, /Which rooms/);
+  const v = await bookView(t); assert.equal(v.state, 'asking'); assert.equal(v.survey, undefined); assert.deepEqual(v.asks, ['rooms', 'bedrooms']);
+  assert.equal((await bookPick(t, s)).error, 'asking'); assert.deepEqual(v.prices.map((p) => p.price), [215, 295, 375], 'every price it could be, beside its answer');
   const { settleSuggestions } = await import('../lib/suggested-survey.js');
   assert.equal(await settleSuggestions(), 1); assert.equal(await settleSuggestions(), 0);
   let l = await leadRow(id); assert.equal(l.survey_choice, null); assert.match(l.sched_log.at(-1).note, /Took off the suggested Localised damp survey \(£215\)/);
   await q("update leads set survey_choice = $1::jsonb - 'suggested'", [offered]);
   assert.equal(await settleSuggestions(), 0); l = await leadRow(id); assert.equal(l.survey_choice.key, 'localised', 'what they picked themselves is never touched');
+});
+
+test('what only they can say is asked on the page, and their answer gives the price', async () => {
+  const id = await cecily(), t = await tokenOf(id);
+  await q("update customer_facts set gone_at = now() where key in ('damp', 'timber', 'air', 'bedrooms', 'buying')");
+  await q("insert into customer_facts (lead_id, part, key, status, what, place, source, checked, by_name) values ($1, 'finding', 'damp', 'found', 'High readings', 'Ground floor', 'report', true, 'Charvis')", [id]);
+  assert.deepEqual(Object.keys((await bookAnswer(t, { rooms: ['Nonsense'], beds: 0 })).fields), ['rooms', 'beds']);
+  assert.ok((await bookAnswer(t, { rooms: ['Kitchen', 'Hall or stairs', 'Living room'], beds: 4 })).ok);
+  const v = await bookView(t); assert.equal(v.state, 'open'); assert.equal(v.survey.price, 375, JSON.stringify(v.survey));
+  assert.ok((await leadRow(id)).sched_log.some((e) => /Told us on their booking page: kitchen, hall or stairs, living room; 4 bedrooms/.test(e.note)));
+  assert.ok((await bookAnswer(t, { rooms: [], beds: 1 })).ok); assert.equal((await bookView(t)).survey.price, 375, 'answered once: nothing more to change from the link');
 });
 
 test('our own notes and a finding said twice never reach their page', async () => {
@@ -176,6 +187,26 @@ test('the assistants and the team: made, never sent; only this customer\'s own l
 });
 
 const noScroll = (p) => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
+const asking = async () => {
+  const id = await cecily(), t = await tokenOf(id);
+  await q("update customer_facts set gone_at = now() where key in ('damp', 'timber', 'air', 'bedrooms', 'buying')");
+  await q("insert into customer_facts (lead_id, part, key, status, what, place, source, checked, by_name) values ($1, 'finding', 'damp', 'found', 'High readings', 'Ground floor', 'report', true, 'Charvis')", [id]);
+  return t;
+};
+test('in a real browser, a phone: two quick questions, then their price and the times', { skip: !chromium && 'no browser' }, async () => {
+  const t = await asking(), ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'en-GB', timezoneId: 'Europe/London' });
+  await ctx.route(/^https?:\/\/(?!127\.0\.0\.1[:/])/, (r) => r.abort());
+  const p = await ctx.newPage(), errors = []; p.on('pageerror', (e) => errors.push(e.message));
+  const shot = async (n) => { if (process.env.SHOT) { await mkdir(process.env.SHOT, { recursive: true }); await p.screenshot({ path: join(process.env.SHOT, `book-${n}.png`), fullPage: true }); } };
+  await p.goto(`${base}/b/${t}`); await p.waitForSelector('.bk-chip'); await shot('ask');
+  const words = (await p.innerText('main')).replace(/\s+/g, ' '); for (const n of [215, 295, 375]) assert.ok(words.includes(`£${n}`), words);
+  await p.click('button:has-text("See free times")'); await p.waitForSelector('.bk-err'); assert.equal(await p.locator('.bk-err').count(), 2);
+  for (const r of ['Kitchen', 'Living room', 'Bathroom or WC']) await p.click(`.bk-chip:text-is("${r}")`);
+  await p.click('.bk-chip:text-is("3")'); assert.equal(await p.locator('.bk-chip[aria-pressed="true"]').count(), 4); assert.equal(await p.locator('.bk-err').count(), 0, 'answering clears the message'); await p.waitForTimeout(400); await shot('told');
+  assert.ok(await noScroll(p)); const small = await p.evaluate(() => [...document.querySelectorAll('main button, main a')].filter((b) => b.offsetParent && b.getBoundingClientRect().height < 43.5).map((b) => b.textContent)); assert.deepEqual(small, [], 'taps of 44px');
+  await p.click('button:has-text("See free times")'); await p.waitForSelector('.pt-times button'); assert.match(await p.innerText('main'), /£295/); await shot('priced');
+  assert.deepEqual(errors, []); await ctx.close();
+});
 for (const [name, width, height] of [['phone', 390, 844], ['desktop', 1280, 900]]) {
   test(`in a real browser, ${name}: read it, add the camera, pick a time, book`, { skip: !chromium && 'no browser' }, async () => {
     const id = await cecily({ phone: null }), t = await tokenOf(id), ctx = await browser.newContext({ viewport: { width, height }, locale: 'en-GB', timezoneId: 'Europe/London' });

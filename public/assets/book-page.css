@@ -25,3 +25,10 @@
 #main .ag-foot a { display:inline-flex; align-items:center; min-height:44px; }
 /* A tap draws the page again in place: nothing rises a second time. */
 .bk-still .pt-card { animation:none; }
+/* The quick questions: rooms to tap, bedrooms, and every price it could be. */
+.bk-chips { display:flex; flex-wrap:wrap; gap:8px; }
+.bk-chip { min-height:44px; padding:0 14px; font:inherit; font-size:.92rem; font-weight:600; color:var(--text); background:var(--card-2); border:1.5px solid var(--line-strong); border-radius:12px; cursor:pointer; }
+.bk-chip[aria-pressed="true"] { color:var(--on-accent, #fff); background:var(--accent); border-color:var(--accent); }
+.bk-prices { list-style:none; margin:0; padding:0; display:grid; }
+.bk-prices li { display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-top:1px solid var(--line); font-size:.94rem; }
+.bk-prices li:first-child { border-top:0; }
