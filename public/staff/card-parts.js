@@ -44,7 +44,7 @@
     return { box: d, sub: small, tag: t };
   }
 
-  var SHORT = { call: 'Called', email: 'Emailed', text: 'Texted', note: 'Note', sms: 'Text', fact: 'Survey', action: 'Done' };
+  var SHORT = { call: 'Called', email: 'Emailed', text: 'Texted', whatsapp: 'WhatsApped', note: 'Note', sms: 'Text', fact: 'Survey', action: 'Done' };
   function gist(e) {
     var d = new Date(e.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' });
     var what = e.kind === 'email' ? (e.dir === 'in' ? 'They emailed' : 'We emailed') : e.kind === 'fact' || e.kind === 'note' ? String(e.text || 'Note') : e.kind === 'sms' ? 'Text: ' + (e.subject || '') : SHORT[e.kind] || 'Note';

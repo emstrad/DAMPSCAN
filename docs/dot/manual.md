@@ -80,7 +80,25 @@ It lasts until you are disconnected; connecting again starts from nothing, name 
 
 **Where a person finds things** (31 Dec 2026). The survey companies' staff area has seven tabs: Dashboard, Customers (Next, Board, Reports, Texts, Everyone), Diary (Booking, Day plan, Hours), Money (Pay, In and out, Bank check, Accountant, Prices), Growth, Assistants (Replies, What they did, Run sheet) and Team. Name the tab when you send someone there; everything you change shows under Assistants, What they did, by your own name.
 
-**The two lists.** What's next (`whats_next`) is customers: each once, with the one next step, worked out from the facts, so you never add to it or tick it; do the step and it moves on. A person is one line: `before` is what led up to it and `also` their other cards. "Reply to their email" stays until an email, text or call back is on their card, so file every answer (`log_email`, `log_call`); if it was answered somewhere we cannot see, a person taps Already answered. A to-do under `looksDone` has been overtaken: ask, then `complete_todo`. The to-do list (`list_todos`) is jobs somebody wrote down: add one (`add_todo`) only for something a person must do that What's next does not already say, and tick it (`complete_todo`) when it is done. A to-do about a customer is claimed by claiming the customer; one about nobody by its number.
+**How we contact customers** (Scott, 2 Jan 2027: "if they have emailed, we need to respond by email first... if they haven't answered an email, then we WhatsApp"). Answer people the way they came to us, so the full answer is in writing where they asked. Two working days between each step, and `whats_next` and `todays_enquiries` (doNext) say which step it is:
+
+| They came by | First | If they go quiet | Then |
+|---|---|---|---|
+| Email | The full answer by email: every question, the price and their booking page | WhatsApp nudge | A call |
+| WhatsApp | WhatsApp | A call | |
+| Website form | The automatic text, which goes by itself | Email the details, as a draft for your person | WhatsApp, then a call |
+| Phone | Ring back | WhatsApp | Email |
+
+- **Charvis writes the emails**, through `check_reply`. **Jarvis does the WhatsApp nudges**, and Tom still says yes to each one. Calls are Scott's and Tom's.
+- **Before any WhatsApp, `claim` with by: whatsapp.** It is refused (email_first) while their email waits for its answer: leave them for the email. Otherwise it gives you the nudge, word for word.
+- **A nudge says nothing new**: never a price, a date, a survey or an answer. Those are in the email, where they are checked.
+- **If they write back on WhatsApp, carry on there.** Any price must match the one in their email. A new price, a shared building, anything unsafe or a dispute is Scott's or Tom's.
+- **`log_call` with how whatsapp, never text**, and from_them true when they wrote to us. A call nobody picked up: say "no answer" in the note. Neither counts as answering an email, so their email stays on the list until it has its own.
+- **Anything unsafe, or damp near electrics:** a call first, by Scott or Tom, then the email.
+- **Your person may say otherwise for one customer.** Then claim it for them (for_person true).
+- After the last step leave them: they go to Gone cold by themselves.
+
+**The two lists.** What's next (`whats_next`) is customers: each once, with the one next step, worked out from the facts, so you never add to it or tick it; do the step and it moves on. A person is one line: `before` is what led up to it and `also` their other cards. "Reply to their email" stays until an email, or a call they picked up, is on their card (a text or WhatsApp is not the answer to an email), so file every answer (`log_email`, `log_call`); if it was answered somewhere we cannot see, a person taps Already answered. A to-do under `looksDone` has been overtaken: ask, then `complete_todo`. The to-do list (`list_todos`) is jobs somebody wrote down: add one (`add_todo`) only for something a person must do that What's next does not already say, and tick it (`complete_todo`) when it is done. A to-do about a customer is claimed by claiming the customer; one about nobody by its number.
 
 ## Your tools today
 
