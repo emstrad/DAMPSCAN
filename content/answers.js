@@ -17,6 +17,12 @@ export const ANSWERS = [
   { key: 'csrt', asks: /\bCS(?:RT|TDB|SW)\b/, say: 'We don\u2019t hold CSRT.', from: 'playbook, policies' },
   { key: 'guarantee', asks: /guarantee|warrant(?:y|ies)/i, say: 'We don\u2019t do the work, so any guarantee on it comes from the contractor who does.', from: 'playbook, policies' },
   { key: 'view', asks: /tanking|simpler (?:fix|solution)|\b(?:view|opinion|thoughts?|comment|agree)\b[^.?!\n]{0,40}\b(?:findings|report|specialist|surveyor|contractor|quote)|whether[^.?!\n]{0,60}\b(?:need|needed|necessary|required|suitable)\b|do (?:i|we) need/i, say: 'That\u2019s what the visit is for: the report sets out what we find, what needs doing and what doesn\u2019t.', from: 'the owner, 31 Dec 2026: no view before we have visited' },
+  /* Scott's own answers, 2 Jan 2027. */
+  { key: 'thermal', asks: /thermal|infra-?red/i, say: 'Thermal imaging is part of the standard survey.', from: 'Scott, 2 Jan 2027' },
+  { key: 'air', asks: /extractor|ventilation|\bheating\b/i, say: 'We check the heating, ventilation and extractor fans too.', from: 'Scott, 2 Jan 2027' },
+  { key: 'jps22', asks: /JPS ?-?22/i, say: 'Our surveys are aligned with JPS22.', from: 'Scott, 2 Jan 2027' },
+  { key: 'permission', asks: /permission|(?:seller|vendor|owner)s?(?:'|\u2019)?s? (?:consent|agreement)/i, say: 'The permission can be asked for by you, the estate agent or us, whichever is easiest.', from: 'Scott, 2 Jan 2027' },
+  { key: 'dispute', asks: /\bdisput|neighbour[^.?!\n]{0,60}\b(?:responsib|fault|claim|party wall)|(?:mine|ours|my side|our side)[^.?!\n]{0,40}neighbour/i, say: 'We don\u2019t handle disputes, but your report sets out clearly what we found.', from: 'Scott, 2 Jan 2027' },
   { key: 'photos', asks: /send[^.?!\n]{0,25}\b(?:photos?|pictures?|images?|videos?)\b/i, say: 'Please do send photos, by replying to this email.', from: 'how the inbox works' },
   { key: 'prices', asks: /(?:survey|price|pricing) options|options[^.?!\n]{0,30}\b(?:cost|price)|types? of survey|cost of each|price list/i, say: `${PRICES} ${TIMBER}`, from: 'price list' },
   { key: 'who', asks: /\bwho (?:would|will|is|does)\b.{0,30}\b(?:survey|visit|inspect|attend|com(?:e|ing)|carry(?:ing)? (?:it )?out)|\bsurveyor.s name\b/i, say: 'One of our own surveyors comes, and your page shows you who once you\u2019ve booked.', from: 'their page (lib/portal-view.js)' },
