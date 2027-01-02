@@ -27,7 +27,8 @@ const offer = (findings, home = {}) => { const h = Object.fromEntries(Object.ent
 
 test('one price when it is sure, every price beside its answer when only they can say', () => {
   const one = offer([fact('Living room')], { buying: true });
-  assert.deepEqual([one.state, one.price, one.score >= NEED], ['price', 215, true]); assert.equal(one.say, 'We recommend the localised damp survey at £215, a fixed price. If you\u2019d like the full house covered, it\u2019s £295 for up to three bedrooms or £375 for four or five bedrooms.');
+  assert.deepEqual([one.state, one.price, one.score >= NEED], ['price', 215, true]); assert.equal(one.say, 'We recommend the localised damp survey, which covers one or two rooms, at £215, a fixed price. If you\u2019d like the full house covered, it\u2019s £295 for up to three bedrooms or £375 for four or five bedrooms.');
+  assert.match(offer([fact('Living room')], { bedrooms: 3, kind: 'flat' }).say, /whole flat covered/);
   assert.match(offer([fact('Living room')], { bedrooms: 3 }).say, /full house covered, it\u2019s £295\.$/); assert.match(offer([fact('Kitchen'), fact('Hall'), fact('Lounge')], { bedrooms: 3 }).say, /at £295, .*timbers checked as well, the damp and timber survey is £445\.$/);
   assert.equal(offer([fact('Flank wall, room not named')]).price, 215, 'one wall is one place');
   const three = offer([fact('Kitchen'), fact('Hall'), fact('Lounge')], { bedrooms: 4 }); assert.deepEqual([three.price, three.score], [375, 100]);
@@ -50,7 +51,7 @@ test('answers: only what they asked, and never a thing nobody asked', () => {
   assert.deepEqual(keys('There is a chalky white deposit at the corner.'), []); assert.deepEqual(keys('Is VAT included?'), ['vat']);
   assert.deepEqual(keys('What are your qualifications?'), ['skills'], 'memberships we lack are only said when asked'); assert.ok(keys('Are you PCA members?').includes('pca'));
   assert.ok(keys('Could you confirm who would carry out the survey?').includes('who')); assert.deepEqual(keys('How much is it?'), []);
-  assert.deepEqual(keys('Does it include thermal imaging, and is it JPS22-aligned?'), ['thermal', 'jps22']); assert.ok(keys('Have you experience of disputed damp between neighbours?').includes('dispute'));
+  assert.deepEqual(keys('Does it include thermal imaging, and is it JPS22-aligned?'), ['thermal', 'jps22']); assert.equal(keys('Does it include thermal imaging and ventilation checks, and a written report?')[0], 'standard', 'said once'); assert.ok(keys('Have you experience of disputed damp between neighbours?').includes('dispute'));
   for (const a of ANSWERS) assert.equal(withoutAnswers(a.say).trim(), '', a.key);
 });
 
@@ -70,6 +71,7 @@ test('false alarms: a tenant\'s complaint, a cancellation slot, "reliable", a ch
   for (const t of ['My tenant complained of damp, can you help', 'Even a cancellation slot would do, please', 'The only reliable tests are invasive, please help', 'Is there a cheaper option for a single area, please']) assert.deepEqual(run(t).map((c) => c.say), [], t);
   for (const t of ['I want to complain about your surveyor', 'Please cancel my survey', 'Can you do it cheaper', 'We are looking at who is responsible, can you help']) assert.ok(run(t).some((c) => c.level === 'person'), t);
   assert.ok(run('Please help', 'Hello, your report is on your survey page.').some((c) => c.kind === 'report'), 'a report that is not there');
+  assert.ok(run('There is a wet streak near the light fitting, please help').some((c) => /near electrics/.test(c.say)));
   assert.ok(run('Please help', 'We have times free next week.').some((c) => c.level === 'fix'));
 });
 
@@ -95,9 +97,9 @@ const keep = () => tool('save_reading', { findings: [{ kind: 'mould', status: 's
 test('from their email to a reply that is cleared: read, priced, their page made, and word for word passes', async () => {
   assert.equal((await tool('prepare_reply', { their_words: ASK })).do, 'read', 'their own email is kept first');
   await keep(); const b = await tool('prepare_reply', { their_words: ASK });
-  assert.equal(b.do, 'write'); assert.equal(b.price.say.slice(0, 66), 'We recommend the localised damp survey at £215, a fixed price. If '); assert.match(b.page.say, /^Your page shows the times .*it\u2019s booked, or if an estate agent lets us in.*: https:\/\/atidampsurvey\.co\.uk\/b\//); assert.deepEqual(b.days, ['We have times free within the next week.']);
+  assert.equal(b.do, 'write'); assert.equal(b.price.say.slice(0, 38), 'We recommend the localised damp survey'); assert.match(b.page.say, /^Your page shows the times that are free right now, some within the next week\. .*it\u2019s booked, or if an estate agent lets us in.*: https:\/\/atidampsurvey\.co\.uk\/b\//); assert.equal(b.days, undefined);
   const [l] = await q('select survey_choice, book_token from leads'); assert.equal(l.survey_choice.key, 'localised'); assert.ok(b.page.url.endsWith(l.book_token));
-  const words = ['Hello Kim,', 'We would take readings on the living room wall and check the outside of it.', b.price.say, b.days[0], b.page.say, 'Kind regards,\nTom\nATi Damp Survey'].join('\n\n');
+  const words = ['Hello Kim,', 'We would take readings on the living room wall and check the outside of it.', b.price.say, b.page.say, 'Kind regards,\nTom\nATi Damp Survey'].join('\n\n');
   const r = await tool('check_reply', { to: ['kim@x.com'], subject: 'Re: Damp', words, their_words: ASK, files: [], message_id: 'm1', questions: [{ asked: 'How much', answered: true }, { asked: 'How soon', answered: true }] });
   assert.equal(r.verdict, 'send', JSON.stringify(r));
   const [row] = await q('select checks from checked_replies'); assert.ok(row.checks.some((c) => /90% sure/.test(c.say)));
@@ -108,7 +110,13 @@ test('a picture of a room their email names too gives one price, once kept from 
   const w = 'High readings in the ground-floor WC. How much for a single area?', b = await tool('prepare_reply', { their_words: w, nothing_more: true });
   assert.deepEqual([b.do, /names it too/.test(b.why)], ['read', true]);
   await tool('save_reading', { findings: [{ kind: 'damp', status: 'said', what: 'High readings', place: 'Ground-floor WC', source: 'email' }] });
-  assert.equal((await tool('prepare_reply', { their_words: w })).price.say.slice(0, 66), 'We recommend the localised damp survey at £215, a fixed price. If ');
+  assert.equal((await tool('prepare_reply', { their_words: w })).price.say.slice(0, 38), 'We recommend the localised damp survey');
+});
+
+test('no postcode is asked for once, in the page line', async () => {
+  await q("update leads set postcode = ''"); await callTool(await dot(), { name: 'save_reading', arguments: { enquiry: '1', findings: [{ kind: 'damp', status: 'said', what: 'Damp', place: 'Hall', source: 'email' }] } });
+  const b = (await callTool(await dot(), { name: 'prepare_reply', arguments: { enquiry: '1', their_words: 'Damp in the hall. When could you come?' } })).structuredContent;
+  assert.match(b.page.say, /^Put your postcode in on your page and it shows the first times free near you\. Pick one/); assert.equal(b.days, undefined);
 });
 
 test('it says when not to write, and a price once told is never quietly changed', async () => {
