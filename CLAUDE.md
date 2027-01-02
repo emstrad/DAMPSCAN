@@ -1838,6 +1838,14 @@ checks the mechanical ones.
   and nobody is asked for a report twice. An email marked Not right may be practised again, both tries kept, counting once.
   Of 46 real past replies run through it, 43 stopped
   (`test/reply-check.test.js`, `test/replies.test.js`, `test/replies-e2e.test.js`).
+- What a reply is written from (the owner, 2 Jan 2027: "give the actual price. It needs to have a confidence score, and if it hits all the rules... then it offers the price"; no more
+  typed dates, "so we don't offer loads of people certain days and then they all come back wanting the same day"). `prepare_reply` (`lib/reply-brief.js`) settles the facts before a word is
+  written: the survey kept on the card, their booking page made, the price with its score, our findings grouped by what we would check, and our answers to what they asked. The score
+  (`lib/price-offer.js`) is 100 less a fixed amount for each thing that could move the price: 90 or more gives the one price, less gives every price it could be beside its answer, so nobody asks
+  how much and is not told. A new enquiry's reply always has the price and ends with their page, and never a day or time typed by us; a day they asked about is answered free or not. It says read (a file, their own email, or a
+  wrong postcode first), person (a death, somebody already surveyed, a price different from one we told them) or nothing (answered, or they asked for nothing). Its sentences live in `lib/reply-lines.js`
+  and the questions customers always ask in `content/answers.js` (from the playbook, the price list and the website only; a new answer is Scott's or Tom's), and check_reply takes both as right word for
+  word; a slip the assistant can fix comes back to it before a person sees it. The score shows beside each reply being read. `test/reply-brief.test.js`; proven on 23 real waiting emails before it shipped.
 - One file per customer (the owner, 31 Dec 2026: "it needs to be what it can find, not what the customer's saying... we are the truth setter"; `lib/customer-file.js`,
   `lib/survey-rules.js`, `lib/page-pictures.js`, `lib/mcp/case-tools.js`, file_reads, customer_facts): everything they send is read once, by Charvis or Jarvis on the owners' own
   subscription (never a paid AI key), and the survey, reply, checks and card come from it. customer_files lists what nobody has read, and opens a file as words, as pages drawn as pictures
@@ -1854,8 +1862,8 @@ checks the mechanical ones.
 - Their page before booking (the owner, 31 Dec 2026, `lib/book-page.js`, `public/book.html`, `public/assets/book-page.js`, /b/<token>, leads.book_token, `test/book-page.test.js`): one link per
   open enquiry that shows what their report found with its page and what we would check there, the survey the rules give at the site's price, extras with a reason (never ticked for them), and
   our real free times. It can be passed on, so never the report, contact details, messages or their payment page; a finding shows only when its words were found on the page quoted (never one read
-  by eye) and never with a cause, blame, price or number in it. A note we wrote to ourselves while reading, or a finding said twice, is left off, and while the rules are still asking it shows no survey and no price.
-  Refused, with why, until everything sent is read and the survey is settled; a survey they picked online themselves is never written
+  by eye) and never with a cause, blame, price or number in it. A note we wrote to ourselves while reading, or a finding said twice, is left off, and while only they can settle it, it shows the prices it could be and no survey.
+  When only they can settle the price (which rooms, how many bedrooms; the owner, 2 Jan 2027), the page asks it with a tap and shows every price it could be, and their answer is kept in their file. Refused, with why, until everything sent is read; a survey they picked online themselves is never written
   over. A time tapped is booked there and then through the website's own path; it is held for a person instead when they change the survey, the estate agent lets us in, or something new came in
   unread. Only what we do not hold is asked (address, mobile, who lets us in), and the link never changes what we do. Made from the enquiry's card (Their booking page: Copy the link, See it,
   Text them the link with two minutes to undo) or by booking_page; never sent by itself. Opening it is in their history once and shows on What's next. Off switch in the Lab (booking_page).

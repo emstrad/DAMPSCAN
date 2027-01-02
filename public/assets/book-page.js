@@ -53,6 +53,24 @@
     if (list.length > 4) { var more = btn('pt-chip', '<span>Show ' + (list.length - 4) + ' more</span>', function () { more.remove(); list.slice(4).forEach(row); }); c.appendChild(more); }
   }
 
+  /* What only they can say, a tap or two, with every price it could be beside it. */
+  function questions() {
+    var said = { rooms: [], beds: 0 }, service = page.service === 'timber' ? 'Damp and timber survey' : 'Damp survey', need = { rooms: page.asks.indexOf('rooms') !== -1, beds: page.asks.indexOf('bedrooms') !== -1 };
+    var c = card(need.rooms && need.beds ? 'Two quick questions' : 'One quick question'), ALL = page.rooms[page.rooms.length - 1];
+    var chips = function (title, list, tap) { c.appendChild(t('div', 'pt-label', title)); var g = h('div', 'bk-chips'); list.forEach(function (x) { var b = btn('bk-chip', null, function () { tap(x, g); light(); }); b.textContent = x; b.setAttribute('aria-pressed', 'false'); g.appendChild(b); }); c.appendChild(g); };
+    var press = function (g, on) { [].forEach.call(g.children, function (b) { b.setAttribute('aria-pressed', String(on(b.textContent))); }); };
+    if (need.rooms) chips('Which rooms have damp or mould?', page.rooms, function (x, g) {
+      var i = said.rooms.indexOf(x); if (x === ALL) said.rooms = i === -1 ? [ALL] : []; else { said.rooms = said.rooms.filter(function (r) { return r !== ALL; }); if (i === -1) said.rooms.push(x); else said.rooms.splice(said.rooms.indexOf(x), 1); }
+      press(g, function (w) { return said.rooms.indexOf(w) !== -1; });
+    });
+    if (need.beds) chips('How many bedrooms?', ['1', '2', '3', '4', '5', '6 or more'], function (x, g) { said.beds = parseInt(x, 10); press(g, function (w) { return w === x; }); });
+    c.appendChild(t('div', 'pt-label', service + ', fixed price'));
+    var ul = h('ul', 'bk-prices'); page.prices.forEach(function (p) { var li = h('li'); li.appendChild(t('span', null, p.when.charAt(0).toUpperCase() + p.when.slice(1))); li.appendChild(t('b', null, pounds(p.price))); ul.appendChild(li); }); c.appendChild(ul);
+    var form = h('form', 'bk-form'), go = h('button', 'pt-btn', '<span class="in">See free times</span>'); go.type = 'submit'; form.appendChild(go); c.appendChild(form);
+    function light() { form.querySelectorAll('.bk-err').forEach(function (e) { e.remove(); }); }
+    form.addEventListener('submit', function (e) { e.preventDefault(); busy(go, true); post({ op: 'answer', rooms: said.rooms, beds: said.beds }).then(function (r) { busy(go, false); if (r.ok) return load(true).then(function () { scrollTo(0, 0); }); if (r.fields) wrong(form, r.fields); else settle(r); }, function () { busy(go, false); P.toast('No connection. Try again.'); }); });
+  }
+
   function survey(redraw) {
     var c = card(), s = page.survey, z = page.options.sizes.filter(function (x) { return x.key === pick.size; })[0];
     c.appendChild(t('div', 'pt-label', changed() || s.own ? 'The survey you chose' : 'The survey for your home'));
@@ -174,6 +192,7 @@
       if (page.state === 'booked') return ends('You\u2019re booked', page.when, ['We texted you your own page: pay, move it or message us there.']);
       if (page.state === 'held') return ends('We\u2019re holding this time', page.when, ['We\u2019ll be in touch to confirm it. Nothing is booked or paid yet.']);
       if (page.state === 'finished') return ends('This page has finished', null, ['Call us if you still need a survey.']);
+      if (page.state === 'asking') { hello('Your price and free times', page.line1 ? 'Damp survey at ' + page.line1 : null); questions(); findings(); foot(); return; }
       if (page.state === 'checking') return ends('We\u2019re checking one thing', null, ['We\u2019ll be in touch with your survey and price.']);
       pick = pick || { service: page.survey.service, size: page.survey.size, extras: page.extras.filter(function (x) { return x.on; }).map(function (x) { return x.key; }), slot: null };
       draw();
