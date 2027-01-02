@@ -164,6 +164,14 @@ test('what only they can say is asked on the page, and their answer gives the pr
   assert.ok((await bookAnswer(t, { rooms: [], beds: 1 })).ok); assert.equal((await bookView(t)).survey.price, 375, 'answered once: nothing more to change from the link');
 });
 
+test('a fuller survey than we recommend books like ours; a smaller one is checked first', async () => {
+  const set = async () => { const id = await cecily(); await q("update customer_facts set gone_at = now() where lead_id = $1 and (key in ('timber', 'air', 'outside', 'buying') or (key = 'damp' and page <> 40))", [id]); return tokenOf(id); };
+  const t = await set(), v = await bookView(t); assert.equal(v.survey.price, 215); assert.deepEqual(v.more, [{ service: 'damp', size: 'large-property' }]);
+  const big = { service: 'damp', size: 'large-property', extras: [] }, r = await bookPick(t, { ...(await slot(t, big)), survey: big }); assert.equal(r.booked, true, JSON.stringify(r)); assert.equal((await jobsOf())[0].survey_price_pence, 37500);
+  await q('truncate jobs, leads restart identity cascade'); const t2 = await set(), odd = { service: 'damp', size: 'full-house', extras: [] };
+  assert.equal((await bookPick(t2, { ...(await slot(t2, odd)), survey: odd })).booked, false, 'not the size for four bedrooms');
+});
+
 test('our own notes and a finding said twice never reach their page', async () => {
   const id = await cecily(), t = await tokenOf(id), was = (await bookView(t)).findings.length, [f] = await q("select * from customer_facts where key = 'damp' and page = 40 limit 1");
   const add = (what, page, quote) => q("insert into customer_facts (lead_id, part, key, status, what, place, source, path, page, quote, checked, by_name) values ($1, 'finding', 'damp', 'found', $2, $3, 'report', $4, $5, $6, true, 'Charvis')", [id, what, f.place, f.path, page, quote]);
