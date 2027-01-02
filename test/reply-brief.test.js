@@ -49,12 +49,14 @@ test('answers: only what they asked, and never a thing nobody asked', () => {
   assert.deepEqual(keys('There is a chalky white deposit at the corner.'), []); assert.deepEqual(keys('Is VAT included?'), ['vat']);
   assert.deepEqual(keys('What are your qualifications?'), ['skills'], 'memberships we lack are only said when asked'); assert.ok(keys('Are you PCA members?').includes('pca'));
   assert.ok(keys('Could you confirm who would carry out the survey?').includes('who')); assert.deepEqual(keys('How much is it?'), []);
+  assert.deepEqual(keys('Does it include thermal imaging, and is it JPS22-aligned?'), ['thermal', 'jps22']); assert.ok(keys('Have you experience of disputed damp between neighbours?').includes('dispute'));
   for (const a of ANSWERS) assert.equal(withoutAnswers(a.say).trim(), '', a.key);
 });
 
 test('days: one they ask about, never one long gone, and never a day of ours', () => {
   const days = (t) => daysAsked(t, '2027-01-02').map((d) => d.date);
   assert.deepEqual(days('Could you do Monday 4 or Tuesday 5 January?'), ['2027-01-04', '2027-01-05']); assert.deepEqual(days('I first wrote on 21 December and 13 December'), []);
+  assert.deepEqual(days('On the 5th January we will replace the heater. Can we make an appointment for the 6th January'), ['2027-01-06'], 'their own plans are not a day for us');
   const say = (w, over = {}) => checkDates(w, { today: '2027-01-02', page: true, asked: ['2027-01-04'], free: [{ date: '2027-01-04', times: ['12:00'] }], ...over });
   assert.ok(say('Monday 4 January has times free at the moment.')[0].ok); assert.ok(say('We can come on Thursday 7 January.')[0].fix, 'only ever on their page');
   assert.ok(say('Monday 4 January at 12pm is free.')[0].fix); assert.ok(say('Monday 4 January has times free.', { free: [] })[0].fix);
@@ -98,6 +100,14 @@ test('from their email to a reply that is cleared: read, priced, their page made
   const r = await tool('check_reply', { to: ['kim@x.com'], subject: 'Re: Damp', words, their_words: ASK, files: [], message_id: 'm1', questions: [{ asked: 'How much', answered: true }, { asked: 'How soon', answered: true }] });
   assert.equal(r.verdict, 'send', JSON.stringify(r));
   const [row] = await q('select checks from checked_replies'); assert.ok(row.checks.some((c) => /90% sure/.test(c.say)));
+});
+
+test('a picture of a room their email names too gives one price, once kept from the email', async () => {
+  await q("insert into customer_facts (lead_id, part, key, status, what, place, source, by_name) values (1, 'finding', 'damp', 'found', 'High readings', 'Ground-floor WC', 'photo', 'Charvis')");
+  const w = 'High readings in the ground-floor WC. How much for a single area?', b = await tool('prepare_reply', { their_words: w, nothing_more: true });
+  assert.deepEqual([b.do, /names it too/.test(b.why)], ['read', true]);
+  await tool('save_reading', { findings: [{ kind: 'damp', status: 'said', what: 'High readings', place: 'Ground-floor WC', source: 'email' }] });
+  assert.equal((await tool('prepare_reply', { their_words: w })).price.say, 'The localised damp survey is £215, a fixed price.');
 });
 
 test('it says when not to write, and a price once told is never quietly changed', async () => {
