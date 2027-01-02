@@ -5,7 +5,7 @@
   'use strict';
   var U = global.DSUI;
   var el = function (id) { return document.getElementById(id); };
-  var HOW = { call: 'Called', email: 'Emailed', text: 'Texted' };
+  var HOW = { call: 'Called', email: 'Emailed', text: 'Texted', whatsapp: 'WhatsApped' };
 
   function row(r, h) {
     var li = U.node('li', 'nu-item' + (r.state === 'not' ? ' is-now' : ''));

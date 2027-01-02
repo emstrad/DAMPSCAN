@@ -7,7 +7,7 @@
   var el = function (id) { return document.getElementById(id); };
   /* Postponed has its own column (the owner, 18 Dec 2026), filled only by Postpone, so nothing drops into it. */
   var COLS = [['new', 'New enquiry'], ['contacted', 'Contacted'], ['waiting', 'Waiting for time'], ['postponed', 'Postponed']];
-  var HOW = [['call', 'Called'], ['email', 'Emailed'], ['text', 'Texted'], ['note', 'Note']];
+  var HOW = [['call', 'Called'], ['email', 'Emailed'], ['text', 'Texted'], ['whatsapp', 'WhatsApped'], ['note', 'Note']];
   var data = null;
   var cap = function (s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; };
   function todayIso() { return new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/London' }); }

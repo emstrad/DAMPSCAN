@@ -1810,6 +1810,13 @@ checks the mechanical ones.
   read with customer_report_pages; the orphan sweep keeps its file. free_slots
   (`lib/mcp/slot-tools.js`) gives a surveyor's free mornings and afternoons from the website
   picker's engine and the customer's postcode: every date offered comes from it.
+- Answered the way they came (the owner, 2 Jan 2027: "if they have emailed, we need to respond by email first... if they haven't answered an email, then we WhatsApp"; `lib/contact-plan.js`,
+  `test/contact-plan.test.js`): emailed: email, then WhatsApp, then a call; messaged: WhatsApp, then a call; website form: the automatic text, then email the details, WhatsApp, a call; rang: a call, WhatsApp, email;
+  two working days between each, and the newest thing they sent decides, so whoever answers on WhatsApp is carried on with there. An email is answered only by an email or a call they picked up ("no answer" in the
+  note is not one): a text or WhatsApp is a nudge, and their email stays owed on What's next, Scheduling, the Inbox list and check_reply (`lib/owed-reply.js`, from 1 Jan 2027, so nothing older is raked up). What's
+  next names the step due (Email them the details, WhatsApp them, Call them). A WhatsApp is logged as one (log_call how whatsapp, from_them; WhatsApped on the cards). Charvis writes the emails, Jarvis the nudges with
+  Tom's yes: `claim` with by whatsapp is refused to a Dot while an email waits, unless its person asked for it, and gives the nudge's words, never a price or date. A price told by WhatsApp that an email reply does
+  not say holds that reply for a person. WhatsApp itself is Tom's own and cannot be stopped from here.
 - Replies to customers, checked (the owner, 30 Dec 2026: "how can we get it so it gets 100% correct"; ten approved per type of email
   dropped, as no two emails are the same): what is judged is what a reply says, never the type of email it answers. `check_reply`
   (`lib/mcp/answer-tools.js`, `lib/reply-check.js`, `lib/reply-figures.js`, the facts read fresh by `lib/reply-facts.js`) looks up every

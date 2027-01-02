@@ -33,7 +33,7 @@
       return li;
     }
     var filed = e.kind === 'email' && (e.subject || e.body);
-    var label = filed ? (e.dir === 'out' ? 'Email to them' : 'Email from them') : { call: 'Called', email: 'Emailed', text: 'Texted', note: 'Note', action: 'Done', fact: 'Survey' }[e.kind] || 'Note';
+    var label = filed ? (e.dir === 'out' ? 'Email to them' : 'Email from them') : { call: 'Called', email: 'Emailed', text: 'Texted', whatsapp: 'WhatsApped', note: 'Note', action: 'Done', fact: 'Survey' }[e.kind] || 'Note';
     li.appendChild(U.node('span', 'scc-when', label + ' · ' + when(e.at) + (e.by ? ' · ' + e.by : '')));
     if (filed) {
       /* Older emails were filed as "(no subject)"; name them by their first words instead. */
@@ -115,7 +115,7 @@
     /* Everything so far, the box to add to it at its top. */
     var past = C.fold(d, 'Everything so far', 'Loading');
     var log = U.node('div', 'scc-log'), how = document.createElement('select'); how.setAttribute('aria-label', 'What happened');
-    [['call', 'Called'], ['email', 'Emailed'], ['text', 'Texted'], ['note', 'Note']].forEach(function (h) { var o = document.createElement('option'); o.value = h[0]; o.textContent = h[1]; how.appendChild(o); });
+    [['call', 'Called'], ['email', 'Emailed'], ['text', 'Texted'], ['whatsapp', 'WhatsApped'], ['note', 'Note']].forEach(function (h) { var o = document.createElement('option'); o.value = h[0]; o.textContent = h[1]; how.appendChild(o); });
     if (c.page === 'email') how.value = 'email';
     var next = N && N.choice(), r1 = U.node('div', 'scc-pair'); r1.appendChild(how); if (next) r1.appendChild(next.select);
     log.appendChild(r1); if (next) log.appendChild(next.date);

@@ -17,7 +17,7 @@
     /* One composer, the same shape as the reply and to-do boxes: what happened, the words, send. */
     var row = U.node('form', 'hist-log scc-plain');
     var how = document.createElement('select'); how.setAttribute('aria-label', 'What happened');
-    [['call', 'Called'], ['email', 'Emailed'], ['text', 'Texted'], ['note', 'Note']].forEach(function (h) { var o = document.createElement('option'); o.value = h[0]; o.textContent = h[1]; how.appendChild(o); });
+    [['call', 'Called'], ['email', 'Emailed'], ['text', 'Texted'], ['whatsapp', 'WhatsApped'], ['note', 'Note']].forEach(function (h) { var o = document.createElement('option'); o.value = h[0]; o.textContent = h[1]; how.appendChild(o); });
     var said = document.createElement('input'); said.placeholder = 'What was said'; said.setAttribute('aria-label', 'What was said');
     var go = U.node('button', 'td-plus hist-go'); go.type = 'submit'; go.setAttribute('aria-label', 'Log it');
     go.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
